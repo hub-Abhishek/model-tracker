@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local LLM Fit Engine</title>
+<meta name="claude:search" content="A tool that answers which local large language models will actually run on a given computer. Pick a GPU or Apple Silicon machine, an inference engine and a context length, and it ranks models by generation speed with a memory-fit verdict, a recommended quantisation, a stacked memory breakdown and licence notes. Also shows how a model's memory footprint grows with context length until it stops fitting. Resembles a hardware compatibility checker or VRAM calculator for llama.cpp, Ollama and MLX.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a sticky instrument panel over a dense ranked table, with a
+   footprint-vs-context plot beneath. Subject is hardware, so the type pairs
+   IBM Plex Sans with Plex Mono for every spec figure. */
+:root {
+  color-scheme: light;
+
+  --surface-1: #ffffff;        /* cards, table surface */
+  --plane: #f4f6f9;            /* page plane, blue-biased neutral */
+  --ink: #141820;              /* primary text */
+  --ink-2: #5c6675;            /* secondary text */
+  --ink-3: #8b95a3;            /* tertiary / axis */
+  --rule: #e3e8ef;             /* hairline */
+  --rule-strong: #c4ccd8;      /* baseline / axis */
+  --accent: #257de0;
+
+  /* categorical series, validated all-pairs light (slots 1-3) */
+  --series-weights: #257de0;
+  --series-kv: #f47230;
+  --series-overhead: #00b894;
+
+  /* status palette, fixed, never themed */
+  --good: #0aac23;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+
+  --good-ink: #006c10;
+  --warning-ink: #8a5c00;
+  --serious-ink: #a24a1c;
+  --critical-ink: #b22627;
+
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --shadow: 0 1px 2px rgba(20, 24, 32, .05), 0 4px 16px rgba(20, 24, 32, .04);
+  --r: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-1: #171b22;
+    --plane: #0e1116;
+    --ink: #e8ecf2;
+    --ink-2: #9aa5b4;
+    --ink-3: #6b7685;
+    --rule: #262c36;
+    --rule-strong: #3d4552;
+    --accent: #338ced;
+    --series-weights: #338ced;
+    --series-kv: #e76624;
+    --series-overhead: #00a888;
+    --good-ink: #53c556;
+    --warning-ink: #fbb315;
+    --serious-ink: #f18a59;
+    --critical-ink: #ef6d6e;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .2);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-1: #171b22;
+  --plane: #0e1116;
+  --ink: #e8ecf2;
+  --ink-2: #9aa5b4;
+  --ink-3: #6b7685;
+  --rule: #262c36;
+  --rule-strong: #3d4552;
+  --accent: #338ced;
+  --series-weights: #338ced;
+  --series-kv: #e76624;
+  --series-overhead: #00a888;
+  --good-ink: #53c556;
+  --warning-ink: #fbb315;
+  --serious-ink: #f18a59;
+  --critical-ink: #ef6d6e;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .2);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--plane);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 72px; }
+
+/* ---------- header ---------- */
+header { padding: 40px 0 24px; }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 10px;
+}
+h1 {
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -.025em;
+  font-weight: 700;
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+.lede { margin: 0; max-width: 62ch; color: var(--ink-2); font-size: 16px; }
+
+/* ---------- controls ---------- */
+.panel {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--surface-1);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(200px, 1.5fr) minmax(150px, 1fr) minmax(220px, 1.6fr) minmax(110px, .7fr);
+  align-items: end;
+  margin-bottom: 18px;
+}
+@media (max-width: 860px) { .panel { grid-template-columns: 1fr 1fr; position: static; } }
+@media (max-width: 480px) { .panel { grid-template-columns: 1fr; } }
+
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label {
+  font-family: var(--font-mono);
+  font-size: 10.5px; font-weight: 500;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-3);
+}
+select, input[type="range"] { font-family: inherit; font-size: 14px; width: 100%; }
+select {
+  appearance: none;
+  background: var(--surface-1);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  padding: 8px 30px 8px 10px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+select:focus-visible, input:focus-visible, button:focus-visible, tr:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.ctx-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ctx-val { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--ink); }
+input[type="range"] {
+  appearance: none; height: 22px; background: transparent; cursor: pointer; margin: 0;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px; background: var(--rule-strong);
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent); margin-top: -6px;
+}
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--rule-strong); }
+input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px; border: 2px solid var(--surface-1); border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* ---------- summary tiles ---------- */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+.tile {
+  background: var(--surface-1);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  padding: 13px 14px;
+  min-width: 0;
+}
+.tile dt {
+  font-family: var(--font-mono);
+  font-size: 10.5px; font-weight: 500; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--ink-3); margin: 0 0 5px;
+}
+.tile dd {
+  margin: 0;
+  font-size: 23px; font-weight: 600; letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.tile dd .unit { font-size: 13px; font-weight: 500; color: var(--ink-2); margin-left: 2px; }
+.tile .sub { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.35; }
+.tile .sub.clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- section headings ---------- */
+.sec-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; margin: 0 0 10px;
+}
+h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+.sec-note { font-size: 12.5px; color: var(--ink-2); margin: 0; }
+
+/* ---------- legend ---------- */
+.legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
+.swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+
+/* ---------- results table ---------- */
+.card {
+  background: var(--surface-1); border: 1px solid var(--rule);
+  border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden;
+}
+.scroller { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+thead th {
+  text-align: left; padding: 9px 12px;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3);
+  border-bottom: 1px solid var(--rule); white-space: nowrap;
+  background: var(--surface-1);
+}
+thead th.num, td.num { text-align: right; }
+tbody tr { border-bottom: 1px solid var(--rule); cursor: pointer; }
+tbody tr:last-child { border-bottom: 0; }
+tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface-1)); }
+tbody tr[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-1));
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+td { padding: 10px 12px; vertical-align: middle; }
+.m-name { font-weight: 600; letter-spacing: -.01em; display: block; }
+.m-meta { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.badge {
+  font-family: var(--font-mono); font-size: 9.5px; font-weight: 500;
+  letter-spacing: .06em; text-transform: uppercase;
+  padding: 1.5px 5px; border-radius: 3px;
+  border: 1px solid var(--rule-strong); color: var(--ink-2); white-space: nowrap;
+}
+.badge.moe { border-color: color-mix(in srgb, var(--accent) 45%, var(--rule-strong)); color: var(--accent); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.quant { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+.tps { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; }
+.feel { font-size: 11px; color: var(--ink-2); display: block; margin-top: 1px; }
+
+/* verdict chip: icon + label, never colour alone */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 500; white-space: nowrap;
+  padding: 2.5px 8px 2.5px 6px; border-radius: 999px;
+  border: 1px solid; background: var(--surface-1);
+}
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.chip.comfortable { color: var(--good-ink); border-color: color-mix(in srgb, var(--good) 40%, var(--rule)); }
+.chip.comfortable .dot { background: var(--good); }
+.chip.tight { color: var(--warning-ink); border-color: color-mix(in srgb, var(--warning) 50%, var(--rule)); }
+.chip.tight .dot { background: var(--warning); }
+.chip.offload { color: var(--serious-ink); border-color: color-mix(in srgb, var(--serious) 50%, var(--rule)); }
+.chip.offload .dot { background: var(--serious); }
+.chip.wont-run { color: var(--critical-ink); border-color: color-mix(in srgb, var(--critical) 40%, var(--rule)); }
+.chip.wont-run .dot { background: var(--critical); }
+
+/* stacked footprint meter */
+.meter-cell { min-width: 190px; }
+.meter-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.meter-total { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 500; }
+.meter-pct { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.track {
+  position: relative; height: 9px; border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 7%, var(--surface-1));
+  display: flex; gap: 2px; overflow: hidden;
+}
+.track .seg { height: 100%; min-width: 2px; }
+.track .seg:first-child { border-radius: 3px 0 0 3px; }
+.track .seg.last { border-radius: 0 3px 3px 0; }
+.track .seg.w { background: var(--series-weights); }
+.track .seg.k { background: var(--series-kv); }
+.track .seg.o { background: var(--series-overhead); }
+.track .over {
+  position: absolute; inset: 0 0 0 auto; width: 34%;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--critical) 55%, transparent) 0 3px, transparent 3px 6px);
+  border-left: 1.5px solid var(--critical);
+}
+
+/* ---------- detail ---------- */
+.detail { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin-top: 18px; }
+@media (max-width: 860px) { .detail { grid-template-columns: 1fr; } }
+.detail .card { padding: 16px; }
+.detail h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.detail .who { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); margin: 0 0 14px; }
+
+.brk { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 4px; }
+.brk td { padding: 5px 0; border: 0; }
+.brk td:last-child { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.brk tr.sum td { border-top: 1px solid var(--rule); font-weight: 600; padding-top: 7px; }
+.brk .k { display: inline-flex; align-items: center; gap: 7px; }
+
+.notes { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 7px; }
+.notes li {
+  font-size: 12.5px; line-height: 1.45; color: var(--ink-2);
+  padding-left: 11px; border-left: 2px solid var(--rule-strong);
+}
+.notes li.warn { border-left-color: var(--warning); }
+.notes li.bad { border-left-color: var(--critical); }
+
+/* ---------- chart ---------- */
+.chart-wrap { position: relative; }
+svg.cliff { display: block; width: 100%; height: auto; overflow: visible; }
+svg.cliff text { font-family: var(--font-ui); fill: var(--ink-3); font-size: 10.5px; }
+svg.cliff .grid { stroke: var(--rule); stroke-width: 1; }
+svg.cliff .axis { stroke: var(--rule-strong); stroke-width: 1; }
+svg.cliff .area { fill: color-mix(in srgb, var(--series-weights) 16%, transparent); }
+svg.cliff .line { fill: none; stroke: var(--series-weights); stroke-width: 2; stroke-linejoin: round; }
+svg.cliff .budget { stroke: var(--critical); stroke-width: 1.5; stroke-dasharray: 4 3; }
+svg.cliff .budget-label { fill: var(--critical-ink); font-family: var(--font-mono); font-size: 10px; }
+svg.cliff .end { fill: var(--series-weights); stroke: var(--surface-1); stroke-width: 2; }
+svg.cliff .cross { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+svg.cliff .hit { fill: transparent; }
+.tip {
+  position: absolute; pointer-events: none; opacity: 0;
+  background: var(--ink); color: var(--surface-1);
+  border-radius: 5px; padding: 6px 9px; font-size: 11.5px; line-height: 1.4;
+  white-space: nowrap; transform: translate(-50%, -116%); transition: opacity .1s;
+  font-family: var(--font-mono); z-index: 5;
+}
+.tip.on { opacity: 1; }
+
+/* ---------- footer ---------- */
+footer { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--rule); }
+footer p { font-size: 12.5px; color: var(--ink-2); max-width: 78ch; margin: 0 0 8px; }
+footer a { color: var(--accent); }
+.disclaim {
+  display: flex; gap: 8px; align-items: flex-start;
+  background: color-mix(in srgb, var(--warning) 9%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--warning) 32%, var(--rule));
+  border-radius: 6px; padding: 10px 12px; margin-bottom: 14px;
+}
+.disclaim .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warning); margin-top: 6px; flex: none; }
+.disclaim p { margin: 0; font-size: 12.5px; color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Local LLM fit engine</p>
+  <h1>What will actually run on my machine?</h1>
+  <p class="lede">
+    Memory footprints computed from each model's architecture, generation speed
+    modelled from your device's memory bandwidth. Pick your hardware and the
+    context length you need.
+  </p>
+</header>
+
+<section class="panel" aria-label="Hardware and workload">
+  <div class="field">
+    <label for="device">Device</label>
+    <select id="device"></select>
+  </div>
+  <div class="field">
+    <label for="engine">Engine</label>
+    <select id="engine"></select>
+  </div>
+  <div class="field">
+    <div class="ctx-head">
+      <label for="context">Context length</label>
+      <span class="ctx-val" id="ctx-val">8k</span>
+    </div>
+    <input type="range" id="context" min="0" max="7" step="1" value="3"
+           aria-describedby="ctx-val">
+  </div>
+  <div class="field">
+    <label for="kv">KV cache</label>
+    <select id="kv">
+      <option value="f16">f16</option>
+      <option value="q8_0">q8_0</option>
+      <option value="q4_0">q4_0</option>
+    </select>
+  </div>
+</section>
+
+<dl class="tiles" id="tiles"></dl>
+
+<section aria-labelledby="results-h">
+  <div class="sec-head">
+    <h2 id="results-h">Ranked by generation speed</h2>
+    <div class="legend" aria-hidden="true">
+      <span><i class="swatch" style="background:var(--series-weights)"></i>Weights</span>
+      <span><i class="swatch" style="background:var(--series-kv)"></i>KV cache</span>
+      <span><i class="swatch" style="background:var(--series-overhead)"></i>Overhead</span>
+    </div>
+  </div>
+  <div class="card scroller">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="col">Quant</th>
+          <th scope="col">Footprint vs budget</th>
+          <th scope="col">Fit</th>
+          <th scope="col" class="num">Tokens/s</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="sec-note" style="margin-top:9px">
+    Quantisation shown is the one we would recommend for this device: the best
+    quality tier that fits, then the fewest bits, because extra precision past
+    that costs speed without improving answers.
+  </p>
+</section>
+
+<div class="detail">
+  <div class="card">
+    <h3 id="d-name">—</h3>
+    <p class="who" id="d-who">—</p>
+    <table class="brk" id="d-brk"></table>
+    <ul class="notes" id="d-notes"></ul>
+  </div>
+  <div class="card">
+    <h3 id="c-title">Footprint as context grows</h3>
+    <p class="who" id="c-sub">—</p>
+    <div class="chart-wrap">
+      <svg class="cliff" id="cliff" viewBox="0 0 440 210" role="img" aria-labelledby="c-title"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="disclaim">
+    <span class="dot"></span>
+    <p id="disclaim-text">
+      Every speed figure here is <strong>modelled, not measured</strong>: decode
+      speed is derived from your device's theoretical peak bandwidth, so it runs
+      optimistic on large dies. Memory figures are exact arithmetic, with one
+      known exception — sliding-window attention is not yet modelled, so KV
+      cache is overstated for Gemma 3, Mistral and gpt-oss.
+    </p>
+  </div>
+  <p>
+    36 devices, 19 models. Model architectures taken from HuggingFace
+    <span class="mono">config.json</span>; device bandwidth and memory from
+    vendor specifications. Quality benchmark scores are deliberately absent:
+    published scores are measured at full precision while these builds are
+    quantised, and guessing would defeat the point.
+  </p>
+  <p>Code Apache-2.0, data CC BY 4.0.</p>
+</footer>
+
+</div>
+<script src="./bundle.js"></script>
+</body>
+</html>

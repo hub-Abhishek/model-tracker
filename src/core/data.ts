@@ -1,6 +1,7 @@
-import { GiB, type Device, type Engine } from './types.js';
+import { GiB, type Device, type Engine, type TrackedModel } from './types.js';
 import devicesJson from '../../data/devices.json' with { type: 'json' };
 import enginesJson from '../../data/engines.json' with { type: 'json' };
+import modelsJson from '../../data/models.seed.json' with { type: 'json' };
 
 /**
  * Data loading.
@@ -46,6 +47,21 @@ function hydrateDevice(r: RawDevice): Device {
 
 export const DEVICES: Device[] = (devicesJson.devices as RawDevice[]).map(hydrateDevice);
 export const ENGINES: Engine[] = enginesJson.engines as Engine[];
+
+/**
+ * Tracked models. Reads the hand-entered seed for now; once the ingest
+ * pipeline lands this switches to data/models.json and the seed stays only as
+ * a test fixture and offline fallback.
+ */
+export const MODELS: TrackedModel[] = modelsJson.models as unknown as TrackedModel[];
+
+const MODEL_BY_ID = new Map(MODELS.map((m) => [m.id, m]));
+
+export function getModel(id: string): TrackedModel {
+  const m = MODEL_BY_ID.get(id);
+  if (!m) throw new Error(`Unknown model id: ${id}`);
+  return m;
+}
 
 const DEVICE_BY_ID = new Map(DEVICES.map((d) => [d.id, d]));
 const ENGINE_BY_ID = new Map(ENGINES.map((e) => [e.id, e]));
