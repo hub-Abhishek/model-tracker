@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to read a benchmark score</title>
+<meta name="claude:search" content="Five questions to ask before you believe any number on a leaderboard. An explainer from model-tracker, an open database of language models that run on local hardware. Covers how to read benchmark scores for small open-weight models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav">
+  <a class="home" href="../index.html">Local LLM Fit Engine</a>
+  <a href="../learn/index.html">Learn</a>
+</nav>
+<article>
+<p class="eyebrow">Learn · 3 min read</p>
+<h1>How to read a benchmark score</h1>
+
+<p>Leaderboards present scores as though they were measurements of a single thing
+called ability. They are not. Each one is a specific test, run by a specific
+party, under conditions that are usually unstated. Here are the five questions
+that matter, roughly in order of how often they change the answer.</p>
+<h2>1. Who ran it?</h2>
+<p>A score from the organisation that trained the model is a different kind of
+claim from a score produced by someone independent. Vendor numbers are not
+usually dishonest, but they are produced by people who chose the prompt, the
+sampling settings, the number of attempts and which results to publish. Those
+choices are worth several points.</p>
+<p>This is why this site keeps vendor-reported scores but excludes them from any
+median, and marks every one of them. A vendor figure is often the only number
+available for a new release, which makes it useful and makes labelling it
+essential.</p>
+<h2>2. Could the model have seen the questions?</h2>
+<p>Most benchmarks are published on GitHub. Training sets are scraped from the
+internet. You can see the problem.</p>
+<p>A benchmark that has been public and unchanged for years is partly a memory
+test by now. MMLU came out in 2020; HumanEval in 2021. When a model scores well
+on them, you cannot separate &quot;can reason about this&quot; from &quot;has seen this&quot;.</p>
+<p>The benchmarks that resist this hold questions back or replace them on a
+schedule — LiveBench rotates monthly, LiveCodeBench only uses problems
+published after a cut-off date. When a fresh benchmark and a stale one
+disagree about a model, believe the fresh one.</p>
+<h2>3. How many items are there?</h2>
+<p>This one is easy to check and almost always ignored.</p>
+<p>GPQA Diamond has 198 questions, so one question is worth half a point. AIME has
+fifteen problems per paper, so a single lucky guess moves the score about seven
+points. When two models are three points apart on AIME, you have learned
+nothing at all.</p>
+<p>Ask whether the gap you are looking at is bigger than one or two items. If a
+source does not say how many runs it averaged, assume one.</p>
+<h2>4. Is everyone already at the ceiling?</h2>
+<p>A benchmark stops being informative once good models cluster at the top. Every
+capable model now scores above 80% on HumanEval, so the remaining differences
+are mostly noise about which few problems each one happens to fumble.</p>
+<p>Saturation is why a benchmark&#39;s age matters beyond contamination: the field
+moves past it. A high MMLU score in 2026 tells you a model is not broken. It
+does not rank anything.</p>
+<h2>5. What precision was it measured at?</h2>
+<p>Nearly every published score is measured on full-precision weights. Almost
+nobody runs those locally — you run a 4-bit quantisation that is a quarter of
+the size.</p>
+<p>So every benchmark number you read describes a model you are not running. The
+gap is usually small for factual tasks and larger for writing quality, but
+&quot;usually small&quot; is an impression, not a measurement, because very few people
+publish quantised evaluations at all. This is the single biggest gap in public
+benchmarking for local use, and it is why this site records the precision of
+every score it stores and refuses to imply otherwise.</p>
+<h2>The shortest version</h2>
+<p>A score is a claim about <em>one test, run once, by someone, on weights that are
+probably not the ones you will use</em>. Read two independent sources before
+believing a ranking, prefer the fresher benchmark, ignore gaps smaller than a
+couple of items, and treat any single number with the suspicion you would
+give a single customer review.</p>
+
+</article>
+<footer>
+  <p>Part of <a href="../index.html">model-tracker</a>, an open database of
+  locally runnable language models. Code Apache-2.0, data CC BY 4.0.</p>
+</footer>
+</div>
+</body>
+</html>

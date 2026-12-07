@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free resources worth your time</title>
+<meta name="claude:search" content="Leaderboards, tools and reading that are genuinely free and genuinely useful. An explainer from model-tracker, an open database of language models that run on local hardware. Covers how to read benchmark scores for small open-weight models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav">
+  <a class="home" href="../index.html">Local LLM Fit Engine</a>
+  <a href="../learn/index.html">Learn</a>
+</nav>
+<article>
+<p class="eyebrow">Learn · 3 min read</p>
+<h1>Free resources worth your time</h1>
+
+<p>Everything here is free to use without an account. Where a source has a bias
+worth knowing about, it is stated — that is the point of annotating a list
+rather than just linking it.</p>
+<h2>Leaderboards</h2>
+<p><strong><a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis</a></strong> —
+an independent composite intelligence index plus independently measured speed
+and price across a few hundred models. The best single starting point. Note
+that it is oriented toward hosted API models; open-weight coverage is good but
+not exhaustive, and the composite index hides which underlying evaluations
+moved.</p>
+<p><strong><a href="https://lmarena.ai/leaderboard">LMArena</a></strong> — Elo from blind human pairwise
+votes. The only large-scale measure of what people actually prefer. Remember
+that preference rewards length, formatting and confident tone; look for the
+style-controlled variant, which differs substantially from the raw board.</p>
+<p><strong><a href="https://lmcouncil.ai/benchmarks">LM Council</a></strong> — aggregates around eighteen
+independently run benchmarks, positioned explicitly against vendor
+self-reports. Useful as a cross-check when a lab&#39;s own numbers look generous.</p>
+<p><strong><a href="https://livebench.ai/">LiveBench</a></strong> — questions drawn from recent sources and
+rotated monthly, with ground-truth answers rather than a judge model. The most
+contamination-resistant general leaderboard, and therefore the best tie-breaker
+when static benchmarks disagree.</p>
+<p><strong><a href="https://aider.chat/docs/leaderboards/">Aider Polyglot</a></strong> — code editing
+across several languages. Report the edit-format compliance column alongside
+the pass rate; for local models it is the more predictive of the two.</p>
+<p><strong><a href="https://gorilla.cs.berkeley.edu/leaderboard.html">Berkeley Function Calling Leaderboard</a></strong>
+— tool-calling reliability, including multi-turn and knowing when not to call
+anything. Essential if you intend to run local agents.</p>
+<p><strong><a href="https://evalplus.github.io/leaderboard.html">EvalPlus</a></strong> — HumanEval+ and
+MBPP+, the strengthened versions. Covers an unusually large number of open
+models, which makes it good for comparing small ones even though the underlying
+tasks are easy and old.</p>
+<p><strong><a href="https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard">Open LLM Leaderboard</a></strong>
+— archived, so it misses recent releases, but it remains the only source that
+evaluated thousands of open models under one harness. Still the best place to
+compare two older open models fairly.</p>
+<h2>Measuring your own machine</h2>
+<p><strong><a href="https://huggingface.co/Mozilla/LocalScore">LocalScore</a></strong> — Mozilla&#39;s open
+benchmark for prompt processing, generation speed and time to first token on
+your own hardware, with a public leaderboard. The right tool for checking
+whether this site&#39;s estimates match your reality.</p>
+<p><strong><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></strong> — the engine most local
+inference runs on, directly or otherwise. Its <code>llama-bench</code> tool is the
+standard way to measure a model on a machine, and its discussions are where
+quantisation trade-offs actually get worked out.</p>
+<p><strong><a href="https://ollama.com/">Ollama</a></strong> and <strong><a href="https://lmstudio.ai/">LM Studio</a></strong> —
+the easiest routes to running a model. Ollama is a CLI and server, LM Studio a
+desktop app; both wrap llama.cpp. LM Studio is free but not open source.</p>
+<p><strong><a href="https://github.com/ml-explore/mlx">MLX</a></strong> — Apple&#39;s array framework. On
+Apple Silicon, MLX builds are often faster than GGUF for the same quantisation.</p>
+<h2>Reading</h2>
+<p><strong><a href="https://huggingface.co/models?pipeline_tag=text-generation&sort=trending">Hugging Face model cards</a></strong>
+— the primary source for everything this site derives. Reading a <code>config.json</code>
+directly is the fastest way to learn what actually determines a model&#39;s memory
+footprint.</p>
+<p><strong><a href="https://www.reddit.com/r/LocalLLaMA/">r/LocalLLaMA</a></strong> — the centre of the
+local-model community, and the only place where quantisation quality and
+real-world speeds get discussed at volume. Anecdotal by nature; treat
+individual reports as individual reports.</p>
+<p><strong><a href="https://kipp.ly/transformer-inference-arithmetic/">The Transformer Inference Arithmetic post</a></strong>
+by Carol Chen — the clearest explanation of why generation is
+memory-bandwidth-bound and prompt processing is compute-bound. The reasoning
+behind this site&#39;s speed model.</p>
+<p><strong><a href="https://github.com/NVIDIA/RULER">NVIDIA RULER</a></strong> — the repository, worth
+reading for the methodology even if you never run it, because it explains why
+advertised context length is not usable context length.</p>
+<h2>Datasets you can reuse</h2>
+<p>This project&#39;s own data is published at <code>/data/</code> under CC BY 4.0: model
+architectures, device specifications, ratings with provenance, and the
+benchmark registry behind these articles. If you are building something
+similar, take it rather than re-deriving it.</p>
+
+</article>
+<footer>
+  <p>Part of <a href="../index.html">model-tracker</a>, an open database of
+  locally runnable language models. Code Apache-2.0, data CC BY 4.0.</p>
+</footer>
+</div>
+</body>
+</html>

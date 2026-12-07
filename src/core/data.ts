@@ -2,8 +2,10 @@ import {
   GiB,
   type Device,
   type Engine,
+  type BenchmarkInfo,
   type Rating,
   type RatingSource,
+  type TaskProfile,
   type TrackedModel,
 } from './types.js';
 import devicesJson from '../../data/devices.json' with { type: 'json' };
@@ -11,6 +13,8 @@ import enginesJson from '../../data/engines.json' with { type: 'json' };
 import modelsJson from '../../data/models.json' with { type: 'json' };
 import ratingsJson from '../../data/ratings.json' with { type: 'json' };
 import sourcesJson from '../../data/sources.json' with { type: 'json' };
+import benchmarksJson from '../../data/benchmarks.json' with { type: 'json' };
+import profilesJson from '../../data/profiles.json' with { type: 'json' };
 
 /**
  * Data loading.
@@ -78,6 +82,22 @@ const SOURCE_BY_ID = new Map(RATING_SOURCES.map((s) => [s.id, s]));
 
 export function getRatingSource(id: string): RatingSource | undefined {
   return SOURCE_BY_ID.get(id);
+}
+
+/** Benchmark guidance: what each test measures and whether it matters locally. */
+export const BENCHMARKS: BenchmarkInfo[] = benchmarksJson.benchmarks as unknown as BenchmarkInfo[];
+
+/** Task profiles: what people want to do, as checkable requirements. */
+export const PROFILES: TaskProfile[] = profilesJson.profiles as unknown as TaskProfile[];
+
+const BENCH_BY_ID = new Map(BENCHMARKS.map((b) => [b.id, b]));
+
+export function getBenchmark(id: string): BenchmarkInfo | undefined {
+  return BENCH_BY_ID.get(id);
+}
+
+export function getProfile(id: string): TaskProfile | undefined {
+  return PROFILES.find((p) => p.id === id);
 }
 
 const MODEL_BY_ID = new Map(MODELS.map((m) => [m.id, m]));

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why context length costs memory</title>
+<meta name="claude:search" content="The KV cache is what makes &quot;does it fit?&quot; depend on how long your conversation is. An explainer from model-tracker, an open database of language models that run on local hardware. Covers how to read benchmark scores for small open-weight models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav">
+  <a class="home" href="../index.html">Local LLM Fit Engine</a>
+  <a href="../learn/index.html">Learn</a>
+</nav>
+<article>
+<p class="eyebrow">Learn · 3 min read</p>
+<h1>Why context length costs memory</h1>
+
+<p>&quot;Qwen3-8B runs in 6GB&quot; is true at a short context and badly false at a long
+one. The reason is the KV cache, and it is the single most common omission in
+guides about running models locally.</p>
+<h2>What the cache is</h2>
+<p>As a model generates, it keeps the key and value vectors for every token it has
+seen so it does not recompute them. That store grows linearly with context:</p>
+<pre><code>KV bytes = 2 × layers × kv_heads × head_dim × context × bytes_per_element
+</code></pre>
+<p>The weights are a fixed cost. The cache is a cost per token of conversation,
+and at long context it can dwarf the weights. Llama 3.1 8B at Q4 is about
+4.8GB of weights; its cache at the full 128k context is over 16GB.</p>
+<p>So the honest answer to &quot;will this model fit?&quot; is always &quot;at what context?&quot;</p>
+<h2>Why modern models are much cheaper</h2>
+<p>Two architectural features do most of the work, and they explain why two models
+of the same size can differ by 5x in long-context memory.</p>
+<p><strong>Grouped-query attention</strong> lets several attention heads share one set of
+key-value heads. Qwen2.5-Coder-7B has 28 attention heads but only 4 KV heads —
+a sevenfold saving over caching per head. Almost every current model does this.</p>
+<p><strong>Sliding-window attention</strong> goes further. Some layers only attend to a recent
+window and cache just that window, no matter how long the conversation. Gemma 3
+runs roughly one global layer per five local ones with a 1024-token window;
+gpt-oss alternates twelve global layers with twelve windowed at 128 tokens.</p>
+<p>The effect is dramatic. Gemma 3 27B at 32k context needs about 2.9GB of cache,
+not the 15.5GB you would compute by treating every layer as global. On a 24GB
+card that is the difference between the model offloading to system RAM — and
+becoming unusably slow — and fitting comfortably.</p>
+<p>If you are choosing a model for long-document work, its attention layout
+matters more than its parameter count.</p>
+<h2>Context also slows generation down</h2>
+<p>Less widely known: the cache is re-read for <strong>every token generated</strong>. Since
+generation is limited by memory bandwidth, speed decays as the conversation
+grows. A model that starts at 40 tokens per second may be at 15 by 64k tokens.
+Nothing is wrong; there is simply more to read per token.</p>
+<p>This is why a long-context setup can feel fine for ten messages and sluggish by
+message fifty.</p>
+<h2>Advertised context is not usable context</h2>
+<p>The last trap, and the expensive one. A model&#39;s config states the context its
+positional embeddings support. Whether it can <em>use</em> that context is a separate
+empirical question, and the answer is often no — effective and advertised
+lengths routinely differ by a factor of four or more. RULER measures this.</p>
+<p>So it is entirely possible to pay 16GB of memory for a 128k context, slow your
+generation down by two thirds, and get worse answers than you would have had at
+32k. Check the effective length first, then size your memory to that.</p>
+<h2>Practical moves, in order</h2>
+<ol>
+<li><strong>Only ask for the context you need.</strong> It is not free, in memory or speed.</li>
+<li><strong>Quantise the cache to <code>q8_0</code>.</strong> Roughly halves it at very little quality
+cost. The best memory saving available to most people.</li>
+<li><strong>Prefer a model with sliding-window attention</strong> for long-document work.</li>
+<li><strong>Check the effective length</strong> before paying for the advertised one.</li>
+<li>If it still does not fit, <strong>drop the context before dropping the quant</strong> —
+losing context hurts less than losing weight precision.</li>
+</ol>
+
+</article>
+<footer>
+  <p>Part of <a href="../index.html">model-tracker</a>, an open database of
+  locally runnable language models. Code Apache-2.0, data CC BY 4.0.</p>
+</footer>
+</div>
+</body>
+</html>

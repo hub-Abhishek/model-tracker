@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn</title>
+<meta name="claude:search" content="A short reading list about running language models on your own hardware: how to read a benchmark score, which benchmarks matter for small models, what quantisation levels mean, why context length costs memory, and how to match a model to a task. Plus a curated list of free external resources.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav">
+  <a class="home" href="../index.html">Local LLM Fit Engine</a>
+  <a href="../learn/index.html">Learn</a>
+</nav>
+<article>
+<p class="eyebrow">model-tracker</p>
+<h1>Learn</h1>
+<p class="lede">Short pieces on reading benchmark scores sceptically, choosing a quantisation, and understanding what context length costs you. No sign-up, no newsletter.</p>
+<ul class="cards"><li><a href="reading-a-benchmark-score.html"><span class="ct">How to read a benchmark score</span>
+      <span class="cs">Five questions to ask before you believe any number on a leaderboard.</span>
+      <span class="cm">3 min read</span></a></li>
+<li><a href="which-benchmarks-matter-locally.html"><span class="ct">Which benchmarks matter for local models</span>
+      <span class="cs">The famous ones mostly do not. Here is what actually predicts whether a small model will work for you.</span>
+      <span class="cm">3 min read</span></a></li>
+<li><a href="quantisation.html"><span class="ct">What the quantisation labels actually mean</span>
+      <span class="cs">Why Q4_K_M is not 4 bits, which levels are safe, and what degrades first.</span>
+      <span class="cm">3 min read</span></a></li>
+<li><a href="context-costs-memory.html"><span class="ct">Why context length costs memory</span>
+      <span class="cs">The KV cache is what makes &quot;does it fit?&quot; depend on how long your conversation is.</span>
+      <span class="cm">3 min read</span></a></li>
+<li><a href="free-resources.html"><span class="ct">Free resources worth your time</span>
+      <span class="cs">Leaderboards, tools and reading that are genuinely free and genuinely useful.</span>
+      <span class="cm">3 min read</span></a></li>
+<li><a href="benchmarks.html"><span class="ct">Which benchmark means what</span>
+      <span class="cs">All 20 benchmarks we track, grouped by whether they tell you anything about a model you can actually run.</span>
+      <span class="cm">Reference</span></a></li>
+<li><a href="tasks.html"><span class="ct">Matching a model to a job</span>
+      <span class="cs">10 common tasks, the hard requirements each implies, and what usually goes wrong.</span>
+      <span class="cm">Reference</span></a></li></ul>
+</article>
+<footer>
+  <p>Part of <a href="../index.html">model-tracker</a>, an open database of
+  locally runnable language models. Code Apache-2.0, data CC BY 4.0.</p>
+</footer>
+</div>
+</body>
+</html>

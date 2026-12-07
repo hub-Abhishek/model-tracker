@@ -1,0 +1,206 @@
+{
+  "$comment": [
+    "Benchmark registry: what each test measures, what it does NOT, and whether",
+    "it tells you anything useful about a model you can run on your own machine.",
+    "",
+    "`localRelevance` is the opinionated field and the reason this file exists.",
+    "Most famous benchmarks are close to useless for choosing between a 4B and a",
+    "32B local model, for one of two reasons:",
+    "  - SATURATED: every capable model scores near the ceiling, so differences",
+    "    are noise (MMLU, HumanEval).",
+    "  - FLOOR EFFECT: nothing in local reach scores above chance, so every",
+    "    model looks identical (AIME, ARC-AGI, SWE-bench for small models).",
+    "The benchmarks that actually discriminate in the 1B-70B range are the dull",
+    "ones: instruction following, edit-format compliance, tool-call correctness.",
+    "",
+    "`contaminationRisk` reflects whether the questions are public and static.",
+    "A static public benchmark degrades every year as it leaks into training",
+    "sets, which is why a 2026 score on a 2021 benchmark means less than it looks.",
+    "",
+    "Every claim here is qualitative and checkable against the benchmark's own",
+    "paper or repo. Item counts are included only where certain."
+  ],
+  "benchmarks": [
+    {
+      "id": "mmlu", "name": "MMLU", "url": "https://github.com/hendrycks/test",
+      "dimension": "knowledge", "format": "multiple-choice",
+      "measures": "Recall across 57 academic subjects, from history to law to medicine.",
+      "doesNotMeasure": "Reasoning, instruction following, or anything you would ask a model to do at work. It is a quiz.",
+      "contaminationRisk": "high", "saturated": true, "varianceRisk": "low",
+      "localRelevance": "low",
+      "gotcha": "Effectively retired. Published since 2020, so it is in nearly every training set, and capable models cluster in a few points of each other. A 2026 MMLU score is a check that a model is not broken, not a ranking."
+    },
+    {
+      "id": "mmlu-pro", "name": "MMLU-Pro", "url": "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+      "dimension": "knowledge", "format": "multiple-choice",
+      "measures": "The same breadth as MMLU but with ten options instead of four and harder, more reasoning-dependent questions.",
+      "doesNotMeasure": "Generation quality. It still only checks which letter the model picks.",
+      "contaminationRisk": "medium", "saturated": false, "varianceRisk": "low",
+      "localRelevance": "medium",
+      "gotcha": "Ten options makes the chance baseline 10% rather than 25%, so small models look much worse here than on MMLU. That is the benchmark working, not the model degrading."
+    },
+    {
+      "id": "gpqa-diamond", "name": "GPQA Diamond", "url": "https://github.com/idavidrein/gpqa",
+      "dimension": "reasoning", "format": "multiple-choice", "itemCount": 198,
+      "measures": "Graduate-level biology, chemistry and physics questions written to be hard even with a search engine.",
+      "doesNotMeasure": "Anything about everyday competence. A model can do well here and still fail to follow a formatting instruction.",
+      "contaminationRisk": "low", "saturated": false, "varianceRisk": "high",
+      "localRelevance": "low",
+      "gotcha": "198 items means one question is worth half a percentage point, so small differences between models are noise. Most models under ~30B sit near the 25% chance baseline, which gives no signal for local use."
+    },
+    {
+      "id": "aime", "name": "AIME", "url": "https://artofproblemsolving.com/wiki/index.php/AIME",
+      "dimension": "math", "format": "exact-answer",
+      "measures": "Competition mathematics requiring multi-step symbolic reasoning.",
+      "doesNotMeasure": "Arithmetic reliability on ordinary tasks, which is what most people actually need.",
+      "contaminationRisk": "medium", "saturated": false, "varianceRisk": "high",
+      "localRelevance": "low",
+      "gotcha": "Fifteen problems per paper. A single lucky answer moves the score by about 7 points, so AIME numbers reported without multiple runs are close to meaningless. Headline AIME scores are also usually produced with long reasoning traces, which cost you tokens and time locally."
+    },
+    {
+      "id": "math-500", "name": "MATH-500", "url": "https://huggingface.co/datasets/HuggingFaceH4/MATH-500",
+      "dimension": "math", "format": "exact-answer", "itemCount": 500,
+      "measures": "Competition-style maths across difficulty levels, with enough items to be statistically stable.",
+      "doesNotMeasure": "Word problems in a real domain, or arithmetic inside a longer task.",
+      "contaminationRisk": "high", "saturated": false, "varianceRisk": "low",
+      "localRelevance": "medium",
+      "gotcha": "Drawn from the public MATH dataset, so leakage is likely. More stable than AIME purely because there are 500 items rather than 15."
+    },
+    {
+      "id": "humaneval", "name": "HumanEval", "url": "https://github.com/openai/human-eval",
+      "dimension": "coding", "format": "pass-rate", "itemCount": 164,
+      "measures": "Writing a single short Python function from a docstring.",
+      "doesNotMeasure": "Editing existing code, working across files, using a library, or any task resembling real programming.",
+      "contaminationRisk": "high", "saturated": true, "varianceRisk": "medium",
+      "localRelevance": "low",
+      "gotcha": "The most over-quoted number in the field. Published in 2021, 164 items, and every capable model now scores above 80%. A high HumanEval score tells you a model can write a for-loop."
+    },
+    {
+      "id": "humaneval-plus", "name": "HumanEval+", "url": "https://evalplus.github.io/leaderboard.html",
+      "dimension": "coding", "format": "pass-rate", "itemCount": 164,
+      "measures": "The same tasks with roughly 80x more test cases, which catches solutions that passed the original tests by luck.",
+      "doesNotMeasure": "Still nothing about real codebases.",
+      "contaminationRisk": "high", "saturated": false, "varianceRisk": "medium",
+      "localRelevance": "medium",
+      "gotcha": "Strictly better than plain HumanEval and usually several points lower. If a source quotes HumanEval when HumanEval+ exists, that choice is itself informative."
+    },
+    {
+      "id": "mbpp-plus", "name": "MBPP+", "url": "https://evalplus.github.io/leaderboard.html",
+      "dimension": "coding", "format": "pass-rate",
+      "measures": "Short, basic Python programming problems with strengthened tests.",
+      "doesNotMeasure": "Anything beyond beginner exercises.",
+      "contaminationRisk": "high", "saturated": false, "varianceRisk": "low",
+      "localRelevance": "medium",
+      "gotcha": "Useful mainly as a sanity floor alongside HumanEval+. Two sources both derived from old public datasets are not two independent opinions."
+    },
+    {
+      "id": "livecodebench", "name": "LiveCodeBench", "url": "https://livecodebench.github.io/",
+      "dimension": "coding", "format": "pass-rate",
+      "measures": "Competitive programming problems collected after a cut-off date, so a model cannot have trained on them.",
+      "doesNotMeasure": "Software engineering. Competitive programming is its own skill.",
+      "contaminationRisk": "low", "saturated": false, "varianceRisk": "medium",
+      "localRelevance": "medium",
+      "gotcha": "Scores depend heavily on the time window chosen, so two LiveCodeBench numbers are only comparable if they used the same window. Always check which."
+    },
+    {
+      "id": "swe-bench-verified", "name": "SWE-bench Verified", "url": "https://www.swebench.com/",
+      "dimension": "agentic", "format": "agentic", "itemCount": 500,
+      "measures": "Resolving real GitHub issues in real Python repositories, end to end, with tests as the judge.",
+      "doesNotMeasure": "Anything in isolation. It measures the model plus the scaffold plus the retrieval strategy, and the scaffold often matters more than the model.",
+      "contaminationRisk": "medium", "saturated": false, "varianceRisk": "low",
+      "localRelevance": "low",
+      "gotcha": "The closest thing to a real-work benchmark, and nearly useless for picking a local model: almost everything you can run at home scores in the low single digits. A reported score is for a specific agent harness, not the raw weights."
+    },
+    {
+      "id": "aider-polyglot", "name": "Aider Polyglot", "url": "https://aider.chat/docs/leaderboards/",
+      "dimension": "coding", "format": "pass-rate", "itemCount": 225,
+      "measures": "Editing existing code across several languages, and whether the model can emit a correctly formatted diff.",
+      "doesNotMeasure": "Writing code from scratch, or design judgement.",
+      "contaminationRisk": "medium", "saturated": false, "varianceRisk": "low",
+      "localRelevance": "high",
+      "gotcha": "The most useful coding benchmark for local models, because of its second metric. Small models usually fail by producing a malformed edit rather than by reasoning badly, and the edit-format compliance figure measures exactly that. A model at 60% compliance will be maddening in an agent loop whatever its reasoning score."
+    },
+    {
+      "id": "bfcl", "name": "Berkeley Function Calling Leaderboard",
+      "url": "https://gorilla.cs.berkeley.edu/leaderboard.html",
+      "dimension": "tool-use", "format": "exact-answer",
+      "measures": "Whether a model calls the right function with the right arguments, including multi-turn cases and knowing when NOT to call anything.",
+      "doesNotMeasure": "Whether the overall plan was sensible.",
+      "contaminationRisk": "medium", "saturated": false, "varianceRisk": "low",
+      "localRelevance": "high",
+      "gotcha": "The irrelevance-detection category matters more than the headline. A model that calls a tool when it should have answered directly breaks agent loops in ways that are hard to debug, and small models fail this often."
+    },
+    {
+      "id": "tau-bench", "name": "tau-bench", "url": "https://github.com/sierra-research/tau-bench",
+      "dimension": "agentic", "format": "agentic",
+      "measures": "Sustained multi-turn tool use in realistic customer-service domains, including following a policy document.",
+      "doesNotMeasure": "Single-shot capability.",
+      "contaminationRisk": "low", "saturated": false, "varianceRisk": "medium",
+      "localRelevance": "medium",
+      "gotcha": "Measures consistency over many turns, where small models degrade sharply — a model can pass most single tool calls and still fail nearly every full conversation."
+    },
+    {
+      "id": "ifeval", "name": "IFEval", "url": "https://github.com/google-research/google-research/tree/master/instruction_following_eval",
+      "dimension": "instruction-following", "format": "exact-answer",
+      "measures": "Compliance with mechanically checkable instructions: word counts, required keywords, output format, no commas.",
+      "doesNotMeasure": "Whether the content is any good.",
+      "contaminationRisk": "medium", "saturated": false, "varianceRisk": "low",
+      "localRelevance": "high",
+      "gotcha": "Boring and badly underrated for local use. Verified automatically with no judge model, so there is no judge bias. If you are putting a model in a pipeline that parses its output, this predicts your pain better than any reasoning score."
+    },
+    {
+      "id": "arena-elo", "name": "Arena Elo (human preference)", "url": "https://lmarena.ai/leaderboard",
+      "dimension": "human-preference", "format": "elo",
+      "measures": "Which of two anonymous answers people prefer, aggregated into an Elo rating.",
+      "doesNotMeasure": "Correctness. Nobody verifies the answers.",
+      "contaminationRisk": "low", "saturated": false, "varianceRisk": "low",
+      "localRelevance": "medium",
+      "gotcha": "Measures preference, not capability, and preference rewards length, formatting, confident tone and markdown headers. Style-controlled variants exist and differ substantially from the raw board; which one a site quotes changes the ranking. Elo also has no absolute scale, so a gap of 20 points means little without the confidence interval."
+    },
+    {
+      "id": "ruler", "name": "RULER", "url": "https://github.com/NVIDIA/RULER",
+      "dimension": "long-context", "format": "exact-answer",
+      "measures": "The context length at which a model still works, as opposed to the length it advertises.",
+      "doesNotMeasure": "Quality of long-form generation.",
+      "contaminationRisk": "low", "saturated": false, "varianceRisk": "low",
+      "localRelevance": "high",
+      "gotcha": "The single most relevant benchmark to this site. We compute what a long context costs in memory; RULER says whether that context is usable at all. Advertised and effective context routinely differ by 4x or more, so paying 16GB of KV cache for a context the model cannot use is a real and common mistake."
+    },
+    {
+      "id": "longbench-v2", "name": "LongBench v2", "url": "https://longbench2.github.io/",
+      "dimension": "long-context", "format": "multiple-choice",
+      "measures": "Realistic long-document understanding tasks rather than synthetic retrieval.",
+      "doesNotMeasure": "Needle-in-a-haystack retrieval specifically, which is much easier.",
+      "contaminationRisk": "medium", "saturated": false, "varianceRisk": "medium",
+      "localRelevance": "medium",
+      "gotcha": "Harder and more realistic than needle tests. A model can ace needle retrieval and still fail to reason over the same document."
+    },
+    {
+      "id": "mgsm", "name": "MGSM", "url": "https://huggingface.co/datasets/juletxara/mgsm",
+      "dimension": "multilingual", "format": "exact-answer",
+      "measures": "Grade-school maths word problems translated into eleven languages.",
+      "doesNotMeasure": "Fluency or cultural competence in those languages.",
+      "contaminationRisk": "high", "saturated": false, "varianceRisk": "medium",
+      "localRelevance": "medium",
+      "gotcha": "Confounds two things: can the model do the maths, and can it read the language. A drop between English and Swahili could be either."
+    },
+    {
+      "id": "eq-bench-creative", "name": "EQ-Bench Creative Writing", "url": "https://eqbench.com/",
+      "dimension": "creative-writing", "format": "judge-scored",
+      "measures": "Creative writing quality, scored by a judge model against a rubric.",
+      "doesNotMeasure": "Anything objective. There is no ground truth.",
+      "contaminationRisk": "medium", "saturated": false, "varianceRisk": "medium",
+      "localRelevance": "medium",
+      "gotcha": "Judge-scored, so it partly measures similarity to the judge's own preferences. Treat it as one well-informed opinion, never as ground truth, and never average it with a verified benchmark as though they were the same kind of thing."
+    },
+    {
+      "id": "mtbench", "name": "MT-Bench", "url": "https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge",
+      "dimension": "general", "format": "judge-scored", "itemCount": 80,
+      "measures": "Two-turn conversational quality across eight categories, scored out of ten by a judge model.",
+      "doesNotMeasure": "Correctness, and not much at the top of the range.",
+      "contaminationRisk": "high", "saturated": true, "varianceRisk": "high",
+      "localRelevance": "low",
+      "gotcha": "Eighty questions and a judge that prefers longer answers. Largely superseded; still quoted because it is cheap to run."
+    }
+  ]
+}

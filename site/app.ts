@@ -16,7 +16,9 @@ import {
   getRatingSource,
 } from '../src/core/data.js';
 import { rollup, summarise } from '../src/core/ratings.js';
-import { QUANTS, getQuant } from '../src/core/quants.js';
+import { PROFILES, getProfile } from '../src/core/data.js';
+import { matchProfile, uncoveredPriorities, type MatchResult } from '../src/core/profiles.js';
+import { DEFAULT_QUANT_ID, QUANTS, getQuant } from '../src/core/quants.js';
 import { formatBytes } from '../src/core/memory.js';
 import { bestQuantFor, computeFit, formatContext, usableMemory, usabilityBand } from '../src/core/fit.js';
 import {
@@ -57,6 +59,8 @@ const state = {
   ctxIndex: 2,
   kv: 'f16' as KvPrecision,
   selectedId: 'llama-3.1-8b',
+  /** Empty means "no task filter": show everything that runs. */
+  profileId: '',
 };
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -74,6 +78,27 @@ function context(): number {
  * Q4_K_M so the row can still show how far over budget it lands. Showing the
  * overshoot is more useful than hiding the model.
  */
+/**
+ * Task matches for the selected profile, keyed by model id.
+ *
+ * Returns an empty map when no task is selected, so every call site can treat
+ * "no profile" as "no opinion" rather than special-casing it.
+ */
+function profileMatches(
+  device: Device,
+  engine: Engine,
+  ctx: number,
+): Map<string, MatchResult> {
+  const profile = state.profileId ? getProfile(state.profileId) : undefined;
+  if (!profile) return new Map();
+  const matches = matchProfile({
+    profile, models: MODELS, device, engine,
+    quant: getQuant(DEFAULT_QUANT_ID), context: Math.max(ctx, profile.requires.minContext ?? 0),
+    ratings: RATINGS, sources: RATING_SOURCES,
+  });
+  return new Map(matches.map((m) => [m.modelId, m]));
+}
+
 function buildRows(device: Device, engine: Engine, ctx: number): Row[] {
   return MODELS.map((model) => {
     // Never size a model for more context than its positional embeddings
@@ -242,7 +267,31 @@ function badges(m: TrackedModel): string {
   return out.join('');
 }
 
-function renderRows(rows: Row[], budget: Bytes) {
+/**
+ * Suitability cell for the selected task.
+ *
+ * Shows the first blocking reason rather than a score, because that is what
+ * the reader can act on: "no tool calling" and "too slow on this device" have
+ * completely different remedies.
+ */
+function suitabilityCell(match: MatchResult | undefined): string {
+  if (!match) return '';
+  if (match.verdict === 'unsuitable') {
+    return `<span class="suit bad" title="${match.fails.join(' · ')}">${match.fails[0] ?? 'Unsuitable'}</span>`;
+  }
+  // Show the actual score, not a badge. "Measured" says evidence exists; the
+  // number says whether it is any good, and those are different facts.
+  const top = match.evidence[0];
+  const detail = top
+    ? `${top.benchmark} ${top.score}%${match.evidence.length > 1 ? ` +${match.evidence.length - 1}` : ''}`
+    : 'nothing measured for this task';
+  return `<span class="suit ${match.verdict}">
+    <i class="dot"></i>Meets requirements
+    <span class="suit-why">${detail}</span>
+  </span>`;
+}
+
+function renderRows(rows: Row[], budget: Bytes, matches: Map<string, MatchResult>) {
   $('rows').innerHTML = rows
     .map((r) => {
       const v = r.fit.verdict;
@@ -261,6 +310,7 @@ function renderRows(rows: Row[], budget: Bytes) {
         <td><span class="chip ${v}"><i class="dot"></i>${VERDICT_LABEL[v]}</span></td>
         <td class="num"><span class="tps">${tps}</span><span class="feel">${feel}</span></td>
         <td class="rate-cell">${ratingCell(r.model)}</td>
+        ${matches.size ? `<td class="suit-cell">${suitabilityCell(matches.get(r.model.id))}</td>` : ''}
       </tr>`;
     })
     .join('');
@@ -485,6 +535,46 @@ function renderChart(row: Row, device: Device, engine: Engine) {
   hit.addEventListener('mouseleave', () => { tip.classList.remove('on'); crossG.innerHTML = ''; });
 }
 
+/**
+ * The explanatory note under the task selector.
+ *
+ * Says how many models qualify, names the pitfall for the task, and — the part
+ * that keeps this honest — names the priorities that NO tracked model has a
+ * score for, so a short candidate list is not mistaken for a confident one.
+ */
+function renderProfileNote(matches: Map<string, MatchResult>) {
+  const box = $('profile-note');
+  const profile = state.profileId ? getProfile(state.profileId) : undefined;
+  if (!profile || !matches.size) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+
+  const list = [...matches.values()];
+  const ok = list.filter((m) => m.verdict !== 'unsuitable');
+  const withEvidence = ok.filter((m) => m.evidence.length > 0);
+  const uncovered = uncoveredPriorities(profile, list);
+
+  box.innerHTML = `
+    <p class="pn-head"><strong>${ok.length} of ${list.length}</strong> tracked models meet the
+    hard requirements for ${profile.name.toLowerCase()} on this machine${
+      withEvidence.length
+        ? `, and ${withEvidence.length} ${withEvidence.length === 1 ? 'has' : 'have'} a published score relevant to it`
+        : ', though none has a published score relevant to it'
+    }.</p>
+    <p class="pn-pit"><span class="pn-label">What usually goes wrong</span> ${profile.pitfall}</p>
+    ${
+      uncovered.length
+        ? `<p class="pn-gap"><span class="pn-label">Not measured by anyone we track</span>
+           ${uncovered.map((d) => DIMENSION_LABELS[d]).join(', ')}. Ranking below is by hard
+           requirements and speed only.</p>`
+        : ''
+    }
+    <p class="pn-link"><a href="./learn/tasks.html#${profile.id}">What this task demands</a> ·
+    <a href="./learn/benchmarks.html">which benchmarks predict it</a></p>`;
+}
+
 // ---------------------------------------------------------------------------
 // Orchestration
 // ---------------------------------------------------------------------------
@@ -509,11 +599,25 @@ function render() {
   $<HTMLSelectElement>('kv').value = state.kv;
   $('ctx-val').textContent = `${formatContext(ctx)} tokens`;
 
-  const rows = buildRows(device, engine, ctx);
+  let rows = buildRows(device, engine, ctx);
   const budget = usableMemory(device);
+  const matches = profileMatches(device, engine, ctx);
+
+  // With a task selected, order by suitability first: a faster model that
+  // cannot do the job is not a better answer.
+  if (matches.size) {
+    const RANK = { measured: 0, viable: 1, unsuitable: 2 } as const;
+    rows = [...rows].sort((a, b) => {
+      const ra = RANK[matches.get(a.model.id)?.verdict ?? 'unsuitable'];
+      const rb = RANK[matches.get(b.model.id)?.verdict ?? 'unsuitable'];
+      return ra - rb || b.fit.speed.decodeTps - a.fit.speed.decodeTps;
+    });
+  }
 
   renderTiles(device, rows);
-  renderRows(rows, budget);
+  renderRows(rows, budget, matches);
+  renderProfileNote(matches);
+  $('suit-th').hidden = matches.size === 0;
 
   const selected = rows.find((r) => r.model.id === state.selectedId) ?? rows[0]!;
   state.selectedId = selected.model.id;
@@ -527,8 +631,17 @@ function render() {
   renderChart(selected, device, engine);
 }
 
+function renderProfileSelect() {
+  const sel = $<HTMLSelectElement>('profile');
+  sel.innerHTML =
+    '<option value="">Everything that runs</option>' +
+    PROFILES.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+  sel.value = state.profileId;
+}
+
 function init() {
   renderDeviceSelect();
+  renderProfileSelect();
   renderEngineSelect(getDevice(state.deviceId));
 
   $('device').addEventListener('change', (e) => {
@@ -538,6 +651,9 @@ function init() {
   });
   $('engine').addEventListener('change', (e) => {
     state.engineId = (e.target as HTMLSelectElement).value; render();
+  });
+  $('profile').addEventListener('change', (e) => {
+    state.profileId = (e.target as HTMLSelectElement).value; render();
   });
   $('kv').addEventListener('change', (e) => {
     state.kv = (e.target as HTMLSelectElement).value as KvPrecision; render();

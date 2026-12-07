@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which benchmark means what</title>
+<meta name="claude:search" content="A reference to LLM benchmarks grouped by how much they tell you about models you can run on your own machine. For each test: what it measures, what it does not measure, contamination risk, and the specific trap in reading its score. Covers MMLU, MMLU-Pro, GPQA, AIME, HumanEval+, SWE-bench, Aider Polyglot, BFCL, IFEval, RULER, Arena Elo and others.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav">
+  <a class="home" href="../index.html">Local LLM Fit Engine</a>
+  <a href="../learn/index.html">Learn</a>
+</nav>
+<article>
+<p class="eyebrow">Reference · generated from the dataset</p>
+<h1>Which benchmark means what</h1>
+<p class="lede">Grouped by whether the score tells you anything useful about a model small enough to run at home. Every entry says what the test does <em>not</em> measure, because that is usually the more informative half.</p>
+<h2>Worth your attention for local models</h2>
+<p class="group-why">These discriminate in the 1B-70B range and predict whether a model will actually work in a pipeline.</p>
+<section class="bench" id="aider-polyglot">
+  <h3><a href="https://aider.chat/docs/leaderboards/">Aider Polyglot</a></h3>
+  <div class="chips"><span class="chip chip-medium">contamination medium</span><span class="chip">Coding</span><span class="chip">225 items</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Editing existing code across several languages, and whether the model can emit a correctly formatted diff.</dd>
+    <dt>Does not measure</dt><dd>Writing code from scratch, or design judgement.</dd>
+    <dt>Watch out</dt><dd>The most useful coding benchmark for local models, because of its second metric. Small models usually fail by producing a malformed edit rather than by reasoning badly, and the edit-format compliance figure measures exactly that. A model at 60% compliance will be maddening in an agent loop whatever its reasoning score.</dd>
+  </dl>
+</section>
+<section class="bench" id="bfcl">
+  <h3><a href="https://gorilla.cs.berkeley.edu/leaderboard.html">Berkeley Function Calling Leaderboard</a></h3>
+  <div class="chips"><span class="chip chip-medium">contamination medium</span><span class="chip">Tool calling</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Whether a model calls the right function with the right arguments, including multi-turn cases and knowing when NOT to call anything.</dd>
+    <dt>Does not measure</dt><dd>Whether the overall plan was sensible.</dd>
+    <dt>Watch out</dt><dd>The irrelevance-detection category matters more than the headline. A model that calls a tool when it should have answered directly breaks agent loops in ways that are hard to debug, and small models fail this often.</dd>
+  </dl>
+</section>
+<section class="bench" id="ifeval">
+  <h3><a href="https://github.com/google-research/google-research/tree/master/instruction_following_eval">IFEval</a></h3>
+  <div class="chips"><span class="chip chip-medium">contamination medium</span><span class="chip">Instruction following</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Compliance with mechanically checkable instructions: word counts, required keywords, output format, no commas.</dd>
+    <dt>Does not measure</dt><dd>Whether the content is any good.</dd>
+    <dt>Watch out</dt><dd>Boring and badly underrated for local use. Verified automatically with no judge model, so there is no judge bias. If you are putting a model in a pipeline that parses its output, this predicts your pain better than any reasoning score.</dd>
+  </dl>
+</section>
+<section class="bench" id="ruler">
+  <h3><a href="https://github.com/NVIDIA/RULER">RULER</a></h3>
+  <div class="chips"><span class="chip chip-low">contamination low</span><span class="chip">Long context</span></div>
+  <dl>
+    <dt>Measures</dt><dd>The context length at which a model still works, as opposed to the length it advertises.</dd>
+    <dt>Does not measure</dt><dd>Quality of long-form generation.</dd>
+    <dt>Watch out</dt><dd>The single most relevant benchmark to this site. We compute what a long context costs in memory; RULER says whether that context is usable at all. Advertised and effective context routinely differ by 4x or more, so paying 16GB of KV cache for a context the model cannot use is a real and common mistake.</dd>
+  </dl>
+</section>
+<h2>Useful with caveats</h2>
+<p class="group-why">Real signal, but each needs a caveat read before you trust the number.</p>
+<section class="bench" id="arena-elo">
+  <h3><a href="https://lmarena.ai/leaderboard">Arena Elo (human preference)</a></h3>
+  <div class="chips"><span class="chip chip-low">contamination low</span><span class="chip">Human preference</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Which of two anonymous answers people prefer, aggregated into an Elo rating.</dd>
+    <dt>Does not measure</dt><dd>Correctness. Nobody verifies the answers.</dd>
+    <dt>Watch out</dt><dd>Measures preference, not capability, and preference rewards length, formatting, confident tone and markdown headers. Style-controlled variants exist and differ substantially from the raw board; which one a site quotes changes the ranking. Elo also has no absolute scale, so a gap of 20 points means little without the confidence interval.</dd>
+  </dl>
+</section>
+<section class="bench" id="eq-bench-creative">
+  <h3><a href="https://eqbench.com/">EQ-Bench Creative Writing</a></h3>
+  <div class="chips"><span class="chip chip-medium">contamination medium</span><span class="chip">Creative writing</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Creative writing quality, scored by a judge model against a rubric.</dd>
+    <dt>Does not measure</dt><dd>Anything objective. There is no ground truth.</dd>
+    <dt>Watch out</dt><dd>Judge-scored, so it partly measures similarity to the judge's own preferences. Treat it as one well-informed opinion, never as ground truth, and never average it with a verified benchmark as though they were the same kind of thing.</dd>
+  </dl>
+</section>
+<section class="bench" id="humaneval-plus">
+  <h3><a href="https://evalplus.github.io/leaderboard.html">HumanEval+</a></h3>
+  <div class="chips"><span class="chip chip-high">contamination high</span><span class="chip">Coding</span><span class="chip">164 items</span></div>
+  <dl>
+    <dt>Measures</dt><dd>The same tasks with roughly 80x more test cases, which catches solutions that passed the original tests by luck.</dd>
+    <dt>Does not measure</dt><dd>Still nothing about real codebases.</dd>
+    <dt>Watch out</dt><dd>Strictly better than plain HumanEval and usually several points lower. If a source quotes HumanEval when HumanEval+ exists, that choice is itself informative.</dd>
+  </dl>
+</section>
+<section class="bench" id="livecodebench">
+  <h3><a href="https://livecodebench.github.io/">LiveCodeBench</a></h3>
+  <div class="chips"><span class="chip chip-low">contamination low</span><span class="chip">Coding</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Competitive programming problems collected after a cut-off date, so a model cannot have trained on them.</dd>
+    <dt>Does not measure</dt><dd>Software engineering. Competitive programming is its own skill.</dd>
+    <dt>Watch out</dt><dd>Scores depend heavily on the time window chosen, so two LiveCodeBench numbers are only comparable if they used the same window. Always check which.</dd>
+  </dl>
+</section>
+<section class="bench" id="longbench-v2">
+  <h3><a href="https://longbench2.github.io/">LongBench v2</a></h3>
+  <div class="chips"><span class="chip chip-medium">contamination medium</span><span class="chip">Long context</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Realistic long-document understanding tasks rather than synthetic retrieval.</dd>
+    <dt>Does not measure</dt><dd>Needle-in-a-haystack retrieval specifically, which is much easier.</dd>
+    <dt>Watch out</dt><dd>Harder and more realistic than needle tests. A model can ace needle retrieval and still fail to reason over the same document.</dd>
+  </dl>
+</section>
+<section class="bench" id="math-500">
+  <h3><a href="https://huggingface.co/datasets/HuggingFaceH4/MATH-500">MATH-500</a></h3>
+  <div class="chips"><span class="chip chip-high">contamination high</span><span class="chip">Maths</span><span class="chip">500 items</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Competition-style maths across difficulty levels, with enough items to be statistically stable.</dd>
+    <dt>Does not measure</dt><dd>Word problems in a real domain, or arithmetic inside a longer task.</dd>
+    <dt>Watch out</dt><dd>Drawn from the public MATH dataset, so leakage is likely. More stable than AIME purely because there are 500 items rather than 15.</dd>
+  </dl>
+</section>
+<section class="bench" id="mbpp-plus">
+  <h3><a href="https://evalplus.github.io/leaderboard.html">MBPP+</a></h3>
+  <div class="chips"><span class="chip chip-high">contamination high</span><span class="chip">Coding</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Short, basic Python programming problems with strengthened tests.</dd>
+    <dt>Does not measure</dt><dd>Anything beyond beginner exercises.</dd>
+    <dt>Watch out</dt><dd>Useful mainly as a sanity floor alongside HumanEval+. Two sources both derived from old public datasets are not two independent opinions.</dd>
+  </dl>
+</section>
+<section class="bench" id="mgsm">
+  <h3><a href="https://huggingface.co/datasets/juletxara/mgsm">MGSM</a></h3>
+  <div class="chips"><span class="chip chip-high">contamination high</span><span class="chip">Multilingual</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Grade-school maths word problems translated into eleven languages.</dd>
+    <dt>Does not measure</dt><dd>Fluency or cultural competence in those languages.</dd>
+    <dt>Watch out</dt><dd>Confounds two things: can the model do the maths, and can it read the language. A drop between English and Swahili could be either.</dd>
+  </dl>
+</section>
+<section class="bench" id="mmlu-pro">
+  <h3><a href="https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro">MMLU-Pro</a></h3>
+  <div class="chips"><span class="chip chip-medium">contamination medium</span><span class="chip">Knowledge</span></div>
+  <dl>
+    <dt>Measures</dt><dd>The same breadth as MMLU but with ten options instead of four and harder, more reasoning-dependent questions.</dd>
+    <dt>Does not measure</dt><dd>Generation quality. It still only checks which letter the model picks.</dd>
+    <dt>Watch out</dt><dd>Ten options makes the chance baseline 10% rather than 25%, so small models look much worse here than on MMLU. That is the benchmark working, not the model degrading.</dd>
+  </dl>
+</section>
+<section class="bench" id="tau-bench">
+  <h3><a href="https://github.com/sierra-research/tau-bench">tau-bench</a></h3>
+  <div class="chips"><span class="chip chip-low">contamination low</span><span class="chip">Agentic tasks</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Sustained multi-turn tool use in realistic customer-service domains, including following a policy document.</dd>
+    <dt>Does not measure</dt><dd>Single-shot capability.</dd>
+    <dt>Watch out</dt><dd>Measures consistency over many turns, where small models degrade sharply — a model can pass most single tool calls and still fail nearly every full conversation.</dd>
+  </dl>
+</section>
+<h2>Famous, but close to useless for picking a local model</h2>
+<p class="group-why">Either saturated — every capable model is near the ceiling — or so hard that nothing you can run at home scores above chance. In both cases there is no signal left.</p>
+<section class="bench" id="aime">
+  <h3><a href="https://artofproblemsolving.com/wiki/index.php/AIME">AIME</a></h3>
+  <div class="chips"><span class="chip chip-medium">contamination medium</span><span class="chip chip-high">high variance</span><span class="chip">Maths</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Competition mathematics requiring multi-step symbolic reasoning.</dd>
+    <dt>Does not measure</dt><dd>Arithmetic reliability on ordinary tasks, which is what most people actually need.</dd>
+    <dt>Watch out</dt><dd>Fifteen problems per paper. A single lucky answer moves the score by about 7 points, so AIME numbers reported without multiple runs are close to meaningless. Headline AIME scores are also usually produced with long reasoning traces, which cost you tokens and time locally.</dd>
+  </dl>
+</section>
+<section class="bench" id="gpqa-diamond">
+  <h3><a href="https://github.com/idavidrein/gpqa">GPQA Diamond</a></h3>
+  <div class="chips"><span class="chip chip-low">contamination low</span><span class="chip chip-high">high variance</span><span class="chip">Reasoning</span><span class="chip">198 items</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Graduate-level biology, chemistry and physics questions written to be hard even with a search engine.</dd>
+    <dt>Does not measure</dt><dd>Anything about everyday competence. A model can do well here and still fail to follow a formatting instruction.</dd>
+    <dt>Watch out</dt><dd>198 items means one question is worth half a percentage point, so small differences between models are noise. Most models under ~30B sit near the 25% chance baseline, which gives no signal for local use.</dd>
+  </dl>
+</section>
+<section class="bench" id="humaneval">
+  <h3><a href="https://github.com/openai/human-eval">HumanEval</a></h3>
+  <div class="chips"><span class="chip chip-high">contamination high</span><span class="chip chip-high">saturated</span><span class="chip">Coding</span><span class="chip">164 items</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Writing a single short Python function from a docstring.</dd>
+    <dt>Does not measure</dt><dd>Editing existing code, working across files, using a library, or any task resembling real programming.</dd>
+    <dt>Watch out</dt><dd>The most over-quoted number in the field. Published in 2021, 164 items, and every capable model now scores above 80%. A high HumanEval score tells you a model can write a for-loop.</dd>
+  </dl>
+</section>
+<section class="bench" id="mmlu">
+  <h3><a href="https://github.com/hendrycks/test">MMLU</a></h3>
+  <div class="chips"><span class="chip chip-high">contamination high</span><span class="chip chip-high">saturated</span><span class="chip">Knowledge</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Recall across 57 academic subjects, from history to law to medicine.</dd>
+    <dt>Does not measure</dt><dd>Reasoning, instruction following, or anything you would ask a model to do at work. It is a quiz.</dd>
+    <dt>Watch out</dt><dd>Effectively retired. Published since 2020, so it is in nearly every training set, and capable models cluster in a few points of each other. A 2026 MMLU score is a check that a model is not broken, not a ranking.</dd>
+  </dl>
+</section>
+<section class="bench" id="mtbench">
+  <h3><a href="https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge">MT-Bench</a></h3>
+  <div class="chips"><span class="chip chip-high">contamination high</span><span class="chip chip-high">saturated</span><span class="chip chip-high">high variance</span><span class="chip">General ability</span><span class="chip">80 items</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Two-turn conversational quality across eight categories, scored out of ten by a judge model.</dd>
+    <dt>Does not measure</dt><dd>Correctness, and not much at the top of the range.</dd>
+    <dt>Watch out</dt><dd>Eighty questions and a judge that prefers longer answers. Largely superseded; still quoted because it is cheap to run.</dd>
+  </dl>
+</section>
+<section class="bench" id="swe-bench-verified">
+  <h3><a href="https://www.swebench.com/">SWE-bench Verified</a></h3>
+  <div class="chips"><span class="chip chip-medium">contamination medium</span><span class="chip">Agentic tasks</span><span class="chip">500 items</span></div>
+  <dl>
+    <dt>Measures</dt><dd>Resolving real GitHub issues in real Python repositories, end to end, with tests as the judge.</dd>
+    <dt>Does not measure</dt><dd>Anything in isolation. It measures the model plus the scaffold plus the retrieval strategy, and the scaffold often matters more than the model.</dd>
+    <dt>Watch out</dt><dd>The closest thing to a real-work benchmark, and nearly useless for picking a local model: almost everything you can run at home scores in the low single digits. A reported score is for a specific agent harness, not the raw weights.</dd>
+  </dl>
+</section>
+</article>
+<footer>
+  <p>Part of <a href="../index.html">model-tracker</a>, an open database of
+  locally runnable language models. Code Apache-2.0, data CC BY 4.0.</p>
+</footer>
+</div>
+</body>
+</html>

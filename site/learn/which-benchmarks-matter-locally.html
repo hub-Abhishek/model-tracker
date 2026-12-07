@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which benchmarks matter for local models</title>
+<meta name="claude:search" content="The famous ones mostly do not. Here is what actually predicts whether a small model will work for you. An explainer from model-tracker, an open database of language models that run on local hardware. Covers how to read benchmark scores for small open-weight models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav">
+  <a class="home" href="../index.html">Local LLM Fit Engine</a>
+  <a href="../learn/index.html">Learn</a>
+</nav>
+<article>
+<p class="eyebrow">Learn · 3 min read</p>
+<h1>Which benchmarks matter for local models</h1>
+
+<p>Most benchmark coverage is written about frontier models, where the interesting
+question is which lab is ahead. If you are choosing between a 4B and a 32B
+model to run on your own machine, that coverage is close to useless, for a
+specific and fixable reason.</p>
+<h2>The two failure modes</h2>
+<p>A benchmark gives you no signal when all candidates land in the same place.
+That happens at both ends.</p>
+<p><strong>Saturation.</strong> Every capable model scores above 80% on HumanEval and within a
+few points of each other on MMLU. The differences left are noise. These
+benchmarks were informative in 2022 and are now a check that nothing is
+broken.</p>
+<p><strong>Floor effects.</strong> The opposite problem, and the one that catches people
+comparing local models. On SWE-bench Verified, nearly everything you can run at
+home scores in the low single digits. On AIME and GPQA, most models under about
+30B sit at the multiple-choice chance baseline. Every candidate scores
+approximately zero, so the ranking is noise again.</p>
+<p>Between those two is a narrow band of tests that actually separate small
+models. They are not the famous ones.</p>
+<h2>What does discriminate</h2>
+<p><strong>Instruction following (IFEval).</strong> Can the model produce exactly 150 words, or
+valid JSON, or avoid a forbidden phrase? Verified mechanically, no judge model,
+no bias. Deeply unglamorous and the best single predictor of whether a small
+model will survive in a pipeline that parses its output. Small models fail here
+constantly while scoring respectably on reasoning tests.</p>
+<p><strong>Edit-format compliance (Aider Polyglot&#39;s second metric).</strong> Not the pass rate —
+the percentage of tasks where the model emitted a <em>well-formed</em> edit. A model at
+70% compliance wastes nearly a third of your agent&#39;s turns on retries,
+regardless of how well it reasons. This is the most common way local coding
+setups disappoint, and it is measured directly.</p>
+<p><strong>Tool-call correctness, especially irrelevance detection (BFCL).</strong> Whether the
+model calls the right function with the right arguments, and crucially whether
+it refrains from calling one when it should just answer. Spurious tool calls
+break agent loops in ways that are genuinely hard to debug, and small models
+make them often.</p>
+<p><strong>Effective context length (RULER).</strong> The context a model can actually use, as
+opposed to the number in its config. These differ routinely by 4x or more. This
+one matters especially here: this site will happily compute the memory cost of a
+128k context, and paying 16GB of KV cache for a context the model cannot use is
+a common and expensive mistake.</p>
+<h2>The pattern</h2>
+<p>The useful benchmarks measure <strong>reliability</strong>, not intelligence. That makes
+sense once you notice how local models actually fail. They rarely fail by being
+unable to reason about your problem. They fail by producing output in the wrong
+shape, forgetting an instruction three turns in, calling a tool that does not
+exist, or quietly losing the thread at 40k tokens.</p>
+<p>Capability benchmarks measure the ceiling. For a small model, what you feel
+every day is the floor.</p>
+<h2>A practical procedure</h2>
+<ol>
+<li>Start with the <strong>hard requirements</strong>: does it support tool calling, does it
+accept images, does it fit on your machine at the context you need, is the
+licence usable for your purpose. These are checkable facts and they
+eliminate most candidates immediately.</li>
+<li>Among what survives, check <strong>reliability</strong> — IFEval, edit-format compliance,
+tool-call accuracy — before any reasoning or knowledge score.</li>
+<li>Use capability benchmarks only to break ties, and only fresh ones.</li>
+<li>Then test on your own task with about twenty real examples. This beats every
+leaderboard, and it is the step people skip.</li>
+</ol>
+<p>The <a href="benchmarks.html">benchmark reference</a> grades all twenty tests we track by
+exactly this standard, and says what each one does not measure.</p>
+
+</article>
+<footer>
+  <p>Part of <a href="../index.html">model-tracker</a>, an open database of
+  locally runnable language models. Code Apache-2.0, data CC BY 4.0.</p>
+</footer>
+</div>
+</body>
+</html>

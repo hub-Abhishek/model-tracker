@@ -17,13 +17,16 @@
     "refresh:models": "tsx src/ingest/cli.ts models",
     "refresh:ratings": "tsx src/ingest/cli.ts ratings",
     "refresh": "tsx src/ingest/cli.ts all",
-    "verify": "tsx src/ingest/cli.ts verify"
+    "verify": "tsx src/ingest/cli.ts verify",
+    "build:learn": "tsx scripts/build-learn.ts",
+    "build": "npm run build:site && npm run build:learn"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "esbuild": "^0.24.2",
+    "marked": "^15.0.6",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8",
-    "esbuild": "^0.24.2"
+    "vitest": "^2.1.8"
   }
 }

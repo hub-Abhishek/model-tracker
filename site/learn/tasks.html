@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matching a model to a job</title>
+<meta name="claude:search" content="A reference of common tasks for locally run language models — coding agents, inline completion, document question answering, structured extraction, long summarisation, creative writing, vision, multilingual work — with the hard requirements each one implies, which benchmarks predict success, and the practical failure mode for each.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav">
+  <a class="home" href="../index.html">Local LLM Fit Engine</a>
+  <a href="../learn/index.html">Learn</a>
+</nav>
+<article>
+<p class="eyebrow">Reference · generated from the dataset</p>
+<h1>Matching a model to a job</h1>
+<p class="lede">What each kind of work actually demands, split into requirements that can be checked and qualities that can only be estimated.</p>
+<section class="bench" id="coding-agent">
+  <h3>Coding agent</h3>
+  <p>Editing files in a repository through a tool loop, as Aider, Cline or Claude Code do.</p>
+  <dl>
+    <dt>Hard requirements</dt><dd><ul class="req"><li>tool calling</li><li>at least 32k context</li><li>at least 20 tokens/s</li></ul></dd>
+    <dt>Quality that matters</dt><dd>Coding, Instruction following, Agentic tasks, Tool calling</dd>
+    <dt>Benchmarks that predict it</dt><dd><a href="benchmarks.html#aider-polyglot">Aider Polyglot</a>, <a href="benchmarks.html#bfcl">Berkeley Function Calling Leaderboard</a>, <a href="benchmarks.html#ifeval">IFEval</a></dd>
+    <dt>What usually goes wrong</dt><dd>Small models almost never fail here by reasoning badly — they fail by emitting a malformed edit or calling a tool that does not exist, then burning the loop retrying. Check edit-format compliance before any reasoning score: a model at 70% compliance will waste a third of your turns however clever it is.</dd>
+  </dl>
+</section>
+<section class="bench" id="inline-completion">
+  <h3>Inline code completion</h3>
+  <p>Tab-completion in an editor, where latency is the whole experience.</p>
+  <dl>
+    <dt>Hard requirements</dt><dd><ul class="req"><li>at least 80 tokens/s</li><li>at least 8k context</li></ul></dd>
+    <dt>Quality that matters</dt><dd>Coding</dd>
+    <dt>Benchmarks that predict it</dt><dd><a href="benchmarks.html#humaneval-plus">HumanEval+</a>, <a href="benchmarks.html#mbpp-plus">MBPP+</a></dd>
+    <dt>What usually goes wrong</dt><dd>Speed dominates quality here. A 1-3B model at 150 tok/s is more useful than a 14B at 20, because a suggestion that arrives after you have typed the line is worthless. Prefer the smallest model that is coherent, and keep the context short — a long prefix slows every keystroke.</dd>
+  </dl>
+</section>
+<section class="bench" id="chat-assistant">
+  <h3>General chat assistant</h3>
+  <p>Everyday questions, drafting and explanation, used interactively.</p>
+  <dl>
+    <dt>Hard requirements</dt><dd><ul class="req"><li>at least 15 tokens/s</li><li>at least 8k context</li></ul></dd>
+    <dt>Quality that matters</dt><dd>Human preference, General ability, Knowledge, Instruction following</dd>
+    <dt>Benchmarks that predict it</dt><dd><a href="benchmarks.html#arena-elo">Arena Elo (human preference)</a>, <a href="benchmarks.html#mmlu-pro">MMLU-Pro</a>, <a href="benchmarks.html#ifeval">IFEval</a></dd>
+    <dt>What usually goes wrong</dt><dd>This is the one task where human-preference scores genuinely apply, but preference rewards length and confident tone. A model that reads well can still be wrong more often than a plainer one, and no public benchmark will tell you that for your questions.</dd>
+  </dl>
+</section>
+<section class="bench" id="rag-qa">
+  <h3>Document question answering</h3>
+  <p>Answering from supplied documents, as in a retrieval pipeline.</p>
+  <dl>
+    <dt>Hard requirements</dt><dd><ul class="req"><li>at least 32k context</li><li>at least 10 tokens/s</li></ul></dd>
+    <dt>Quality that matters</dt><dd>Long context, Instruction following, Reasoning</dd>
+    <dt>Benchmarks that predict it</dt><dd><a href="benchmarks.html#ruler">RULER</a>, <a href="benchmarks.html#longbench-v2">LongBench v2</a>, <a href="benchmarks.html#ifeval">IFEval</a></dd>
+    <dt>What usually goes wrong</dt><dd>Advertised context is not usable context: models routinely degrade well before their stated limit, and this site will happily show you the memory cost of a 128k context the model cannot actually use. Check RULER's effective length, then size your chunks to that, not to the config's number. Grounding faithfulness — whether it sticks to the document — is barely measured by anything public.</dd>
+  </dl>
+</section>
+<section class="bench" id="structured-extraction">
+  <h3>Structured extraction</h3>
+  <p>Turning messy text into JSON or rows, usually in a pipeline with no human reading the output.</p>
+  <dl>
+    <dt>Hard requirements</dt><dd><ul class="req"><li>at least 5 tokens/s</li><li>at least 16k context</li></ul></dd>
+    <dt>Quality that matters</dt><dd>Instruction following, Tool calling</dd>
+    <dt>Benchmarks that predict it</dt><dd><a href="benchmarks.html#ifeval">IFEval</a>, <a href="benchmarks.html#bfcl">Berkeley Function Calling Leaderboard</a></dd>
+    <dt>What usually goes wrong</dt><dd>Only one thing matters: does the output parse, every time. Reasoning ability is close to irrelevant and IFEval predicts your failure rate better than any headline score. Use constrained decoding or a grammar if your engine supports it; that fixes schema compliance far more reliably than picking a smarter model.</dd>
+  </dl>
+</section>
+<section class="bench" id="long-summarisation">
+  <h3>Long document summarisation</h3>
+  <p>Condensing long reports or transcripts, typically run in batch.</p>
+  <dl>
+    <dt>Hard requirements</dt><dd><ul class="req"><li>at least 64k context</li><li>at least 5 tokens/s</li></ul></dd>
+    <dt>Quality that matters</dt><dd>Long context, Instruction following</dd>
+    <dt>Benchmarks that predict it</dt><dd><a href="benchmarks.html#ruler">RULER</a>, <a href="benchmarks.html#longbench-v2">LongBench v2</a></dd>
+    <dt>What usually goes wrong</dt><dd>The KV cache, not the weights, decides whether this runs: at 64k-128k context the cache often exceeds the model itself. Quantising the KV cache to q8_0 roughly halves it at little quality cost and is usually the difference between fitting and not. Models with sliding-window attention are dramatically cheaper here.</dd>
+  </dl>
+</section>
+<section class="bench" id="reasoning-math">
+  <h3>Reasoning and maths</h3>
+  <p>Multi-step problems where getting the right answer matters more than getting it quickly.</p>
+  <dl>
+    <dt>Hard requirements</dt><dd><ul class="req"><li>reasoning mode</li><li>at least 16k context</li></ul></dd>
+    <dt>Quality that matters</dt><dd>Maths, Reasoning</dd>
+    <dt>Benchmarks that predict it</dt><dd><a href="benchmarks.html#math-500">MATH-500</a>, <a href="benchmarks.html#mmlu-pro">MMLU-Pro</a>, <a href="benchmarks.html#gpqa-diamond">GPQA Diamond</a></dd>
+    <dt>What usually goes wrong</dt><dd>Reasoning models emit long thinking traces, so a nominal 30 tok/s can mean a minute of waiting per answer — budget tokens, not just speed. Be sceptical of AIME figures: fifteen problems means one lucky answer moves the score about seven points.</dd>
+  </dl>
+</section>
+<section class="bench" id="creative-writing">
+  <h3>Creative writing</h3>
+  <p>Fiction, copy and stylistic work.</p>
+  <dl>
+    <dt>Hard requirements</dt><dd><ul class="req"><li>at least 15 tokens/s</li><li>at least 16k context</li></ul></dd>
+    <dt>Quality that matters</dt><dd>Creative writing, Human preference, Instruction following</dd>
+    <dt>Benchmarks that predict it</dt><dd><a href="benchmarks.html#eq-bench-creative">EQ-Bench Creative Writing</a>, <a href="benchmarks.html#arena-elo">Arena Elo (human preference)</a></dd>
+    <dt>What usually goes wrong</dt><dd>The least benchmarkable task here. Every available score is judge-model or preference based, which means it measures resemblance to a particular taste. Also the one task where heavier quantisation is most noticeable: prose goes bland and repetitive before factual accuracy visibly suffers, so prefer Q5 or above.</dd>
+  </dl>
+</section>
+<section class="bench" id="vision-documents">
+  <h3>Images and documents</h3>
+  <p>Reading screenshots, charts, scanned pages and photographs.</p>
+  <dl>
+    <dt>Hard requirements</dt><dd><ul class="req"><li>image input</li><li>at least 16k context</li><li>at least 10 tokens/s</li></ul></dd>
+    <dt>Quality that matters</dt><dd>General ability, Instruction following</dd>
+    <dt>Benchmarks that predict it</dt><dd><em>nothing public measures this well</em></dd>
+    <dt>What usually goes wrong</dt><dd>A hard requirement that most local models simply do not have, so the candidate list is short. Image tokens consume context quickly — a full-page scan can cost thousands — so the effective text budget is much smaller than the config suggests. Our memory figures do not model the vision tower separately, so treat them as a lower bound for multimodal use.</dd>
+  </dl>
+</section>
+<section class="bench" id="multilingual">
+  <h3>Non-English work</h3>
+  <p>Translation, or using the model in a language other than English.</p>
+  <dl>
+    <dt>Hard requirements</dt><dd><ul class="req"><li>at least 10 tokens/s</li><li>at least 16k context</li></ul></dd>
+    <dt>Quality that matters</dt><dd>Multilingual, Instruction following, Knowledge</dd>
+    <dt>Benchmarks that predict it</dt><dd><a href="benchmarks.html#mgsm">MGSM</a></dd>
+    <dt>What usually goes wrong</dt><dd>Tokenisation is the hidden cost: a language poorly served by the tokeniser can use two to three times more tokens for the same text, which shrinks your usable context and slows generation proportionally. Vocabulary size is a rough proxy — Gemma's 262k vocabulary handles non-English text far more efficiently than a 32k one.</dd>
+  </dl>
+</section>
+</article>
+<footer>
+  <p>Part of <a href="../index.html">model-tracker</a>, an open database of
+  locally runnable language models. Code Apache-2.0, data CC BY 4.0.</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the quantisation labels actually mean</title>
+<meta name="claude:search" content="Why Q4_K_M is not 4 bits, which levels are safe, and what degrades first. An explainer from model-tracker, an open database of language models that run on local hardware. Covers how to read benchmark scores for small open-weight models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav">
+  <a class="home" href="../index.html">Local LLM Fit Engine</a>
+  <a href="../learn/index.html">Learn</a>
+</nav>
+<article>
+<p class="eyebrow">Learn · 3 min read</p>
+<h1>What the quantisation labels actually mean</h1>
+
+<p>Quantisation stores each weight in fewer bits so the model fits in less memory.
+The labels are cryptic and the arithmetic is widely got wrong, in a direction
+that matters: people believe a model will fit when it will not.</p>
+<h2>The names lie, slightly</h2>
+<p><code>Q4_K_M</code> does not mean 4 bits per weight. llama.cpp&#39;s K-quants keep some
+tensors — attention and embeddings, which are sensitive — at higher precision
+and squeeze the rest harder. The whole-model average lands near <strong>4.83 bits</strong>.</p>
+<p>That 20% error is enough to matter. An 8B model at a nominal 4 bits computes to
+4.0GB; at the real 4.83 it is 4.85GB. On an 8GB card, with a KV cache to pay
+for as well, that difference decides whether the model loads.</p>
+<p>Useful effective figures:</p>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Real bits/weight</th>
+<th>Quality</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Q8_0</code></td>
+<td>8.5</td>
+<td>indistinguishable from full precision</td>
+</tr>
+<tr>
+<td><code>Q6_K</code></td>
+<td>6.56</td>
+<td>indistinguishable in practice</td>
+</tr>
+<tr>
+<td><code>Q5_K_M</code></td>
+<td>5.67</td>
+<td>very close; a good default</td>
+</tr>
+<tr>
+<td><code>Q4_K_M</code></td>
+<td>4.83</td>
+<td>the standard choice; small, consistent losses</td>
+</tr>
+<tr>
+<td><code>IQ4_XS</code></td>
+<td>4.25</td>
+<td>similar to Q4 with better compression</td>
+</tr>
+<tr>
+<td><code>Q3_K_M</code></td>
+<td>3.89</td>
+<td>noticeably worse</td>
+</tr>
+<tr>
+<td><code>Q2_K</code></td>
+<td>3.35</td>
+<td>usually not worth running</td>
+</tr>
+</tbody></table>
+<p>A rough rule: <strong>parameters in billions × 0.6 ≈ gigabytes at Q4</strong>. A 14B model
+is about 8.5GB of weights.</p>
+<h2>Where the sweet spot is</h2>
+<p>Quality is flat from full precision down to about Q5, degrades gently to Q4,
+and falls off below that.</p>
+<p>This has an under-appreciated consequence: above roughly Q5-Q6, extra precision
+buys you nothing you can measure and <strong>costs you speed</strong>. Generation is limited
+by memory bandwidth, so a model at Q8 reads nearly twice the bytes per token as
+the same model at Q4 and generates roughly half as fast, for identical answers.
+Running a small model at full precision because you have spare memory is
+strictly worse than running it at Q5.</p>
+<p>The other rule of thumb, which holds up well: <strong>a smaller model at Q4 usually
+beats a larger one at Q2.</strong> If a 32B model only fits at Q2, run a 14B at Q4
+instead.</p>
+<h2>What degrades first</h2>
+<p>Not what people expect. Quantisation damage shows up roughly in this order:</p>
+<ol>
+<li><strong>Long-context coherence.</strong> Losing the thread over many thousands of tokens
+appears before anything else.</li>
+<li><strong>Prose quality.</strong> Writing goes bland and repetitive. This is why creative
+work deserves Q5 or above while factual tasks are fine at Q4.</li>
+<li><strong>Instruction and format compliance.</strong> Output drifts from the requested
+schema — which matters enormously if something downstream parses it.</li>
+<li><strong>Multilingual ability</strong>, especially in less-represented languages.</li>
+<li><strong>Factual accuracy</strong>, last. It is the most robust of the lot.</li>
+</ol>
+<p>Public benchmarks measure mostly category 5 and barely touch 1 through 3, which
+is why quantisation looks cheaper in benchmark tables than it feels in use.</p>
+<h2>The KV cache is quantisable too, and often should be</h2>
+<p>Separate setting, frequently overlooked. Dropping the KV cache from <code>f16</code> to
+<code>q8_0</code> halves its memory for very little quality cost, and at long context the
+cache can exceed the weights. If you want a long context and are short of
+memory, quantise the cache before you quantise the weights further.</p>
+<h2>MLX, AWQ and GPTQ</h2>
+<p>Not everything is GGUF. On Apple Silicon, MLX 4-bit is roughly equivalent to
+Q4_K_M and often faster. For GPU serving with vLLM, AWQ and GPTQ 4-bit fill the
+same role. The arithmetic is the same; only the labels and the tooling differ.</p>
+
+</article>
+<footer>
+  <p>Part of <a href="../index.html">model-tracker</a>, an open database of
+  locally runnable language models. Code Apache-2.0, data CC BY 4.0.</p>
+</footer>
+</div>
+</body>
+</html>

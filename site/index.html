@@ -132,11 +132,11 @@ h1 {
   padding: 16px;
   display: grid;
   gap: 16px;
-  grid-template-columns: minmax(200px, 1.5fr) minmax(150px, 1fr) minmax(220px, 1.6fr) minmax(110px, .7fr);
+  grid-template-columns: minmax(180px, 1.3fr) minmax(170px, 1.2fr) minmax(130px, .9fr) minmax(200px, 1.5fr) minmax(95px, .6fr);
   align-items: end;
   margin-bottom: 18px;
 }
-@media (max-width: 860px) { .panel { grid-template-columns: 1fr 1fr; position: static; } }
+@media (max-width: 1040px) { .panel { grid-template-columns: 1fr 1fr; position: static; } }
 @media (max-width: 480px) { .panel { grid-template-columns: 1fr; } }
 
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -317,6 +317,44 @@ td { padding: 10px 12px; vertical-align: middle; }
 .notes li.warn { border-left-color: var(--warning); }
 .notes li.bad { border-left-color: var(--critical); }
 
+/* ---------- top nav ---------- */
+.topnav {
+  display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap;
+  padding: 18px 0 0; font-size: 13px;
+}
+.topnav .home { font-weight: 600; color: var(--ink); }
+.topnav a { color: var(--ink-2); text-decoration: none; }
+.topnav a:hover { color: var(--accent); text-decoration: underline; }
+
+/* ---------- task note ---------- */
+.profile-note {
+  background: var(--surface-1); border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r); padding: 14px 16px; margin: 0 0 22px;
+}
+.profile-note p { margin: 0 0 9px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.profile-note p:last-child { margin-bottom: 0; }
+.pn-head { color: var(--ink) !important; }
+.pn-head strong { font-weight: 600; }
+.pn-label {
+  display: block; font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px;
+}
+.pn-gap .pn-label { color: var(--warning-ink); }
+.pn-link { font-size: 12.5px; }
+.profile-note a { color: var(--accent); }
+
+/* ---------- suitability ---------- */
+.suit-cell { min-width: 150px; }
+.suit { display: inline-flex; flex-direction: column; gap: 1px; font-size: 12.5px; }
+.suit .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+.suit.measured { color: var(--ink); font-weight: 500; }
+.suit.measured .dot { background: var(--good); }
+.suit.viable { color: var(--ink-2); }
+.suit.viable .dot { background: var(--rule-strong); }
+.suit.bad { color: var(--ink-3); font-size: 12px; line-height: 1.35; max-width: 200px; }
+.suit-why { font-size: 10.5px; color: var(--ink-3); padding-left: 12px; }
+
 /* ---------- ratings ---------- */
 .unrated { font-size: 12px; color: var(--ink-3); font-style: italic; white-space: nowrap; }
 .rate-cell { min-width: 120px; }
@@ -404,6 +442,13 @@ footer a { color: var(--accent); }
 <body>
 <div class="wrap">
 
+<nav class="topnav">
+  <span class="home">Local LLM Fit Engine</span>
+  <a href="./learn/index.html">Learn</a>
+  <a href="./learn/benchmarks.html">Benchmark guide</a>
+  <a href="./learn/tasks.html">Tasks</a>
+</nav>
+
 <header>
   <p class="eyebrow">Local LLM fit engine</p>
   <h1>What will actually run on my machine?</h1>
@@ -418,6 +463,10 @@ footer a { color: var(--accent); }
   <div class="field">
     <label for="device">Device</label>
     <select id="device"></select>
+  </div>
+  <div class="field">
+    <label for="profile">What for</label>
+    <select id="profile"></select>
   </div>
   <div class="field">
     <label for="engine">Engine</label>
@@ -443,6 +492,8 @@ footer a { color: var(--accent); }
 
 <dl class="tiles" id="tiles"></dl>
 
+<div class="profile-note" id="profile-note" hidden></div>
+
 <section aria-labelledby="results-h">
   <div class="sec-head">
     <h2 id="results-h">Ranked by generation speed</h2>
@@ -462,6 +513,7 @@ footer a { color: var(--accent); }
           <th scope="col">Fit</th>
           <th scope="col" class="num">Tokens/s</th>
           <th scope="col">Ratings</th>
+          <th scope="col" id="suit-th" hidden>For this task</th>
         </tr>
       </thead>
       <tbody id="rows"></tbody>

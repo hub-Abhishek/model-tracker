@@ -433,3 +433,100 @@ export interface DimensionRollup {
   /** Age in days of the most recent contributing measurement, when known. */
   freshestDays?: number;
 }
+
+// ---------------------------------------------------------------------------
+// Benchmarks and task profiles
+// ---------------------------------------------------------------------------
+
+/**
+ * What a benchmark measures, and — more usefully — what it does not.
+ *
+ * `localRelevance` is the field that earns this type its place. Most famous
+ * benchmarks cannot distinguish a 4B from a 32B model, either because every
+ * capable model is near the ceiling (MMLU, HumanEval) or because nothing in
+ * local reach is above chance (AIME, SWE-bench). The tests that discriminate
+ * in the 1B-70B range are the unglamorous ones.
+ */
+export interface BenchmarkInfo {
+  id: string;
+  name: string;
+  url: string;
+  dimension: Dimension;
+  format: 'multiple-choice' | 'pass-rate' | 'exact-answer' | 'elo' | 'agentic' | 'judge-scored';
+  itemCount?: number;
+  measures: string;
+  doesNotMeasure: string;
+  /** Risk that the questions have leaked into training data. */
+  contaminationRisk: 'low' | 'medium' | 'high';
+  /** True when capable models cluster near the ceiling. */
+  saturated: boolean;
+  /** Risk that the score is noise, usually from a small item count. */
+  varianceRisk: 'low' | 'medium' | 'high';
+  /** Whether it tells you anything useful about locally runnable models. */
+  localRelevance: 'high' | 'medium' | 'low';
+  gotcha: string;
+}
+
+/** Hard, machine-checkable requirements of a task. */
+export interface ProfileRequirements {
+  toolCalling?: boolean;
+  vision?: boolean;
+  reasoning?: boolean;
+  /** Minimum context the task needs, in tokens. */
+  minContext?: number;
+  /** Must be usable commercially without extra conditions. */
+  commercialUse?: boolean;
+  /** Interactivity floor, in generated tokens per second. */
+  minDecodeTps?: number;
+}
+
+export interface TaskProfile {
+  id: string;
+  name: string;
+  summary: string;
+  requires: ProfileRequirements;
+  /** Quality dimensions that matter here, most important first. */
+  priorities: Dimension[];
+  /** Benchmark ids that actually predict success at this task. */
+  keyBenchmarks: string[];
+  /** The practical failure mode a score cannot express. */
+  pitfall: string;
+}
+
+/**
+ * How well one model suits one task on one machine.
+ *
+ * Deliberately not a score, and deliberately not a recommendation.
+ *
+ * The verdict answers only "can this model do this job on this machine?",
+ * which we can check. It does NOT answer "is it good at it", which we mostly
+ * cannot: ratings are sparse and cover few dimensions.
+ *
+ * An earlier version used `recommended` for "meets requirements and has
+ * relevant scores". That was wrong in a way worth recording: it marked Gemma 3
+ * 27B as recommended for coding-agent work on the strength of *having* an
+ * Aider score, when the score was 4.9% — among the worst measured. Having
+ * been measured is not the same as being good. So the state is now `measured`,
+ * a statement about evidence rather than quality, and the scores themselves
+ * are surfaced for the reader to judge.
+ */
+export interface ProfileMatch {
+  modelId: string;
+  /** Hard requirements satisfied, phrased for display. */
+  meets: string[];
+  /** Hard requirements not satisfied. Any entry makes the model unsuitable. */
+  fails: string[];
+  /** Priorities with no independent measurement for this model. */
+  unknowns: string[];
+  /** Published scores relevant to this task's priorities. */
+  evidence: { dimension: Dimension; benchmark: string; score: number; sourceId: string }[];
+  /**
+   * `unsuitable` — fails a hard requirement; trustworthy and disqualifying.
+   * `measured`   — meets every hard requirement AND somebody has published a
+   *                score for a dimension this task cares about. Read the
+   *                score; it may be bad.
+   * `viable`     — meets every hard requirement, but nobody has measured
+   *                anything relevant. Not a warning, just a gap.
+   */
+  verdict: 'measured' | 'viable' | 'unsuitable';
+}

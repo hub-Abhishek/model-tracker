@@ -76,12 +76,13 @@ The nightly job opens a pull request rather than committing, because an
 architecture change silently alters every memory figure on the site — Qwen3's
 context moving from 32768 to 40960 changes what fits on a 16GB Mac.
 
-`CLAUDE.md` is the contract. Slash commands in `.claude/commands/` are the
-real documentation for each workflow:
+`CLAUDE.md` is the contract and `docs/ROADMAP.md` carries decisions across
+sessions. Slash commands in `.claude/commands/` are the real documentation for
+each workflow:
 
 ```
-/refresh-models    /refresh-ratings    /add-model <repo>
-/add-device        /calibrate-speed    /check-data        /publish
+/refresh-models    /refresh-ratings    /add-model <repo>    /add-device
+/calibrate-speed   /check-data         /publish             /roadmap
 ```
 
 ## Status
@@ -126,6 +127,45 @@ Llama 3.2 3B Instruct     Q5_K_M   3.4 GB   comfortable       26  usable
 Qwen3 8B                  Q5_K_M   7.0 GB   comfortable       12  sluggish
 Qwen3 32B                 Q4_K_M   21.0 GB  wont run           —
 ```
+
+## Learning section
+
+Benchmark literacy is most of what someone needs to use this data well, so it
+ships with the data. Half the section is generated from the dataset, so the
+guidance cannot drift from what the engine uses.
+
+- **[Which benchmark means what](site/learn/benchmarks.html)** — generated from
+  `data/benchmarks.json`. All 20 benchmarks, grouped by whether they tell you
+  anything about a model you can actually run, each with what it does *not*
+  measure.
+- **[Matching a model to a job](site/learn/tasks.html)** — generated from
+  `data/profiles.json`.
+- Five hand-written explainers: reading a benchmark score, which benchmarks
+  matter locally, what the quantisation labels mean, why context costs memory,
+  and a curated list of free resources.
+
+The opinionated claim, in one line: **the famous benchmarks are useless for
+picking a local model** — MMLU and HumanEval are saturated, AIME and SWE-bench
+have floor effects where everything local scores near zero. What discriminates
+in the 1B-70B range is reliability: instruction following, edit-format
+compliance, tool-call correctness, effective context length.
+
+## Matching models to tasks
+
+Ten task profiles, each splitting what can be checked from what can only be
+estimated:
+
+- **Hard requirements** — tool calling, image input, context the model supports
+  *and* the device can hold, licence terms, a latency floor. Verifiable, so
+  these decide viability. The two context failures are reported differently
+  because the remedies differ: "supports only 32k" versus "only 4k fits on this
+  device".
+- **Priorities** — the quality dimensions that matter, used only to order what
+  already qualifies, with unmeasured ones named as gaps.
+
+There is no per-task quality score, because with ratings this sparse it would
+be mostly invented. The verdict is `measured` (evidence exists — read it) or
+`viable` (nobody measured anything relevant), never `recommended`.
 
 ## Ratings from several agencies
 

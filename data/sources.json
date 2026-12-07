@@ -1,6 +1,6 @@
 {
   "$comment": [
-    "Rating sources — the organisations that publish model scores.",
+    "Rating sources \u2014 the organisations that publish model scores.",
     "",
     "`access` says how our ingest gets the numbers:",
     "  api/file  -> machine-readable, refreshed by `npm run refresh:ratings`",
@@ -13,7 +13,16 @@
     "`contaminationResistant: true` means the questions are held back or",
     "refreshed, so a model cannot have trained on them. Static public",
     "benchmarks degrade over time as they leak into training sets, which is",
-    "why this is a field and not a footnote."
+    "why this is a field and not a footnote.",
+    "",
+    "ACCESS reality check, measured 2026-12-07 rather than assumed:",
+    "  evalplus, aider-polyglot  -> plain files over HTTP. Fetched by the script.",
+    "  lmarena / arena.ai        -> HTTP 403 Cloudflare challenge. No automation at all.",
+    "  artificialanalysis, lmcouncil -> React Server Component streams. An agent reading",
+    "    the rendered page is more robust than a parser over the RSC chunks, which",
+    "    change shape on every redeploy.",
+    "Do not write a scraper for an RSC page. That is judgement work; see",
+    ".claude/commands/refresh-ratings.md."
   ],
   "sources": [
     {
@@ -21,7 +30,9 @@
       "name": "EvalPlus",
       "url": "https://evalplus.github.io/leaderboard.html",
       "kind": "automated-benchmark",
-      "dimensions": ["coding"],
+      "dimensions": [
+        "coding"
+      ],
       "access": "file",
       "dataUrl": "https://raw.githubusercontent.com/evalplus/evalplus.github.io/main/results.json",
       "contaminationResistant": false,
@@ -35,7 +46,10 @@
       "name": "Aider Polyglot",
       "url": "https://aider.chat/docs/leaderboards/",
       "kind": "automated-benchmark",
-      "dimensions": ["coding", "agentic"],
+      "dimensions": [
+        "coding",
+        "agentic"
+      ],
       "access": "file",
       "dataUrl": "https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_data/polyglot_leaderboard.yml",
       "contaminationResistant": false,
@@ -49,7 +63,10 @@
       "name": "Berkeley Function Calling Leaderboard",
       "url": "https://gorilla.cs.berkeley.edu/leaderboard.html",
       "kind": "automated-benchmark",
-      "dimensions": ["tool-use", "agentic"],
+      "dimensions": [
+        "tool-use",
+        "agentic"
+      ],
       "access": "scrape",
       "contaminationResistant": false,
       "refreshCadence": "irregular",
@@ -62,7 +79,12 @@
       "name": "LiveBench",
       "url": "https://livebench.ai/",
       "kind": "automated-benchmark",
-      "dimensions": ["reasoning", "coding", "math", "instruction-following"],
+      "dimensions": [
+        "reasoning",
+        "coding",
+        "math",
+        "instruction-following"
+      ],
       "access": "scrape",
       "contaminationResistant": true,
       "refreshCadence": "monthly",
@@ -74,31 +96,44 @@
       "name": "LMArena",
       "url": "https://lmarena.ai/leaderboard",
       "kind": "human-preference",
-      "dimensions": ["human-preference", "general"],
-      "access": "scrape",
+      "dimensions": [
+        "human-preference",
+        "general"
+      ],
+      "access": "manual",
       "contaminationResistant": true,
       "refreshCadence": "continuous",
       "independent": true,
-      "notes": "Elo from blind pairwise human votes. Measures what people prefer, which correlates with but is not the same as capability: it rewards formatting, length and tone. Elo has no absolute scale, so it is normalised relative to the other models tracked here."
+      "notes": "Elo from blind pairwise human votes. Measures what people prefer, which correlates with but is not the same as capability: it rewards formatting, length and tone, and the style-controlled variant differs substantially from the raw board \u2014 check which one a figure comes from. Elo has no absolute scale, so it is normalised relative to the other models tracked here. ACCESS: lmarena.ai and arena.ai both answer automated requests with a Cloudflare challenge (HTTP 403), so neither a script nor a plain agent fetch can read it. Needs a real browser session; enter rows by hand."
     },
     {
       "id": "artificial-analysis",
       "name": "Artificial Analysis",
       "url": "https://artificialanalysis.ai/",
       "kind": "aggregate-index",
-      "dimensions": ["general", "reasoning", "coding", "math"],
-      "access": "manual",
+      "dimensions": [
+        "general",
+        "reasoning",
+        "coding",
+        "math"
+      ],
+      "access": "scrape",
       "contaminationResistant": false,
       "refreshCadence": "continuous",
       "independent": true,
-      "notes": "Composite intelligence index over several underlying evaluations, plus independently measured throughput and price. Useful as a cross-check on a single aggregate number. The public data API now requires a key, so this is a manual or agent-assisted pass."
+      "notes": "Composite intelligence index over several underlying evaluations, plus independently measured throughput and price. Useful as a cross-check on a single aggregate number, though the composite hides which underlying evaluation moved, and coverage leans toward hosted API models. ACCESS: the page renders from a React Server Component stream, so the data is present in the HTML but in a format that breaks on every redeploy. Have an agent read the rendered page rather than writing a parser. The public data API now requires a key."
     },
     {
       "id": "open-llm-leaderboard",
       "name": "Open LLM Leaderboard (archived)",
       "url": "https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard",
       "kind": "automated-benchmark",
-      "dimensions": ["reasoning", "knowledge", "math", "instruction-following"],
+      "dimensions": [
+        "reasoning",
+        "knowledge",
+        "math",
+        "instruction-following"
+      ],
       "access": "manual",
       "contaminationResistant": false,
       "refreshCadence": "static",
@@ -110,7 +145,10 @@
       "name": "EQ-Bench / Creative Writing",
       "url": "https://eqbench.com/",
       "kind": "automated-benchmark",
-      "dimensions": ["creative-writing", "instruction-following"],
+      "dimensions": [
+        "creative-writing",
+        "instruction-following"
+      ],
       "access": "scrape",
       "contaminationResistant": false,
       "refreshCadence": "irregular",
@@ -122,7 +160,9 @@
       "name": "RULER",
       "url": "https://github.com/NVIDIA/RULER",
       "kind": "automated-benchmark",
-      "dimensions": ["long-context"],
+      "dimensions": [
+        "long-context"
+      ],
       "access": "manual",
       "contaminationResistant": true,
       "refreshCadence": "irregular",
@@ -134,12 +174,37 @@
       "name": "Vendor model card",
       "url": "https://huggingface.co/",
       "kind": "vendor-reported",
-      "dimensions": ["general", "reasoning", "knowledge", "math", "coding", "tool-use"],
+      "dimensions": [
+        "general",
+        "reasoning",
+        "knowledge",
+        "math",
+        "coding",
+        "tool-use"
+      ],
       "access": "manual",
       "contaminationResistant": false,
       "refreshCadence": "static",
       "independent": false,
       "notes": "Scores published by whoever trained the model. Kept because for a brand-new release it is often the only number available, and excluded from independent medians by default. Every row from here is marked selfReported."
+    },
+    {
+      "id": "lm-council",
+      "name": "LM Council",
+      "url": "https://lmcouncil.ai/benchmarks",
+      "kind": "aggregate-index",
+      "dimensions": [
+        "general",
+        "reasoning",
+        "coding",
+        "math",
+        "agentic"
+      ],
+      "access": "scrape",
+      "contaminationResistant": false,
+      "refreshCadence": "irregular",
+      "independent": true,
+      "notes": "Aggregates roughly eighteen independently run benchmarks, positioned explicitly against vendor self-reports, which makes it a good cross-check when a lab's own figures look generous. Being an aggregate, it inherits the contamination profile of whatever it aggregates, so a high score here does not mean the underlying tests were fresh. ACCESS: React Server Component stream, same as Artificial Analysis \u2014 read the rendered page with an agent rather than parsing it."
     }
   ]
 }

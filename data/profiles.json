@@ -1,0 +1,116 @@
+{
+  "$comment": [
+    "Task profiles: what a person actually wants to do, expressed as machine-",
+    "checkable requirements.",
+    "",
+    "The split matters. `requires` holds HARD requirements we can verify with",
+    "high confidence — capability flags from the model card, context length from",
+    "the config, licence terms, and the fit engine's own speed estimate. These",
+    "decide whether a model is viable.",
+    "",
+    "`priorities` holds the quality dimensions that matter for the task. These",
+    "can only reorder viable candidates, and only where a rating actually",
+    "exists. With ratings as sparse as they are, a weighted quality score per",
+    "profile would be mostly invention, so there isn't one: unmeasured",
+    "priorities are reported as unknowns instead.",
+    "",
+    "`pitfall` is the practical advice that a score cannot express — usually the",
+    "real reason a model disappoints at a task.",
+    "",
+    "`minDecodeTps` encodes how much latency the task tolerates, which varies",
+    "enormously: inline completion is unusable below ~80 tok/s while an",
+    "overnight batch job is fine at 5."
+  ],
+  "profiles": [
+    {
+      "id": "coding-agent",
+      "name": "Coding agent",
+      "summary": "Editing files in a repository through a tool loop, as Aider, Cline or Claude Code do.",
+      "requires": { "toolCalling": true, "minContext": 32768, "minDecodeTps": 20 },
+      "priorities": ["coding", "instruction-following", "agentic", "tool-use"],
+      "keyBenchmarks": ["aider-polyglot", "bfcl", "ifeval"],
+      "pitfall": "Small models almost never fail here by reasoning badly — they fail by emitting a malformed edit or calling a tool that does not exist, then burning the loop retrying. Check edit-format compliance before any reasoning score: a model at 70% compliance will waste a third of your turns however clever it is."
+    },
+    {
+      "id": "inline-completion",
+      "name": "Inline code completion",
+      "summary": "Tab-completion in an editor, where latency is the whole experience.",
+      "requires": { "minDecodeTps": 80, "minContext": 8192 },
+      "priorities": ["coding"],
+      "keyBenchmarks": ["humaneval-plus", "mbpp-plus"],
+      "pitfall": "Speed dominates quality here. A 1-3B model at 150 tok/s is more useful than a 14B at 20, because a suggestion that arrives after you have typed the line is worthless. Prefer the smallest model that is coherent, and keep the context short — a long prefix slows every keystroke."
+    },
+    {
+      "id": "chat-assistant",
+      "name": "General chat assistant",
+      "summary": "Everyday questions, drafting and explanation, used interactively.",
+      "requires": { "minDecodeTps": 15, "minContext": 8192 },
+      "priorities": ["human-preference", "general", "knowledge", "instruction-following"],
+      "keyBenchmarks": ["arena-elo", "mmlu-pro", "ifeval"],
+      "pitfall": "This is the one task where human-preference scores genuinely apply, but preference rewards length and confident tone. A model that reads well can still be wrong more often than a plainer one, and no public benchmark will tell you that for your questions."
+    },
+    {
+      "id": "rag-qa",
+      "name": "Document question answering",
+      "summary": "Answering from supplied documents, as in a retrieval pipeline.",
+      "requires": { "minContext": 32768, "minDecodeTps": 10 },
+      "priorities": ["long-context", "instruction-following", "reasoning"],
+      "keyBenchmarks": ["ruler", "longbench-v2", "ifeval"],
+      "pitfall": "Advertised context is not usable context: models routinely degrade well before their stated limit, and this site will happily show you the memory cost of a 128k context the model cannot actually use. Check RULER's effective length, then size your chunks to that, not to the config's number. Grounding faithfulness — whether it sticks to the document — is barely measured by anything public."
+    },
+    {
+      "id": "structured-extraction",
+      "name": "Structured extraction",
+      "summary": "Turning messy text into JSON or rows, usually in a pipeline with no human reading the output.",
+      "requires": { "minDecodeTps": 5, "minContext": 16384 },
+      "priorities": ["instruction-following", "tool-use"],
+      "keyBenchmarks": ["ifeval", "bfcl"],
+      "pitfall": "Only one thing matters: does the output parse, every time. Reasoning ability is close to irrelevant and IFEval predicts your failure rate better than any headline score. Use constrained decoding or a grammar if your engine supports it; that fixes schema compliance far more reliably than picking a smarter model."
+    },
+    {
+      "id": "long-summarisation",
+      "name": "Long document summarisation",
+      "summary": "Condensing long reports or transcripts, typically run in batch.",
+      "requires": { "minContext": 65536, "minDecodeTps": 5 },
+      "priorities": ["long-context", "instruction-following"],
+      "keyBenchmarks": ["ruler", "longbench-v2"],
+      "pitfall": "The KV cache, not the weights, decides whether this runs: at 64k-128k context the cache often exceeds the model itself. Quantising the KV cache to q8_0 roughly halves it at little quality cost and is usually the difference between fitting and not. Models with sliding-window attention are dramatically cheaper here."
+    },
+    {
+      "id": "reasoning-math",
+      "name": "Reasoning and maths",
+      "summary": "Multi-step problems where getting the right answer matters more than getting it quickly.",
+      "requires": { "reasoning": true, "minContext": 16384 },
+      "priorities": ["math", "reasoning"],
+      "keyBenchmarks": ["math-500", "mmlu-pro", "gpqa-diamond"],
+      "pitfall": "Reasoning models emit long thinking traces, so a nominal 30 tok/s can mean a minute of waiting per answer — budget tokens, not just speed. Be sceptical of AIME figures: fifteen problems means one lucky answer moves the score about seven points."
+    },
+    {
+      "id": "creative-writing",
+      "name": "Creative writing",
+      "summary": "Fiction, copy and stylistic work.",
+      "requires": { "minDecodeTps": 15, "minContext": 16384 },
+      "priorities": ["creative-writing", "human-preference", "instruction-following"],
+      "keyBenchmarks": ["eq-bench-creative", "arena-elo"],
+      "pitfall": "The least benchmarkable task here. Every available score is judge-model or preference based, which means it measures resemblance to a particular taste. Also the one task where heavier quantisation is most noticeable: prose goes bland and repetitive before factual accuracy visibly suffers, so prefer Q5 or above."
+    },
+    {
+      "id": "vision-documents",
+      "name": "Images and documents",
+      "summary": "Reading screenshots, charts, scanned pages and photographs.",
+      "requires": { "vision": true, "minContext": 16384, "minDecodeTps": 10 },
+      "priorities": ["general", "instruction-following"],
+      "keyBenchmarks": [],
+      "pitfall": "A hard requirement that most local models simply do not have, so the candidate list is short. Image tokens consume context quickly — a full-page scan can cost thousands — so the effective text budget is much smaller than the config suggests. Our memory figures do not model the vision tower separately, so treat them as a lower bound for multimodal use."
+    },
+    {
+      "id": "multilingual",
+      "name": "Non-English work",
+      "summary": "Translation, or using the model in a language other than English.",
+      "requires": { "minDecodeTps": 10, "minContext": 16384 },
+      "priorities": ["multilingual", "instruction-following", "knowledge"],
+      "keyBenchmarks": ["mgsm"],
+      "pitfall": "Tokenisation is the hidden cost: a language poorly served by the tokeniser can use two to three times more tokens for the same text, which shrinks your usable context and slows generation proportionally. Vocabulary size is a rough proxy — Gemma's 262k vocabulary handles non-English text far more efficiently than a 32k one."
+    }
+  ]
+}
