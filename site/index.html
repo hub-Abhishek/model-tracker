@@ -263,6 +263,14 @@ tbody td:first-child {
 thead th:first-child { background: var(--surface-1); z-index: 3; }
 .m-name { font-weight: 600; letter-spacing: -.01em; display: block; }
 .m-meta { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+/* A separate affordance rather than wrapping the name: the row itself is
+   clickable to load the detail panels, so a link over the name would make one
+   gesture do two things. */
+.m-link {
+  font-size: 11px; color: var(--accent); text-decoration: none; white-space: nowrap;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.m-link:hover { border-bottom-color: var(--accent); }
 .badge {
   font-family: var(--font-mono); font-size: 9.5px; font-weight: 500;
   letter-spacing: .06em; text-transform: uppercase;
@@ -464,6 +472,7 @@ footer a { color: var(--accent); }
 
 <nav class="topnav">
   <span class="home">Local LLM Fit Engine</span>
+  <a href="./models/index.html">Models</a>
   <a href="./learn/index.html">Learn</a>
   <a href="./learn/benchmarks.html">Benchmark guide</a>
   <a href="./learn/tasks.html">Tasks</a>

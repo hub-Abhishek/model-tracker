@@ -14,6 +14,7 @@
  */
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { marked } from 'marked';
+import { esc, shell } from './shell.js';
 import { BENCHMARKS, PROFILES } from '../src/core/data.js';
 import { DIMENSION_LABELS } from '../src/core/types.js';
 
@@ -36,53 +37,6 @@ function frontmatter(text: string): { meta: Record<string, string>; body: string
     if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
   }
   return { meta, body: text.slice(m[0].length) };
-}
-
-const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-function shell(opts: {
-  title: string;
-  search: string;
-  depth: number;
-  body: string;
-  lede?: string;
-  eyebrow?: string;
-}): string {
-  const up = '../'.repeat(opts.depth);
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(opts.title)}</title>
-<meta name="claude:search" content="${esc(opts.search)}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${up}learn.css">
-</head>
-<body>
-<div class="wrap">
-<nav class="topnav">
-  <a class="home" href="${up}index.html">Local LLM Fit Engine</a>
-  <a href="${up}learn/index.html">Learn</a>
-  <a href="${up}map.html">Site map</a>
-</nav>
-<article>
-${opts.eyebrow ? `<p class="eyebrow">${esc(opts.eyebrow)}</p>` : ''}
-<h1>${esc(opts.title)}</h1>
-${opts.lede ? `<p class="lede">${opts.lede}</p>` : ''}
-${opts.body}
-</article>
-<footer>
-  <p>Part of <a href="${up}index.html">model-tracker</a>, an open database of
-  locally runnable language models. Code Apache-2.0, data CC BY 4.0.</p>
-</footer>
-</div>
-</body>
-</html>
-`;
 }
 
 /** The benchmark glossary, generated from the registry. */

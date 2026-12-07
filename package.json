@@ -19,8 +19,10 @@
     "refresh": "tsx src/ingest/cli.ts all",
     "verify": "tsx src/ingest/cli.ts verify",
     "build:learn": "tsx scripts/build-learn.ts",
-    "build": "npm run build:site && npm run build:learn && npm run build:map",
-    "build:map": "tsx scripts/build-map.ts"
+    "build": "npm run build:site && npm run build:learn && npm run build:models && npm run build:map",
+    "build:map": "tsx scripts/build-map.ts",
+    "build:models": "tsx scripts/build-models.ts",
+    "check:links": "tsx scripts/check-links.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

@@ -44,7 +44,7 @@
                   aria-selected="${n.model.id===f.selectedId}">
         <td>
           <span class="m-name">${n.model.name.replace(/ \(MoE\)/,"")}</span>
-          <span class="m-meta"><span class="mono">${i}B${m}</span>${ht(n.model)}</span>
+          <span class="m-meta"><span class="mono">${i}B${m}</span>${ht(n.model)}<a class="m-link" href="./models/${n.model.id}.html">full page</a></span>
         </td>
         <td class="quant">${n.quant.label}${n.recommended?"":'<br><span class="feel">none fits</span>'}</td>
         <td>${mt(n.fit,t)}</td>
@@ -52,7 +52,7 @@
         <td class="num"><span class="tps">${o}</span><span class="feel">${d}</span></td>
         <td class="rate-cell">${ut(n.model)}</td>
         ${s.size?`<td class="suit-cell">${pt(s.get(n.model.id))}</td>`:""}
-      </tr>`}).join("");for(let n of Array.from(b("rows").querySelectorAll("tr"))){let a=()=>{f.selectedId=n.dataset.id,M()};n.addEventListener("click",a),n.addEventListener("keydown",o=>{(o.key==="Enter"||o.key===" ")&&(o.preventDefault(),a())})}}function gt(e,t,s,n){let{memory:a}=e.fit,o=C(t);b("d-name").textContent=e.model.name.replace(/ \(MoE\)/,""),b("d-who").textContent=`${e.quant.label} \xB7 ${g(n)} context \xB7 ${s.name} \xB7 ${t.name}`;let d=(c,r,l)=>`<tr><td><span class="k"><i class="swatch" style="background:${c}"></i>${r}</span></td>
+      </tr>`}).join("");for(let n of Array.from(b("rows").querySelectorAll("tr"))){let a=()=>{f.selectedId=n.dataset.id,M()};n.addEventListener("click",o=>{o.target.closest("a")||a()}),n.addEventListener("keydown",o=>{(o.key==="Enter"||o.key===" ")&&(o.preventDefault(),a())})}}function gt(e,t,s,n){let{memory:a}=e.fit,o=C(t);b("d-name").textContent=e.model.name.replace(/ \(MoE\)/,""),b("d-who").textContent=`${e.quant.label} \xB7 ${g(n)} context \xB7 ${s.name} \xB7 ${t.name}`;let d=(c,r,l)=>`<tr><td><span class="k"><i class="swatch" style="background:${c}"></i>${r}</span></td>
          <td>${B(l)}</td></tr>`;b("d-brk").innerHTML=[d("var(--series-weights)","Weights",a.weights),d("var(--series-kv)",`KV cache at ${g(n)}`,a.kvCache),d("var(--series-overhead)","Runtime and scratch",a.overhead+a.logits),`<tr class="sum"><td>Total needed</td><td>${B(a.total)}</td></tr>`,`<tr><td style="color:var(--ink-2)">Available on this device</td>
          <td style="color:var(--ink-2)">${B(o)}</td></tr>`].join("");let i=[...e.fit.notes];e.fit.verdict!=="wont-run"&&i.unshift(`Generates about ${e.fit.speed.decodeTps.toFixed(0)} tokens/s (${S(e.fit.speed.decodeTps)}), first token after roughly ${e.fit.speed.ttftSeconds<1?`${(e.fit.speed.ttftSeconds*1e3).toFixed(0)} ms`:`${e.fit.speed.ttftSeconds.toFixed(1)} s`} on a 1k prompt.`);let m=ie.get(e.model.id);if(m){let c=m.effectiveBound==="at-least"?"at least ":"";i.push(`Measured effective context: ${c}${g(m.effectiveTokens)} of ${g(m.claimedTokens)} advertised (RULER${m.selfReported?", reported by the model authors":""})${m.needsRopeScaling?". Reaching the advertised length needs rope scaling enabled.":"."}`)}e.model.license.restrictions&&i.push(e.model.license.restrictions),bt(e.model),b("d-notes").innerHTML=i.map(c=>`<li class="${/will not|exceed|does not fit/i.test(c)?"bad":/little headroom|slowdown|degrades|not fit/i.test(c)?"warn":""}">${c}</li>`).join("")}function bt(e){let t=Te.get(e.id)??[],s=b("r-sub"),n=b("r-body");if(!t.length){s.textContent="No independent ratings yet",n.innerHTML=`<p class="empty">
       No source in our registry has published an independent score for this

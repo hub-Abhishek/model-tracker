@@ -317,7 +317,7 @@ function renderRows(rows: Row[], budget: Bytes, matches: Map<string, MatchResult
                   aria-selected="${r.model.id === state.selectedId}">
         <td>
           <span class="m-name">${r.model.name.replace(/ \(MoE\)/, '')}</span>
-          <span class="m-meta"><span class="mono">${params}B${active}</span>${badges(r.model)}</span>
+          <span class="m-meta"><span class="mono">${params}B${active}</span>${badges(r.model)}<a class="m-link" href="./models/${r.model.id}.html">full page</a></span>
         </td>
         <td class="quant">${r.quant.label}${r.recommended ? '' : '<br><span class="feel">none fits</span>'}</td>
         <td>${meter(r.fit, budget)}</td>
@@ -331,7 +331,11 @@ function renderRows(rows: Row[], budget: Bytes, matches: Map<string, MatchResult
 
   for (const tr of Array.from($('rows').querySelectorAll<HTMLElement>('tr'))) {
     const pick = () => { state.selectedId = tr.dataset.id!; render(); };
-    tr.addEventListener('click', pick);
+    tr.addEventListener('click', (e) => {
+      // Let the "full page" link navigate instead of selecting the row.
+      if ((e.target as HTMLElement).closest('a')) return;
+      pick();
+    });
     tr.addEventListener('keydown', (e) => {
       if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') {
         e.preventDefault(); pick();

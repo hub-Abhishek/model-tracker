@@ -50,8 +50,13 @@ jobs:
       - name: Verify
         run: npm run typecheck && npm test && npm run verify
 
-      - name: Rebuild the site bundle
-        run: npm run build:site
+      - name: Rebuild the whole site
+        # Not just the bundle: the model pages and the site map are generated
+        # from the data too, so a refresh changes them as well.
+        run: npm run build
+
+      - name: Check internal links
+        run: npm run check:links
 
       - name: Summarise
         id: summary

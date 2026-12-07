@@ -31,7 +31,21 @@ jobs:
       # Never publish unverified data.
       - run: npm run typecheck && npm test && npm run verify
 
-      - run: npm run build:site
+      # Pages gives us the real base URL, so sitemap.xml and robots.txt get
+      # absolute links instead of the placeholder host.
+      - uses: actions/configure-pages@v5
+        id: pages
+
+      # The FULL build, not just the bundle: the learning section, the model
+      # pages and the site map are all generated, and an earlier version of
+      # this job ran only build:site — which would have deployed the app with
+      # none of them.
+      - run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+
+      - name: Check internal links
+        run: npm run check:links
 
       # Publish the dataset beside the page so others can reuse it. The
       # project's whole argument is that this data should be open.
