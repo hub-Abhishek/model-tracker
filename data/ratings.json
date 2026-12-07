@@ -6,7 +6,7 @@
     "are preserved across refreshes and added by `/refresh-ratings`.",
     "Every row must carry sourceUrl and retrievedAt."
   ],
-  "generatedAt": "2026-12-07T20:04:01.043Z",
+  "generatedAt": "2026-12-07T20:53:18.906Z",
   "ratings": [
     {
       "modelId": "qwen2.5-coder-32b",
@@ -20,7 +20,7 @@
         "max": 100
       },
       "precision": "unknown",
-      "retrievedAt": "2026-12-07T20:04:00.852Z",
+      "retrievedAt": "2026-12-07T20:53:18.722Z",
       "sourceUrl": "https://evalplus.github.io/leaderboard.html",
       "selfReported": false,
       "matchedAs": "Qwen2.5-Coder-32B-Instruct"
@@ -37,7 +37,7 @@
         "max": 100
       },
       "precision": "unknown",
-      "retrievedAt": "2026-12-07T20:04:00.852Z",
+      "retrievedAt": "2026-12-07T20:53:18.722Z",
       "sourceUrl": "https://evalplus.github.io/leaderboard.html",
       "selfReported": false,
       "matchedAs": "Qwen2.5-Coder-32B-Instruct"
@@ -54,7 +54,7 @@
         "max": 100
       },
       "precision": "unknown",
-      "retrievedAt": "2026-12-07T20:04:00.852Z",
+      "retrievedAt": "2026-12-07T20:53:18.722Z",
       "sourceUrl": "https://evalplus.github.io/leaderboard.html",
       "selfReported": false,
       "matchedAs": "Llama3.1-8B-instruct"
@@ -71,7 +71,7 @@
         "max": 100
       },
       "precision": "unknown",
-      "retrievedAt": "2026-12-07T20:04:00.852Z",
+      "retrievedAt": "2026-12-07T20:53:18.722Z",
       "sourceUrl": "https://evalplus.github.io/leaderboard.html",
       "selfReported": false,
       "matchedAs": "Llama3.1-8B-instruct"
@@ -89,7 +89,7 @@
       },
       "precision": "unknown",
       "measuredAt": "2024-12-26",
-      "retrievedAt": "2026-12-07T20:04:00.942Z",
+      "retrievedAt": "2026-12-07T20:53:18.825Z",
       "sourceUrl": "https://aider.chat/docs/leaderboards/",
       "selfReported": false,
       "matchedAs": "Qwen2.5-Coder-32B-Instruct"
@@ -107,7 +107,7 @@
       },
       "precision": "unknown",
       "measuredAt": "2024-12-26",
-      "retrievedAt": "2026-12-07T20:04:00.942Z",
+      "retrievedAt": "2026-12-07T20:53:18.825Z",
       "sourceUrl": "https://aider.chat/docs/leaderboards/",
       "selfReported": false,
       "matchedAs": "Qwen2.5-Coder-32B-Instruct",
@@ -126,7 +126,7 @@
       },
       "precision": "unknown",
       "measuredAt": "2025-03-15",
-      "retrievedAt": "2026-12-07T20:04:00.942Z",
+      "retrievedAt": "2026-12-07T20:53:18.825Z",
       "sourceUrl": "https://aider.chat/docs/leaderboards/",
       "selfReported": false,
       "matchedAs": "gemma-3-27b-it"
@@ -144,7 +144,7 @@
       },
       "precision": "unknown",
       "measuredAt": "2025-03-15",
-      "retrievedAt": "2026-12-07T20:04:00.942Z",
+      "retrievedAt": "2026-12-07T20:53:18.825Z",
       "sourceUrl": "https://aider.chat/docs/leaderboards/",
       "selfReported": false,
       "matchedAs": "gemma-3-27b-it",
@@ -163,7 +163,7 @@
       },
       "precision": "unknown",
       "measuredAt": "2025-05-08",
-      "retrievedAt": "2026-12-07T20:04:00.942Z",
+      "retrievedAt": "2026-12-07T20:53:18.825Z",
       "sourceUrl": "https://aider.chat/docs/leaderboards/",
       "selfReported": false,
       "matchedAs": "Qwen3 32B"
@@ -181,7 +181,7 @@
       },
       "precision": "unknown",
       "measuredAt": "2025-05-08",
-      "retrievedAt": "2026-12-07T20:04:00.942Z",
+      "retrievedAt": "2026-12-07T20:53:18.825Z",
       "sourceUrl": "https://aider.chat/docs/leaderboards/",
       "selfReported": false,
       "matchedAs": "Qwen3 32B",
@@ -200,7 +200,7 @@
       },
       "precision": "unknown",
       "measuredAt": "2025-08-06",
-      "retrievedAt": "2026-12-07T20:04:00.942Z",
+      "retrievedAt": "2026-12-07T20:53:18.825Z",
       "sourceUrl": "https://aider.chat/docs/leaderboards/",
       "selfReported": false,
       "matchedAs": "gpt-oss-120b (high)"
@@ -218,7 +218,7 @@
       },
       "precision": "unknown",
       "measuredAt": "2025-08-06",
-      "retrievedAt": "2026-12-07T20:04:00.942Z",
+      "retrievedAt": "2026-12-07T20:53:18.825Z",
       "sourceUrl": "https://aider.chat/docs/leaderboards/",
       "selfReported": false,
       "matchedAs": "gpt-oss-120b (high)",
@@ -236,7 +236,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-14B*",
@@ -254,7 +254,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-14B*",
@@ -272,7 +272,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-14B*",
@@ -290,7 +290,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-14B*",
@@ -308,7 +308,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-14B*",
@@ -326,7 +326,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-14B*",
@@ -344,7 +344,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-32B*",
@@ -362,7 +362,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-32B*",
@@ -380,7 +380,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-32B*",
@@ -398,7 +398,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-32B*",
@@ -416,7 +416,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-32B*",
@@ -434,7 +434,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-32B*",
@@ -452,7 +452,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-30B-A3B*",
@@ -470,7 +470,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-30B-A3B*",
@@ -488,7 +488,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-30B-A3B*",
@@ -506,7 +506,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-30B-A3B*",
@@ -524,7 +524,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-30B-A3B*",
@@ -542,7 +542,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-30B-A3B*",
@@ -560,7 +560,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-8B*",
@@ -578,7 +578,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-8B*",
@@ -596,7 +596,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-8B*",
@@ -614,7 +614,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-8B*",
@@ -632,7 +632,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-8B*",
@@ -650,7 +650,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-8B*",
@@ -668,7 +668,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-4B*",
@@ -686,7 +686,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-4B*",
@@ -704,7 +704,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-4B*",
@@ -722,7 +722,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-4B*",
@@ -740,7 +740,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-4B*",
@@ -758,7 +758,7 @@
         "max": 100
       },
       "precision": "bf16",
-      "retrievedAt": "2026-12-07T20:04:01.041Z",
+      "retrievedAt": "2026-12-07T20:53:18.901Z",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
       "selfReported": true,
       "matchedAs": "Qwen3-4B*",

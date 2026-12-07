@@ -1,14 +1,146 @@
 # Roadmap and decision log
 
-The running record of what was decided, what shipped, and what is still open.
+The running record of what was decided, what is done, and what matters next.
 Kept because this project is built across sessions with an agent that starts
 each one cold: without this file, context is re-derived or lost.
 
-**Convention.** Decisions are dated and never deleted, only superseded.
-Pending items carry who proposed them, so a suggestion of Claude's is not
-mistaken for a commitment of the owner's.
+**Conventions.** Decisions are dated and never deleted, only superseded.
+Pending items say who proposed them, so a suggestion of Claude's is not
+mistaken for a commitment of the owner's. Items marked *(owner)* cannot be
+done from a session.
 
-Last updated: **2026-12-07**
+**Live:** <https://hub-abhishek.github.io/model-tracker/> · repo
+<https://github.com/hub-abhishek/model-tracker> · Last updated **2026-12-07**
+
+---
+
+## Where things stand
+
+| | |
+|---|---|
+| Models tracked | 19 |
+| Devices | 36 |
+| Ratings held | 42, across 9 models — **10 of 19 have none** |
+| Effective-context measurements | 5, all vendor-reported |
+| Rating sources registered | 11; **3 automated**, 6 need an agent, 1 cannot be automated |
+| Pages published | 31 |
+| Tests | 106, plus `verify` over 2052 fit cells |
+| Speed figures | all modelled, **none measured** |
+
+The two honest weak points: **most models have no quality data**, and **no
+speed figure has been checked against a real machine**.
+
+---
+
+## Done
+
+**Engine.** Memory arithmetic including sliding-window attention; bandwidth-bound
+decode and compute-bound prefill; the offload cliff; fit verdicts and advisory
+notes; quantisation recommendation that optimises for quality tier then speed.
+
+**Data pipeline.** Architectures from the HuggingFace API and each
+`config.json`, with an ungated-mirror fallback; quant discovery; strict
+name matching; diff reporting on every refresh; `verify` as the gate between a
+bad refresh and a wrong site.
+
+**Ratings.** 11 sources registered with `independent` and
+`contaminationResistant` as first-class fields. EvalPlus, Aider Polyglot and
+RULER automated. Vendor-reported scores kept, labelled, and excluded from
+independent medians. Relative placings suppressed below a real sample size.
+
+**Effective context.** RULER ingested into `data/context.json`, feeding fit
+warnings, task requirements and a row badge — so the site can refuse a
+long-context task because a model was *measured* not to work there.
+
+**Guidance.** 20 benchmarks graded by what they measure, what they do not, and
+whether they say anything about locally runnable models. 10 task profiles with
+checkable requirements and pitfalls. Five explainers plus two generated
+references.
+
+**Site.** 31 pages: the fit engine, 19 model pages plus an index, the learning
+section, a generated site map, a 404. Canonical and Open Graph tags, automatic
+internal-link checking, shared page shell.
+
+**Maintenance.** `CLAUDE.md`, 9 slash commands, nightly refresh that opens a
+PR, a weekly agent workflow, Pages deploy that gates on the full test suite.
+
+**Shipped.** Live on GitHub Pages with LICENSE, LICENSE-DATA, CONTRIBUTING, and
+public `/data/` dumps.
+
+---
+
+## Next, in order
+
+### 1. Add 10-15 more models — *the highest-leverage work available*
+
+Four things improve at once, which is why this outranks scraping another
+source:
+
+- more choices on the site;
+- **more ratings for free** — EvalPlus alone lists 43 open models we do not
+  track, and the matchers would hit them immediately;
+- **more RULER coverage for free** — it has tested far more than our five;
+- **it unblocks the ratings UI** — relative bars need five models sharing a
+  benchmark, and we are below that threshold, so no bar renders anywhere. That
+  feature is built and dormant purely for want of sample size.
+
+Cost: `data/registry.json` entries plus a refresh. Candidates: the Qwen2.5
+7B/14B/32B instruct line, DeepSeek-Coder-V2-Lite, CodeLlama 7B/13B, Llama 3.3
+70B, Phi-4-mini, Mistral Nemo, Gemma 2 9B/27B, Qwen3-1.7B.
+
+### 2. Visual review *(owner)*
+
+Now one click. I cannot render a page from a session — only fetch its HTML — so
+every layout judgement to date is inference from markup. Specific doubt: the
+main table has 7 columns at ~1070px minimum, and Ratings and &ldquo;For this
+task&rdquo; probably compete; one likely belongs in the detail panel.
+
+### 3. Agent pass on the remaining rating sources
+
+LiveBench, BFCL, EQ-Bench and LM Council all cover models we track and need an
+agent reading the rendered page. LMArena cannot be automated at all — both
+`lmarena.ai` and `arena.ai` answer automated requests with a Cloudflare
+challenge — so it needs a browser and manual entry.
+
+### 4. Speed calibration *(deferred by the owner)*
+
+Every tokens/s figure is modelled from theoretical peak bandwidth and runs
+optimistic, measurably so on large dies: we predict ~61 tok/s for an RTX 5090
+on a 32B Q4 against reported 40-55. LocalScore and modelfit.io have the data.
+`/calibrate-speed` is written for it.
+
+---
+
+## Later
+
+5. **&ldquo;New this week&rdquo; view.** A fit engine is consulted once per
+   hardware purchase; a freshness feed is what creates repeat visits. Cheap now
+   that `releasedAt` is ingested.
+6. **More devices.** 36 entries skip most laptop GPUs, older generations and
+   non-Apple ARM. Laptop variants throttle and are not modelled separately.
+7. **`HF_TOKEN`** *(owner)*. Six models read their architecture from ungated
+   mirrors. It works; a token removes the indirection.
+8. **Crowdsourced tokens/s.** Would make speed `measured` rather than
+   `modelled`. Needs storage, moderation and a gaming-resistant design — a
+   product decision, not a task.
+9. **Quantised-precision evaluations.** The biggest gap in public benchmarking
+   for local use: every published score is full precision and nobody measures
+   what Q4 costs. Running these ourselves is a project of its own.
+10. **Vision-tower memory.** Multimodal footprints are a lower bound.
+11. **Multi-GPU.** Not modelled. Two 3090s are not a 48GB device.
+
+---
+
+## Open questions for the owner
+
+1. **Privacy.** Now being handled — see `docs/HOSTING.md` § Keeping it private.
+   A private repository does **not** give a private site; Pages sites are
+   public on every plan below Enterprise Cloud.
+2. **Enable the weekly agent workflow?** Costs money per run and needs
+   `ANTHROPIC_API_KEY` in repository secrets. The nightly refresh is free and
+   independent of it.
+3. **Should the learning section accept outside contributions?** It is prose,
+   so it needs an editorial line if others write it.
 
 ---
 
@@ -34,121 +166,6 @@ Last updated: **2026-12-07**
 | 2026-12-07 | **The site's base URL lives in `scripts/site-config.ts`**, and `check:links` asserts the hand-written `index.html` agrees | One definition, enforced by a check rather than by indirection. A hand-written page cannot import a module, so the alternative was silent rot. |
 | 2026-12-07 | **Empty states are designed, not blank** — a dashed box saying what is missing and why | A blank cell and a bad score must never look the same. Applies to ratings, effective context and quant availability alike. |
 | 2026-12-07 | **Honour rope scaling when deciding reachable context** | Qwen3 advertises 128k against a native 40960, and RULER tested the YaRN-extended build. Treating the native figure as a hard ceiling made a config clamp masquerade as a device memory limit, and made the measured limit unreachable. |
-
----
-
-## Shipped
-
-- **Compute core** — memory arithmetic (incl. sliding-window attention), bandwidth-bound decode model, fit verdicts, quant recommendation. 92 tests.
-- **Web UI** — device/engine/context/KV controls, ranked table, memory breakdown, footprint-vs-context chart, ratings column, task selector.
-- **Ingest** — architectures from the HF API + `config.json`, ungated-mirror fallback for gated repos, quant discovery, diff reporting. `data/registry.json` holds all judgement.
-- **Ratings** — 11 registered sources; EvalPlus and Aider Polyglot fetched automatically with provenance.
-- **Agent maintenance** — `CLAUDE.md`, 7 slash commands, 3 GitHub Actions workflows.
-- **Benchmark registry** — 20 benchmarks graded by what they measure, what they don't, and whether they say anything about locally runnable models.
-- **Task profiles** — 10 profiles with checkable requirements, priorities and pitfalls.
-- **Learning section** — 5 articles plus 2 references generated from the dataset.
-- **Site map** — `site/map.html`, plus `sitemap.xml` and `robots.txt`, all generated by scanning the built site.
-- **Effective context** — RULER ingested; `data/context.json` feeds fit warnings, task requirements and a row badge. 42 ratings across 9 models.
-- **Model pages** — 19 generated pages plus an index, with consistent empty states; shared page shell; automatic internal-link checking; the deploy workflow now runs the full build.
-- **Deployed** — live on GitHub Pages, with LICENSE, LICENSE-DATA, CONTRIBUTING, a 404 page, canonical and Open Graph tags on every page, and links to the repo and the open data.
-
----
-
-## Pending
-
-Ordered by my estimate of value per effort. Everything here is **proposed by
-Claude** unless marked otherwise; none of it is committed.
-
-### High value
-
-1. **Agent pass on the scrape-only rating sources.**
-   Now 42 ratings across 7 models, up from 12 across 5 — but still mostly
-   coding and long-context. LiveBench, BFCL, EQ-Bench and LM Council all cover
-   models we track and need an agent reading the rendered page. LMArena cannot
-   be automated at all (Cloudflare), so it needs a browser and manual entry.
-   *Partly done. Run `/refresh-ratings` and work the agent-only half.*
-
-   ~~2. **RULER effective-context data.**~~ **Done 2026-12-07.** Five models
-   measured, all vendor-reported and flagged as such. Feeds the fit engine's
-   warnings and the task matcher's hard requirements, so the site can now
-   refuse a long-context task on the grounds that a model has been measured not
-   to work there — the failure mode it previously only documented. Remaining:
-   RULER has tested far more models than we track, so adding models expands
-   this for free.
-
-2. **Speed calibration against real measurements.**
-   Every tokens/s figure is `confidence: 'modelled'`. Estimates assume
-   theoretical peak bandwidth and run optimistic, measurably so on large dies
-   (RTX 5090 on a 32B: we predict ~61, reports say 40-55). LocalScore and
-   modelfit.io have the data. `/calibrate-speed` is written for this.
-
-   ~~4. **Push to GitHub and enable Pages.**~~ **Done 2026-12-07** by the owner.
-   Live at <https://hub-abhishek.github.io/model-tracker/>. Verified from here:
-   all 31 pages serve, the bundle is byte-identical to a local build, the
-   sitemap carries the real base URL from the Pages action, and the `/data/`
-   dumps are public.
-
-### Medium value
-
-4. **Frontend: visual review.** *(needs the owner to look)*
-   Now live, so this is a click. I still cannot see rendered layout from here —
-   I can fetch the HTML but not render it — so every layout judgement remains
-   inference from markup. Specific doubt: the main table has 7 columns at
-   ~1070px minimum; I suspect Ratings and &ldquo;For this task&rdquo; compete
-   for attention and one belongs in the detail panel.
-
-   ~~6. **Model detail pages for search.**~~ **Done 2026-12-07.** 19 pages plus
-   an index, generated from the dataset: per-device fit, weights by quant, KV
-   cache by context, published scores with sources, suitable tasks, full
-   architecture. Each carries explicit empty states where data is missing.
-
-6. **"New this week" view.**
-   A fit engine is consulted once per hardware purchase. A freshness feed is
-   what creates repeat visits, and it was the second-ranked positioning option
-   on day one. Cheap now that `releasedAt` is ingested.
-
-8. **More devices.** 36 entries skip most laptop GPUs, older generations and
-   non-Apple ARM. Laptop variants thermally throttle and are not modelled
-   separately.
-
-9. **`HF_TOKEN` for gated configs.** *(owner action)*
-   Six models (Llama, Gemma) read their architecture from ungated mirrors. It
-   works, but a token removes a layer of indirection and the associated
-   verification burden.
-
-### Lower value, or needs a decision first
-
-10. **Crowdsourced tokens/s submissions.** Would make speed figures `measured`
-   rather than `modelled`. Needs persistent storage, moderation, and a
-   gaming-resistant design. A real product decision, not a task.
-
-11. **Quantised-precision evaluations.** The biggest gap in public benchmarking
-    for local use: every published score is full-precision, and nobody
-    measures what Q4 costs. Fixing it properly means running evals ourselves,
-    which is a project of its own.
-
-12. **Vision-tower memory.** Multimodal footprints are a lower bound; image
-    tokens and the vision encoder are not modelled.
-
-13. **Multi-GPU.** Not modelled at all. Two 3090s are not a 48GB device.
-
----
-
-## Open questions for the owner
-
-1. **Repo name and visibility** for the GitHub push, and whether I should
-   create and push it.
-2. **Enable the weekly agent workflow?** It costs money per run and needs
-   `ANTHROPIC_API_KEY` in repository secrets. The nightly refresh is free and
-   independent of it.
-3. **Breadth or depth next** — more models tracked, or better ratings on the
-   19 already there? My view: depth. 14 of 19 unrated is a more visible
-   weakness than a missing model.
-4. **Should the learning section accept outside contributions?** It is prose,
-   so it needs an editorial line if others write it.
-5. **Does the frontend look right?** I have never seen it rendered. Now 30
-   pages, so this is the most useful five minutes you could spend:
-   `npm run serve`.
 
 ---
 

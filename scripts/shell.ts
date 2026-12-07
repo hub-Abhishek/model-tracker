@@ -6,7 +6,7 @@
  * ends up with three slightly different headers.
  */
 
-import { BASE_URL, REPO_URL } from './site-config.js';
+import { BASE_URL, PRIVATE, REPO_URL } from './site-config.js';
 
 export const esc = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -37,8 +37,9 @@ export function shell(o: ShellOptions): string {
   // URL, which is why the site's base lives in one module.
   const canonical = o.path !== undefined ? `${BASE_URL}/${o.path === 'index.html' ? '' : o.path}` : undefined;
   const desc = o.description ?? o.search.split(/(?<=\.)\s+/)[0] ?? '';
+  const noindex = PRIVATE ? '<meta name="robots" content="noindex, nofollow">\n' : '';
   const social = canonical
-    ? `<link rel="canonical" href="${esc(canonical)}">
+    ? `${noindex}<link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="model-tracker">
 <meta property="og:title" content="${esc(o.title)}">
@@ -46,7 +47,7 @@ export function shell(o: ShellOptions): string {
 <meta property="og:url" content="${esc(canonical)}">
 <meta name="twitter:card" content="summary">
 <meta name="description" content="${esc(desc)}">`
-    : '';
+    : noindex;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>

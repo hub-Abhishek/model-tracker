@@ -10,10 +10,10 @@
  * stops existing, it disappears. A hand-written site map is wrong within two
  * commits.
  */
-import { readdir, readFile, writeFile, stat } from 'node:fs/promises';
+import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { BENCHMARKS, DEVICES, MODELS, PROFILES, RATINGS, RATING_SOURCES } from '../src/core/data.js';
 import { shell } from './shell.js';
-import { BASE_URL, REPO_URL } from './site-config.js';
+import { BASE_URL, PRIVATE, REPO_URL } from './site-config.js';
 
 /** Absolute base for sitemap.xml. Crawlers require absolute URLs. */
 const SITE_URL = BASE_URL;
@@ -254,14 +254,20 @@ ${body}
     )
     .join('\n');
 
-  await writeFile(
-    'site/sitemap.xml',
-    `<?xml version="1.0" encoding="UTF-8"?>
+  // In private mode there is no sitemap: handing a crawler a complete list of
+  // every page is the opposite of what is wanted.
+  if (PRIVATE) {
+    await rm('site/sitemap.xml', { force: true });
+  } else {
+    await writeFile(
+      'site/sitemap.xml',
+      `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}
 </urlset>
 `,
-  );
+    );
+  }
 
   // GitHub Pages serves /404.html for any unknown path. Without one the
   // visitor gets GitHub's generic page, which does not say where they are.
@@ -286,11 +292,23 @@ ${urls}
 
   await writeFile(
     'site/robots.txt',
-    `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+    PRIVATE
+      ? [
+          '# Private mode build. This asks well-behaved crawlers to stay out.',
+          '# It is NOT access control: anyone with the URL can read every page.',
+          'User-agent: *',
+          'Disallow: /',
+          '',
+        ].join('\n')
+      : `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`,
   );
 
-  console.log(`built map.html (${pages.length} pages), 404.html, sitemap.xml, robots.txt`);
-  console.log(`  base URL: ${SITE_URL}`);
+  console.log(
+    PRIVATE
+      ? `built map.html (${pages.length} pages), 404.html, robots.txt (Disallow all), no sitemap`
+      : `built map.html (${pages.length} pages), 404.html, sitemap.xml, robots.txt`,
+  );
+  console.log(`  base URL: ${SITE_URL}${PRIVATE ? '   PRIVATE MODE — discoverability only, not access control' : ''}`);
 }
 
 main().catch((e) => {

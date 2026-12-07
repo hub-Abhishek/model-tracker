@@ -62,6 +62,10 @@ also a bug: move it out.
 | `/publish` | build, verify and deploy the site |
 | `/roadmap` | update the decision log and pending list |
 
+`PRIVATE=1 npm run build` produces an unlisted build: `noindex` on every
+generated page, a blanket `Disallow` in robots.txt, no sitemap. It reduces
+discoverability, not access — see `docs/HOSTING.md` § Keeping it private.
+
 There is deliberately no separate backlog file: `docs/ROADMAP.md` holds
 decisions, shipped work and pending items together. Once the repo is on GitHub,
 pending items move to Issues (they link to PRs; a file cannot), while decisions

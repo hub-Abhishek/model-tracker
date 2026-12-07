@@ -34,6 +34,76 @@ Optional secrets (**Settings → Secrets and variables → Actions**):
 
 A custom domain later is one `CNAME` file; nothing else changes.
 
+## Keeping it private
+
+**The thing to know first: a private repository does not give you a private
+site.** These are two separate switches, and GitHub only couples them at the
+top of its pricing:
+
+| Plan | Pages from a private repo? | Is the published site private? |
+|---|---|---|
+| Free | No — public repos only | n/a |
+| Pro / Team | Yes | **No. The site is still public.** |
+| Enterprise Cloud | Yes | Yes, with access control limited to people who can read the repo |
+
+So on anything below Enterprise Cloud, publishing to Pages means publishing to
+the world. Verify against GitHub's own docs before paying for anything; the
+above is from third-party summaries and plan terms change.
+
+### Option 1 — local only *(recommended for "private for now")*
+
+Free, and genuinely private. Nothing is served to anyone.
+
+1. **Repo → Settings → General → Danger Zone → Change visibility → Private.**
+   On the Free plan this also unpublishes the Pages site, because Free cannot
+   publish Pages from a private repo. That is the behaviour you want here.
+2. **Repo → Settings → Pages → Source: None.** Belt and braces, and it stops
+   the deploy workflow trying.
+3. Optionally disable the workflow: **Actions → Deploy site → ⋯ → Disable
+   workflow.** The nightly data refresh is separate and keeps working.
+4. Work locally: `npm run build && npm run serve` → <http://localhost:8731>.
+
+You lose nothing but the public URL. Every page is static, so a local preview
+is identical to the deployed one.
+
+### Option 2 — a genuinely private URL
+
+If you want it reachable from your phone or shareable with two people but not
+public, GitHub is the wrong host. Put the same `site/` directory behind an
+authenticating proxy:
+
+- **Cloudflare Pages + Cloudflare Access** — a Zero Trust policy allowing
+  specific email addresses. The free tier has historically covered small
+  numbers of users; check current limits. The build command is
+  `npm ci && npm run build`, output directory `site`.
+- **Netlify** with password protection, or **Vercel** with deployment
+  protection. Both are paid features.
+
+Nothing in this project assumes GitHub. The deploy workflow is 40 lines and the
+site is plain static files.
+
+### Option 3 — public but unlisted
+
+Not privacy, obscurity. Use it only as a stopgap while you decide.
+
+```bash
+PRIVATE=1 npm run build
+```
+
+Adds `noindex, nofollow` to every generated page, replaces `robots.txt` with a
+blanket `Disallow: /`, and deletes `sitemap.xml` so no crawler is handed a list
+of pages. **Anyone with the URL can still read everything**, and well-behaved
+crawlers are the only ones that honour robots.txt.
+
+### If it has already been public
+
+It has been, so: search engines may have crawled it, and the Internet Archive
+may hold a copy. Making the repo private removes the live site but not those
+caches. If that matters, request removal through Google Search Console and the
+Archive's own process. For this project the exposure is a public dataset about
+public models, so there is probably nothing to undo — but decide that
+deliberately rather than by default.
+
 ## Running it locally
 
 Everything works offline except the two refresh commands.
