@@ -1,0 +1,77 @@
+{
+  "$comment": [
+    "Inference engines and their empirical calibration factors.",
+    "decodeEfficiency is the fraction of theoretical memory bandwidth achieved during",
+    "token generation; prefillEfficiency the fraction of peak FLOPS during prompt",
+    "processing. These are the ONLY hand-tuned numbers in the speed model, and they",
+    "are the values that real benchmark submissions should correct. Keeping them in",
+    "data rather than code means a calibration pass is a data PR, not a release.",
+    "baseOverhead is bytes reserved by the runtime before any model is loaded."
+  ],
+  "engines": [
+    {
+      "id": "llama-cpp-cuda",
+      "name": "llama.cpp (CUDA)",
+      "decodeEfficiency": 0.75,
+      "prefillEfficiency": 0.28,
+      "baseOverhead": 314572800,
+      "quantFamilies": ["gguf", "native"]
+    },
+    {
+      "id": "llama-cpp-metal",
+      "name": "llama.cpp (Metal)",
+      "decodeEfficiency": 0.7,
+      "prefillEfficiency": 0.2,
+      "baseOverhead": 268435456,
+      "quantFamilies": ["gguf", "native"]
+    },
+    {
+      "id": "llama-cpp-rocm",
+      "name": "llama.cpp (ROCm)",
+      "decodeEfficiency": 0.66,
+      "prefillEfficiency": 0.2,
+      "baseOverhead": 314572800,
+      "quantFamilies": ["gguf", "native"]
+    },
+    {
+      "id": "llama-cpp-cpu",
+      "name": "llama.cpp (CPU)",
+      "decodeEfficiency": 0.55,
+      "prefillEfficiency": 0.12,
+      "baseOverhead": 134217728,
+      "quantFamilies": ["gguf", "native"]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "decodeEfficiency": 0.72,
+      "prefillEfficiency": 0.25,
+      "baseOverhead": 419430400,
+      "quantFamilies": ["gguf", "native"]
+    },
+    {
+      "id": "mlx",
+      "name": "MLX (Apple Silicon)",
+      "decodeEfficiency": 0.8,
+      "prefillEfficiency": 0.3,
+      "baseOverhead": 209715200,
+      "quantFamilies": ["mlx", "native"]
+    },
+    {
+      "id": "vllm",
+      "name": "vLLM",
+      "decodeEfficiency": 0.85,
+      "prefillEfficiency": 0.45,
+      "baseOverhead": 1073741824,
+      "quantFamilies": ["awq", "gptq", "native", "bnb"]
+    },
+    {
+      "id": "exllamav2",
+      "name": "ExLlamaV2",
+      "decodeEfficiency": 0.82,
+      "prefillEfficiency": 0.4,
+      "baseOverhead": 419430400,
+      "quantFamilies": ["gptq", "awq", "native"]
+    }
+  ]
+}

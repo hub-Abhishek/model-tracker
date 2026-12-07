@@ -1,0 +1,190 @@
+{
+  "$comment": [
+    "SEED snapshot of model architectures, hand-entered from HuggingFace config.json",
+    "files. Its purpose is to make the compute core testable and the site renderable",
+    "before the ingest pipeline exists; once `npm run ingest` runs, data/models.json",
+    "is the source of truth and this file is only a fallback and a test fixture.",
+    "",
+    "`scores` is deliberately empty everywhere. Published benchmark numbers are",
+    "nearly always measured at bf16 while users run Q4, and fabricating or guessing",
+    "them would poison the one thing this project is supposed to get right. The",
+    "ingest layer will populate scores from cited sources with an explicit",
+    "`precision` field.",
+    "",
+    "Coverage note: this seed stops at models released up to mid-2026. Newer",
+    "families must come from ingest, not from memory."
+  ],
+  "models": [
+    {
+      "id": "llama-3.2-1b", "name": "Llama 3.2 1B Instruct", "family": "llama3", "hfRepo": "meta-llama/Llama-3.2-1B-Instruct",
+      "aliases": ["llama3.2:1b", "Llama-3.2-1B"],
+      "arch": { "params": 1235814400, "activeParams": 1235814400, "layers": 16, "hiddenSize": 2048, "attnHeads": 32, "kvHeads": 8, "headDim": 64, "vocabSize": 128256, "maxContext": 131072 },
+      "isMoe": false, "releasedAt": "2024-09-25",
+      "license": { "spdx": "LLAMA-3.2", "commercialUse": "conditional", "restrictions": "Llama 3.2 Community License: additional terms above 700M monthly active users." },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "mlx-4bit", "mlx-8bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": false, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "llama-3.2-3b", "name": "Llama 3.2 3B Instruct", "family": "llama3", "hfRepo": "meta-llama/Llama-3.2-3B-Instruct",
+      "aliases": ["llama3.2:3b", "Llama-3.2-3B"],
+      "arch": { "params": 3212749824, "activeParams": 3212749824, "layers": 28, "hiddenSize": 3072, "attnHeads": 24, "kvHeads": 8, "headDim": 128, "vocabSize": 128256, "maxContext": 131072 },
+      "isMoe": false, "releasedAt": "2024-09-25",
+      "license": { "spdx": "LLAMA-3.2", "commercialUse": "conditional", "restrictions": "Llama 3.2 Community License: additional terms above 700M monthly active users." },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "mlx-4bit", "mlx-8bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": false, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "llama-3.1-8b", "name": "Llama 3.1 8B Instruct", "family": "llama3", "hfRepo": "meta-llama/Llama-3.1-8B-Instruct",
+      "aliases": ["llama3.1:8b", "Meta-Llama-3.1-8B-Instruct"],
+      "arch": { "params": 8030261248, "activeParams": 8030261248, "layers": 32, "hiddenSize": 4096, "attnHeads": 32, "kvHeads": 8, "headDim": 128, "vocabSize": 128256, "maxContext": 131072 },
+      "isMoe": false, "releasedAt": "2024-07-23",
+      "license": { "spdx": "LLAMA-3.1", "commercialUse": "conditional", "restrictions": "Llama 3.1 Community License: additional terms above 700M monthly active users." },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "iq4_xs", "mlx-4bit", "mlx-8bit", "awq-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": false, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "mistral-7b-v0.3", "name": "Mistral 7B Instruct v0.3", "family": "mistral", "hfRepo": "mistralai/Mistral-7B-Instruct-v0.3",
+      "aliases": ["mistral:7b"],
+      "arch": { "params": 7248023552, "activeParams": 7248023552, "layers": 32, "hiddenSize": 4096, "attnHeads": 32, "kvHeads": 8, "headDim": 128, "vocabSize": 32768, "maxContext": 32768 },
+      "isMoe": false, "releasedAt": "2024-05-22",
+      "license": { "spdx": "Apache-2.0", "commercialUse": "yes" },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "mlx-4bit", "awq-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": false, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "mistral-small-3-24b", "name": "Mistral Small 3 24B Instruct", "family": "mistral", "hfRepo": "mistralai/Mistral-Small-24B-Instruct-2501",
+      "aliases": ["mistral-small:24b"],
+      "arch": { "params": 23572403200, "activeParams": 23572403200, "layers": 40, "hiddenSize": 5120, "attnHeads": 32, "kvHeads": 8, "headDim": 128, "vocabSize": 131072, "maxContext": 32768 },
+      "isMoe": false, "releasedAt": "2025-01-30",
+      "license": { "spdx": "Apache-2.0", "commercialUse": "yes" },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "iq4_xs", "mlx-4bit", "awq-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": false, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "phi-4-14b", "name": "Phi-4 14B", "family": "phi", "hfRepo": "microsoft/phi-4",
+      "aliases": ["phi4:14b"],
+      "arch": { "params": 14659507200, "activeParams": 14659507200, "layers": 40, "hiddenSize": 5120, "attnHeads": 40, "kvHeads": 10, "headDim": 128, "vocabSize": 100352, "maxContext": 16384 },
+      "isMoe": false, "releasedAt": "2024-12-12",
+      "license": { "spdx": "MIT", "commercialUse": "yes" },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "mlx-4bit"],
+      "scores": [], "capabilities": { "toolCalling": false, "reasoning": false, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "gemma-3-4b", "name": "Gemma 3 4B Instruct", "family": "gemma3", "hfRepo": "google/gemma-3-4b-it",
+      "aliases": ["gemma3:4b"],
+      "arch": { "params": 4300079472, "activeParams": 4300079472, "layers": 34, "hiddenSize": 2560, "attnHeads": 8, "kvHeads": 4, "headDim": 256, "vocabSize": 262144, "maxContext": 131072 },
+      "isMoe": false, "releasedAt": "2025-03-12",
+      "license": { "spdx": "GEMMA", "commercialUse": "conditional", "restrictions": "Gemma Terms of Use with a prohibited-use policy." },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "mlx-4bit", "mlx-8bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": false, "vision": true }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "gemma-3-12b", "name": "Gemma 3 12B Instruct", "family": "gemma3", "hfRepo": "google/gemma-3-12b-it",
+      "aliases": ["gemma3:12b"],
+      "arch": { "params": 12187325040, "activeParams": 12187325040, "layers": 48, "hiddenSize": 3840, "attnHeads": 16, "kvHeads": 8, "headDim": 256, "vocabSize": 262144, "maxContext": 131072 },
+      "isMoe": false, "releasedAt": "2025-03-12",
+      "license": { "spdx": "GEMMA", "commercialUse": "conditional", "restrictions": "Gemma Terms of Use with a prohibited-use policy." },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "iq4_xs", "mlx-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": false, "vision": true }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "gemma-3-27b", "name": "Gemma 3 27B Instruct", "family": "gemma3", "hfRepo": "google/gemma-3-27b-it",
+      "aliases": ["gemma3:27b"],
+      "arch": { "params": 27432406640, "activeParams": 27432406640, "layers": 62, "hiddenSize": 5376, "attnHeads": 32, "kvHeads": 16, "headDim": 128, "vocabSize": 262144, "maxContext": 131072 },
+      "isMoe": false, "releasedAt": "2025-03-12",
+      "license": { "spdx": "GEMMA", "commercialUse": "conditional", "restrictions": "Gemma Terms of Use with a prohibited-use policy." },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "iq4_xs", "mlx-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": false, "vision": true }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "qwen3-4b", "name": "Qwen3 4B", "family": "qwen3", "hfRepo": "Qwen/Qwen3-4B",
+      "aliases": ["qwen3:4b"],
+      "arch": { "params": 4022468096, "activeParams": 4022468096, "layers": 36, "hiddenSize": 2560, "attnHeads": 32, "kvHeads": 8, "headDim": 128, "vocabSize": 151936, "maxContext": 32768 },
+      "isMoe": false, "releasedAt": "2025-04-29",
+      "license": { "spdx": "Apache-2.0", "commercialUse": "yes" },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "mlx-4bit", "mlx-8bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": true, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "qwen3-8b", "name": "Qwen3 8B", "family": "qwen3", "hfRepo": "Qwen/Qwen3-8B",
+      "aliases": ["qwen3:8b"],
+      "arch": { "params": 8190735360, "activeParams": 8190735360, "layers": 36, "hiddenSize": 4096, "attnHeads": 32, "kvHeads": 8, "headDim": 128, "vocabSize": 151936, "maxContext": 32768 },
+      "isMoe": false, "releasedAt": "2025-04-29",
+      "license": { "spdx": "Apache-2.0", "commercialUse": "yes" },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "iq4_xs", "mlx-4bit", "mlx-8bit", "awq-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": true, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "qwen3-14b", "name": "Qwen3 14B", "family": "qwen3", "hfRepo": "Qwen/Qwen3-14B",
+      "aliases": ["qwen3:14b"],
+      "arch": { "params": 14768307200, "activeParams": 14768307200, "layers": 40, "hiddenSize": 5120, "attnHeads": 40, "kvHeads": 8, "headDim": 128, "vocabSize": 151936, "maxContext": 32768 },
+      "isMoe": false, "releasedAt": "2025-04-29",
+      "license": { "spdx": "Apache-2.0", "commercialUse": "yes" },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "iq4_xs", "mlx-4bit", "awq-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": true, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "qwen3-32b", "name": "Qwen3 32B", "family": "qwen3", "hfRepo": "Qwen/Qwen3-32B",
+      "aliases": ["qwen3:32b"],
+      "arch": { "params": 32762123520, "activeParams": 32762123520, "layers": 64, "hiddenSize": 5120, "attnHeads": 64, "kvHeads": 8, "headDim": 128, "vocabSize": 151936, "maxContext": 32768 },
+      "isMoe": false, "releasedAt": "2025-04-29",
+      "license": { "spdx": "Apache-2.0", "commercialUse": "yes" },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "iq4_xs", "mlx-4bit", "awq-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": true, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "qwen3-30b-a3b", "name": "Qwen3 30B-A3B (MoE)", "family": "qwen3", "hfRepo": "Qwen/Qwen3-30B-A3B",
+      "aliases": ["qwen3:30b-a3b"],
+      "arch": { "params": 30532122624, "activeParams": 3338035200, "layers": 48, "hiddenSize": 2048, "attnHeads": 32, "kvHeads": 4, "headDim": 128, "vocabSize": 151936, "maxContext": 32768 },
+      "isMoe": true, "releasedAt": "2025-04-29",
+      "license": { "spdx": "Apache-2.0", "commercialUse": "yes" },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "iq4_xs", "mlx-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": true, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "gpt-oss-20b", "name": "gpt-oss 20B (MoE)", "family": "gpt-oss", "hfRepo": "openai/gpt-oss-20b",
+      "aliases": ["gpt-oss:20b"],
+      "arch": { "params": 20914757632, "activeParams": 3605581824, "layers": 24, "hiddenSize": 2880, "attnHeads": 64, "kvHeads": 8, "headDim": 64, "vocabSize": 201088, "maxContext": 131072 },
+      "isMoe": true, "releasedAt": "2025-08-05",
+      "license": { "spdx": "Apache-2.0", "commercialUse": "yes" },
+      "availableQuants": ["mxfp4", "q8_0", "q4_k_m", "mlx-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": true, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "gpt-oss-120b", "name": "gpt-oss 120B (MoE)", "family": "gpt-oss", "hfRepo": "openai/gpt-oss-120b",
+      "aliases": ["gpt-oss:120b"],
+      "arch": { "params": 116829156352, "activeParams": 5131337728, "layers": 36, "hiddenSize": 2880, "attnHeads": 64, "kvHeads": 8, "headDim": 64, "vocabSize": 201088, "maxContext": 131072 },
+      "isMoe": true, "releasedAt": "2025-08-05",
+      "license": { "spdx": "Apache-2.0", "commercialUse": "yes" },
+      "availableQuants": ["mxfp4", "q8_0", "q4_k_m", "mlx-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": true, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-32b", "name": "DeepSeek-R1-Distill-Qwen-32B", "family": "deepseek-r1-distill", "hfRepo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+      "aliases": ["deepseek-r1:32b"],
+      "arch": { "params": 32763876352, "activeParams": 32763876352, "layers": 64, "hiddenSize": 5120, "attnHeads": 40, "kvHeads": 8, "headDim": 128, "vocabSize": 152064, "maxContext": 131072 },
+      "isMoe": false, "releasedAt": "2025-01-20",
+      "license": { "spdx": "MIT", "commercialUse": "yes" },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "iq4_xs", "mlx-4bit", "awq-4bit"],
+      "scores": [], "capabilities": { "toolCalling": false, "reasoning": true, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "qwen2.5-coder-7b", "name": "Qwen2.5-Coder 7B Instruct", "family": "qwen2.5-coder", "hfRepo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "aliases": ["qwen2.5-coder:7b"],
+      "arch": { "params": 7615616512, "activeParams": 7615616512, "layers": 28, "hiddenSize": 3584, "attnHeads": 28, "kvHeads": 4, "headDim": 128, "vocabSize": 152064, "maxContext": 32768 },
+      "isMoe": false, "releasedAt": "2024-11-12",
+      "license": { "spdx": "Apache-2.0", "commercialUse": "yes" },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "mlx-4bit", "awq-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": false, "vision": false }, "updatedAt": "2026-12-07"
+    },
+    {
+      "id": "qwen2.5-coder-32b", "name": "Qwen2.5-Coder 32B Instruct", "family": "qwen2.5-coder", "hfRepo": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "aliases": ["qwen2.5-coder:32b"],
+      "arch": { "params": 32763876352, "activeParams": 32763876352, "layers": 64, "hiddenSize": 5120, "attnHeads": 40, "kvHeads": 8, "headDim": 128, "vocabSize": 152064, "maxContext": 32768 },
+      "isMoe": false, "releasedAt": "2024-11-12",
+      "license": { "spdx": "Apache-2.0", "commercialUse": "yes" },
+      "availableQuants": ["q8_0", "q6_k", "q5_k_m", "q4_k_m", "q3_k_m", "iq4_xs", "mlx-4bit", "awq-4bit"],
+      "scores": [], "capabilities": { "toolCalling": true, "reasoning": false, "vision": false }, "updatedAt": "2026-12-07"
+    }
+  ]
+}

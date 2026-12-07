@@ -1,0 +1,54 @@
+{
+  "$comment": [
+    "Hand-curated device database. Changes rarely, so curation beats scraping.",
+    "memoryGB / systemRamGB are in binary GiB (a '24GB' card is 24 GiB).",
+    "bandwidthGBs is the vendor's theoretical peak in DECIMAL GB/s.",
+    "tflopsFp16 is dense FP16 tensor throughput where applicable; it only affects",
+    "prompt-processing estimates, never generation speed, so approximation is",
+    "tolerable here in a way it is not for bandwidth.",
+    "memoryUsableFraction accounts for the OS, display framebuffer and (on Apple)",
+    "the iogpu wired-memory limit. Apple machines are lower because unified memory",
+    "is shared with everything else the system is doing."
+  ],
+  "devices": [
+    { "id": "rtx-3060-12gb", "name": "RTX 3060 12GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 12, "memoryUsableFraction": 0.92, "bandwidthGBs": 360, "tflopsFp16": 51, "systemRamGB": 32, "offloadBandwidthGBs": 16, "releaseYear": 2021, "msrpUsd": 329 },
+    { "id": "rtx-3070-8gb", "name": "RTX 3070 8GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 8, "memoryUsableFraction": 0.9, "bandwidthGBs": 448, "tflopsFp16": 81, "systemRamGB": 32, "offloadBandwidthGBs": 16, "releaseYear": 2020, "msrpUsd": 499 },
+    { "id": "rtx-3080-10gb", "name": "RTX 3080 10GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 10, "memoryUsableFraction": 0.9, "bandwidthGBs": 760, "tflopsFp16": 119, "systemRamGB": 32, "offloadBandwidthGBs": 16, "releaseYear": 2020, "msrpUsd": 699 },
+    { "id": "rtx-3090-24gb", "name": "RTX 3090 24GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 24, "memoryUsableFraction": 0.92, "bandwidthGBs": 936, "tflopsFp16": 142, "systemRamGB": 64, "offloadBandwidthGBs": 16, "releaseYear": 2020, "msrpUsd": 1499 },
+    { "id": "rtx-4060-8gb", "name": "RTX 4060 8GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 8, "memoryUsableFraction": 0.9, "bandwidthGBs": 272, "tflopsFp16": 121, "systemRamGB": 32, "offloadBandwidthGBs": 8, "releaseYear": 2023, "msrpUsd": 299 },
+    { "id": "rtx-4060-ti-16gb", "name": "RTX 4060 Ti 16GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 16, "memoryUsableFraction": 0.92, "bandwidthGBs": 288, "tflopsFp16": 176, "systemRamGB": 32, "offloadBandwidthGBs": 8, "releaseYear": 2023, "msrpUsd": 499 },
+    { "id": "rtx-4070-12gb", "name": "RTX 4070 12GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 12, "memoryUsableFraction": 0.92, "bandwidthGBs": 504, "tflopsFp16": 234, "systemRamGB": 32, "offloadBandwidthGBs": 16, "releaseYear": 2023, "msrpUsd": 599 },
+    { "id": "rtx-4080-16gb", "name": "RTX 4080 16GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 16, "memoryUsableFraction": 0.92, "bandwidthGBs": 717, "tflopsFp16": 390, "systemRamGB": 64, "offloadBandwidthGBs": 16, "releaseYear": 2022, "msrpUsd": 1199 },
+    { "id": "rtx-4090-24gb", "name": "RTX 4090 24GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 24, "memoryUsableFraction": 0.93, "bandwidthGBs": 1008, "tflopsFp16": 330, "systemRamGB": 64, "offloadBandwidthGBs": 16, "releaseYear": 2022, "msrpUsd": 1599 },
+    { "id": "rtx-5060-ti-16gb", "name": "RTX 5060 Ti 16GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 16, "memoryUsableFraction": 0.92, "bandwidthGBs": 448, "tflopsFp16": 189, "systemRamGB": 32, "offloadBandwidthGBs": 16, "releaseYear": 2025, "msrpUsd": 429 },
+    { "id": "rtx-5070-ti-16gb", "name": "RTX 5070 Ti 16GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 16, "memoryUsableFraction": 0.92, "bandwidthGBs": 896, "tflopsFp16": 352, "systemRamGB": 64, "offloadBandwidthGBs": 24, "releaseYear": 2025, "msrpUsd": 749 },
+    { "id": "rtx-5080-16gb", "name": "RTX 5080 16GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 16, "memoryUsableFraction": 0.93, "bandwidthGBs": 960, "tflopsFp16": 450, "systemRamGB": 64, "offloadBandwidthGBs": 24, "releaseYear": 2025, "msrpUsd": 999 },
+    { "id": "rtx-5090-32gb", "name": "RTX 5090 32GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 32, "memoryUsableFraction": 0.93, "bandwidthGBs": 1792, "tflopsFp16": 838, "systemRamGB": 64, "offloadBandwidthGBs": 24, "releaseYear": 2025, "msrpUsd": 1999 },
+    { "id": "rtx-a6000-48gb", "name": "RTX A6000 48GB", "vendor": "nvidia", "kind": "discrete", "memoryGB": 48, "memoryUsableFraction": 0.95, "bandwidthGBs": 768, "tflopsFp16": 155, "systemRamGB": 128, "offloadBandwidthGBs": 16, "releaseYear": 2020, "msrpUsd": 4650 },
+
+    { "id": "rx-7900-xtx-24gb", "name": "Radeon RX 7900 XTX 24GB", "vendor": "amd", "kind": "discrete", "memoryGB": 24, "memoryUsableFraction": 0.9, "bandwidthGBs": 960, "tflopsFp16": 123, "systemRamGB": 64, "offloadBandwidthGBs": 16, "releaseYear": 2022, "msrpUsd": 999 },
+    { "id": "ryzen-ai-max-395-128gb", "name": "Ryzen AI Max+ 395 (128GB)", "vendor": "amd", "kind": "unified", "memoryGB": 128, "memoryUsableFraction": 0.75, "bandwidthGBs": 256, "tflopsFp16": 59, "releaseYear": 2025, "msrpUsd": 1999 },
+
+    { "id": "apple-m1-8gb", "name": "Apple M1 (8GB)", "vendor": "apple", "kind": "unified", "memoryGB": 8, "memoryUsableFraction": 0.68, "bandwidthGBs": 68, "tflopsFp16": 5, "releaseYear": 2020 },
+    { "id": "apple-m1-16gb", "name": "Apple M1 (16GB)", "vendor": "apple", "kind": "unified", "memoryGB": 16, "memoryUsableFraction": 0.72, "bandwidthGBs": 68, "tflopsFp16": 5, "releaseYear": 2020 },
+    { "id": "apple-m1-pro-16gb", "name": "Apple M1 Pro (16GB)", "vendor": "apple", "kind": "unified", "memoryGB": 16, "memoryUsableFraction": 0.72, "bandwidthGBs": 200, "tflopsFp16": 10, "releaseYear": 2021 },
+    { "id": "apple-m1-max-32gb", "name": "Apple M1 Max (32GB)", "vendor": "apple", "kind": "unified", "memoryGB": 32, "memoryUsableFraction": 0.75, "bandwidthGBs": 400, "tflopsFp16": 21, "releaseYear": 2021 },
+    { "id": "apple-m2-8gb", "name": "Apple M2 (8GB)", "vendor": "apple", "kind": "unified", "memoryGB": 8, "memoryUsableFraction": 0.68, "bandwidthGBs": 100, "tflopsFp16": 7, "releaseYear": 2022 },
+    { "id": "apple-m2-16gb", "name": "Apple M2 (16GB)", "vendor": "apple", "kind": "unified", "memoryGB": 16, "memoryUsableFraction": 0.72, "bandwidthGBs": 100, "tflopsFp16": 7, "releaseYear": 2022 },
+    { "id": "apple-m2-max-64gb", "name": "Apple M2 Max (64GB)", "vendor": "apple", "kind": "unified", "memoryGB": 64, "memoryUsableFraction": 0.78, "bandwidthGBs": 400, "tflopsFp16": 27, "releaseYear": 2023 },
+    { "id": "apple-m2-ultra-128gb", "name": "Apple M2 Ultra (128GB)", "vendor": "apple", "kind": "unified", "memoryGB": 128, "memoryUsableFraction": 0.8, "bandwidthGBs": 800, "tflopsFp16": 54, "releaseYear": 2023 },
+    { "id": "apple-m3-8gb", "name": "Apple M3 (8GB)", "vendor": "apple", "kind": "unified", "memoryGB": 8, "memoryUsableFraction": 0.68, "bandwidthGBs": 100, "tflopsFp16": 9, "releaseYear": 2023 },
+    { "id": "apple-m3-pro-18gb", "name": "Apple M3 Pro (18GB)", "vendor": "apple", "kind": "unified", "memoryGB": 18, "memoryUsableFraction": 0.73, "bandwidthGBs": 150, "tflopsFp16": 14, "releaseYear": 2023 },
+    { "id": "apple-m3-max-48gb", "name": "Apple M3 Max (48GB)", "vendor": "apple", "kind": "unified", "memoryGB": 48, "memoryUsableFraction": 0.77, "bandwidthGBs": 400, "tflopsFp16": 28, "releaseYear": 2023 },
+    { "id": "apple-m3-ultra-256gb", "name": "Apple M3 Ultra (256GB)", "vendor": "apple", "kind": "unified", "memoryGB": 256, "memoryUsableFraction": 0.82, "bandwidthGBs": 819, "tflopsFp16": 57, "releaseYear": 2025 },
+    { "id": "apple-m4-16gb", "name": "Apple M4 (16GB)", "vendor": "apple", "kind": "unified", "memoryGB": 16, "memoryUsableFraction": 0.72, "bandwidthGBs": 120, "tflopsFp16": 12, "releaseYear": 2024 },
+    { "id": "apple-m4-24gb", "name": "Apple M4 (24GB)", "vendor": "apple", "kind": "unified", "memoryGB": 24, "memoryUsableFraction": 0.74, "bandwidthGBs": 120, "tflopsFp16": 12, "releaseYear": 2024 },
+    { "id": "apple-m4-pro-24gb", "name": "Apple M4 Pro (24GB)", "vendor": "apple", "kind": "unified", "memoryGB": 24, "memoryUsableFraction": 0.74, "bandwidthGBs": 273, "tflopsFp16": 17, "releaseYear": 2024 },
+    { "id": "apple-m4-pro-48gb", "name": "Apple M4 Pro (48GB)", "vendor": "apple", "kind": "unified", "memoryGB": 48, "memoryUsableFraction": 0.77, "bandwidthGBs": 273, "tflopsFp16": 17, "releaseYear": 2024 },
+    { "id": "apple-m4-max-64gb", "name": "Apple M4 Max (64GB)", "vendor": "apple", "kind": "unified", "memoryGB": 64, "memoryUsableFraction": 0.78, "bandwidthGBs": 410, "tflopsFp16": 34, "releaseYear": 2024 },
+    { "id": "apple-m4-max-128gb", "name": "Apple M4 Max (128GB)", "vendor": "apple", "kind": "unified", "memoryGB": 128, "memoryUsableFraction": 0.8, "bandwidthGBs": 546, "tflopsFp16": 34, "releaseYear": 2024 },
+
+    { "id": "cpu-ddr5-6000-32gb", "name": "Desktop CPU, DDR5-6000 dual channel (32GB)", "vendor": "generic", "kind": "cpu", "memoryGB": 32, "memoryUsableFraction": 0.8, "bandwidthGBs": 96, "tflopsFp16": 2, "releaseYear": 2023 },
+    { "id": "cpu-ddr4-3200-64gb", "name": "Desktop CPU, DDR4-3200 dual channel (64GB)", "vendor": "generic", "kind": "cpu", "memoryGB": 64, "memoryUsableFraction": 0.8, "bandwidthGBs": 51, "tflopsFp16": 1.5, "releaseYear": 2020 }
+  ]
+}
