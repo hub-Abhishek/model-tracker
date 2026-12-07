@@ -274,6 +274,8 @@ ${tasksSection(m)}
 
   return shell({
     title: m.name,
+    path: `models/${m.id}.html`,
+    description: `Will ${m.name} run on your machine? Memory needs, best quantisation and estimated speed across 10 GPUs and Macs, plus published benchmark scores.`,
     depth: 1,
     wide: true,
     eyebrow: 'Model',
@@ -306,6 +308,7 @@ function indexPage(): string {
 
   return shell({
     title: 'Models',
+    path: 'models/index.html',
     depth: 1,
     wide: true,
     eyebrow: 'Reference · generated',

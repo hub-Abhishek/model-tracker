@@ -1,6 +1,8 @@
 # model-tracker
 
 An open database and **fit engine** for LLMs that run on local hardware.
+Live at <https://hub-abhishek.github.io/model-tracker/>, deployed from `main`
+by `.github/workflows/deploy.yml`.
 Answers: *"what will actually run on my machine, at what quant, how fast,
 under what licence, and how good is it?"*
 
@@ -100,6 +102,9 @@ site/                  the web UI. 30 pages; only index.html needs JavaScript.
   sitemap.xml          GENERATED. SITE_URL comes from Pages in CI.
 scripts/shell.ts       the shared page shell. All generators use it, so the
                        navigation and head tags cannot drift apart.
+scripts/site-config.ts the site's base URL and repo URL, in one place.
+                       site/index.html is hand-written and repeats the base URL
+                       literally; check:links asserts the two agree.
 docs/LIMITATIONS.md    where the numbers are knowingly wrong. Keep it honest.
 docs/ROADMAP.md        decisions, shipped, pending, open questions. Read FIRST.
 docs/HOSTING.md        deployment and the automation split

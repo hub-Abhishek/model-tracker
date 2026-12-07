@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Local LLM Fit Engine</title>
 <meta name="claude:search" content="A tool that answers which local large language models will actually run on a given computer. Pick a GPU or Apple Silicon machine, an inference engine and a context length, and it ranks models by generation speed with a memory-fit verdict, a recommended quantisation, a stacked memory breakdown and licence notes. Also shows how a model's memory footprint grows with context length until it stops fitting. Resembles a hardware compatibility checker or VRAM calculator for llama.cpp, Ollama and MLX.">
+<meta name="description" content="Which local LLMs will actually run on your machine, at what quantisation, how fast, and under what licence. Memory computed from each model's architecture.">
+<!-- Base URL also lives in scripts/site-config.ts; `npm run check:links` asserts they agree. -->
+<link rel="canonical" href="https://hub-abhishek.github.io/model-tracker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="model-tracker">
+<meta property="og:title" content="Local LLM Fit Engine">
+<meta property="og:description" content="Which local LLMs will actually run on your machine, at what quantisation, how fast, and under what licence.">
+<meta property="og:url" content="https://hub-abhishek.github.io/model-tracker/">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -604,7 +613,12 @@ footer a { color: var(--accent); }
     was measured on full-precision weights rather than the quantised build you
     would run.
   </p>
-  <p>Code Apache-2.0, data CC BY 4.0.</p>
+  <p>
+    <a href="https://github.com/hub-abhishek/model-tracker">Source on GitHub</a> ·
+    <a href="./data/models.json">open data</a> ·
+    <a href="./map.html">site map</a> ·
+    code Apache-2.0, data CC BY 4.0
+  </p>
 </footer>
 
 </div>

@@ -2,9 +2,9 @@
 
 An open database and **fit engine** for LLMs that run on local hardware.
 
-> **Status:** pre-deploy. The site builds to 31 static pages and the data
-> pipeline runs against live sources, but it is not hosted anywhere yet.
-> `npm ci && npm run build && npm run serve` to see it.
+> **Live:** <https://hub-abhishek.github.io/model-tracker/>
+> 31 static pages; only the fit engine itself needs JavaScript.
+> Open data at [`/data/`](https://hub-abhishek.github.io/model-tracker/data/models.json).
 
 Not another "best local LLM" listicle. The question this answers is:
 

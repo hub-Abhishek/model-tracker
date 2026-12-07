@@ -147,6 +147,8 @@ async function main() {
       `site/learn/${a.slug}.html`,
       shell({
         title: a.title,
+        path: `learn/${a.slug}.html`,
+        description: a.summary,
         search: `${a.summary} An explainer from model-tracker, an open database of language models that run on local hardware. Covers how to read benchmark scores for small open-weight models.`,
         depth: 1,
         eyebrow: `Learn · ${a.readingMinutes} min read`,
@@ -159,6 +161,7 @@ async function main() {
     'site/learn/benchmarks.html',
     shell({
       title: 'Which benchmark means what',
+      path: 'learn/benchmarks.html',
       search: 'A reference to LLM benchmarks grouped by how much they tell you about models you can run on your own machine. For each test: what it measures, what it does not measure, contamination risk, and the specific trap in reading its score. Covers MMLU, MMLU-Pro, GPQA, AIME, HumanEval+, SWE-bench, Aider Polyglot, BFCL, IFEval, RULER, Arena Elo and others.',
       depth: 1,
       eyebrow: 'Reference · generated from the dataset',
@@ -171,6 +174,7 @@ async function main() {
     'site/learn/tasks.html',
     shell({
       title: 'Matching a model to a job',
+      path: 'learn/tasks.html',
       search: 'A reference of common tasks for locally run language models — coding agents, inline completion, document question answering, structured extraction, long summarisation, creative writing, vision, multilingual work — with the hard requirements each one implies, which benchmarks predict success, and the practical failure mode for each.',
       depth: 1,
       eyebrow: 'Reference · generated from the dataset',
@@ -197,6 +201,7 @@ async function main() {
     'site/learn/index.html',
     shell({
       title: 'Learn',
+      path: 'learn/index.html',
       search: 'A short reading list about running language models on your own hardware: how to read a benchmark score, which benchmarks matter for small models, what quantisation levels mean, why context length costs memory, and how to match a model to a task. Plus a curated list of free external resources.',
       depth: 1,
       eyebrow: 'model-tracker',

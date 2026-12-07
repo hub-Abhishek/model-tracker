@@ -9,7 +9,8 @@
  * Only internal links are followed. External ones are the sources' business.
  */
 import { readdir, readFile } from 'node:fs/promises';
-import { relative, dirname, join, normalize, posix } from 'node:path';
+import { relative, join, normalize, posix } from 'node:path';
+import { BASE_URL } from './site-config.js';
 
 const ROOT = 'site';
 
@@ -43,10 +44,31 @@ async function main(): Promise<number> {
     }
   }
 
+  // site/index.html is hand-written and carries its canonical URL literally,
+  // so it cannot read site-config. Assert the two agree rather than letting
+  // them rot apart silently.
+  const indexHtml = await readFile(`${ROOT}/index.html`, 'utf8');
+  const stated = /<link rel="canonical" href="([^"]+)"/.exec(indexHtml)?.[1];
+  const expected = `${BASE_URL}/`;
+  const canonicalOk = stated === expected;
+
   console.log(`Checked internal links in ${pages.length} pages (${present.size} files)`);
-  if (broken.length) {
-    for (const b of broken) console.log(`  BROKEN  ${b.page} -> ${b.link}  (resolves to ${b.resolved})`);
-    console.log(`\n${broken.length} broken link(s).`);
+  if (!canonicalOk) {
+    console.log(`  BROKEN  site/index.html canonical is "${stated}", expected "${expected}"`);
+    console.log('          update it, or set SITE_URL to match.');
+  }
+  // data/ is staged by the deploy job and absent in a local build, so a link
+  // to it is expected to be missing here and must not fail the check.
+  const real = broken.filter((b) => !b.resolved.startsWith('data/'));
+  const staged = broken.length - real.length;
+
+  if (real.length) {
+    for (const b of real) console.log(`  BROKEN  ${b.page} -> ${b.link}  (resolves to ${b.resolved})`);
+  }
+  if (staged) console.log(`  ${staged} link(s) into data/, which the deploy job stages. Not checked here.`);
+
+  if (real.length || !canonicalOk) {
+    console.log(`\n${real.length} broken link(s)${canonicalOk ? '' : ' and a stale canonical URL'}.`);
     return 1;
   }
   console.log('All internal links resolve.');
