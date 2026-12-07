@@ -25,6 +25,27 @@ export const GB = 1_000_000_000;
 // ---------------------------------------------------------------------------
 
 /**
+ * How a model's layers cache attention.
+ *
+ * Several modern architectures interleave *local* (sliding-window) layers with
+ * *global* ones: gpt-oss alternates 12 sliding layers at a 128-token window
+ * with 12 full-attention layers, and Gemma 3 runs roughly 5 local per global.
+ * Only the full-attention layers pay for the whole context, so treating every
+ * layer as global overstates their KV cache badly at long context.
+ *
+ * HF `config.json` states this as either a `layer_types` array or a
+ * `sliding_window` plus a pattern; the ingest layer reduces both to counts.
+ */
+export interface AttentionLayout {
+  /** Layers caching the full context. */
+  fullLayers: number;
+  /** Layers caching only `window` tokens. */
+  swaLayers: number;
+  /** Window size in tokens. Meaningless when swaLayers is 0. */
+  window: number;
+}
+
+/**
  * The subset of a model's architecture that determines memory and speed.
  * Every field here maps to a key in a HuggingFace `config.json`, so the
  * ingest layer can populate it without human judgement.
@@ -60,6 +81,11 @@ export interface ModelArch {
   vocabSize: number;
   /** `max_position_embeddings` — the ceiling for any context slider. */
   maxContext: number;
+  /**
+   * Attention layout. Absent means "assume every layer is full attention",
+   * which is correct for plain Llama/Qwen/Mistral and conservative elsewhere.
+   */
+  attention?: AttentionLayout;
 }
 
 // ---------------------------------------------------------------------------
@@ -271,4 +297,139 @@ export interface TrackedModel {
   };
   /** When our record was last refreshed from source. */
   updatedAt: string;
+}
+
+// ---------------------------------------------------------------------------
+// Ratings: third-party quality measurements
+// ---------------------------------------------------------------------------
+
+/**
+ * The axes people actually choose a local model on. Deliberately coarser than
+ * the benchmark list: several benchmarks roll up into one dimension, and a
+ * dimension is only shown when at least one source measured it.
+ */
+export type Dimension =
+  | 'general'
+  | 'reasoning'
+  | 'knowledge'
+  | 'math'
+  | 'coding'
+  | 'agentic'
+  | 'tool-use'
+  | 'instruction-following'
+  | 'long-context'
+  | 'multilingual'
+  | 'creative-writing'
+  | 'human-preference'
+  | 'safety';
+
+export const DIMENSION_LABELS: Record<Dimension, string> = {
+  general: 'General ability',
+  reasoning: 'Reasoning',
+  knowledge: 'Knowledge',
+  math: 'Maths',
+  coding: 'Coding',
+  agentic: 'Agentic tasks',
+  'tool-use': 'Tool calling',
+  'instruction-following': 'Instruction following',
+  'long-context': 'Long context',
+  multilingual: 'Multilingual',
+  'creative-writing': 'Creative writing',
+  'human-preference': 'Human preference',
+  safety: 'Safety',
+};
+
+/** Raw scales are incomparable, so each score carries its own. */
+export type ScaleKind = 'percentage' | 'pass-rate' | 'elo' | 'index' | 'score';
+
+/**
+ * A rating source — an "agency" that publishes model scores.
+ *
+ * `independent` and `contaminationResistant` are the two properties that
+ * decide how much a score is worth, so they are first-class fields rather
+ * than prose. A vendor's own report of its own model is kept, clearly marked,
+ * never silently mixed with independent measurement.
+ */
+export interface RatingSource {
+  id: string;
+  name: string;
+  url: string;
+  kind: 'automated-benchmark' | 'human-preference' | 'aggregate-index' | 'usage' | 'vendor-reported';
+  dimensions: Dimension[];
+  /** How our ingest gets the numbers. 'manual' needs a human or an agent. */
+  access: 'api' | 'file' | 'scrape' | 'manual';
+  /** Machine-readable endpoint, when there is one. */
+  dataUrl?: string;
+  /** Does the benchmark resist training-set contamination (fresh questions)? */
+  contaminationResistant: boolean;
+  refreshCadence: 'continuous' | 'monthly' | 'irregular' | 'static';
+  /** False when the publisher also makes the models it scores. */
+  independent: boolean;
+  license?: string;
+  notes: string;
+}
+
+/** One measurement: one model, one source, one benchmark. */
+export interface Rating {
+  modelId: string;
+  sourceId: string;
+  dimension: Dimension;
+  /** The specific test, e.g. "HumanEval+" or "Polyglot pass@2". */
+  benchmark: string;
+  rawScore: number;
+  scale: { kind: ScaleKind; min: number; max: number };
+  /**
+   * The precision the score was measured at. Nearly always full precision,
+   * while users run Q4 — so this field is what stops us implying that a
+   * quantised build scores what the bf16 weights scored.
+   */
+  precision: QualityScore['precision'];
+  quantId?: string;
+  /** When the source ran the test, if stated. */
+  measuredAt?: string;
+  /** When our ingest read it. */
+  retrievedAt: string;
+  sourceUrl: string;
+  selfReported: boolean;
+  /** How the source's model name was matched to ours, when non-obvious. */
+  matchedAs?: string;
+  note?: string;
+}
+
+/**
+ * Several sources' view of one dimension for one model.
+ *
+ * `spread` is the point of this shape: when sources disagree, the honest
+ * output is a range and a count, not a single confident number.
+ */
+export interface DimensionRollup {
+  dimension: Dimension;
+  /** Number of distinct sources contributing. */
+  n: number;
+  sourceIds: string[];
+  benchmarks: string[];
+  /**
+   * The published scores themselves, always present. These are what a source
+   * actually reported and are meaningful on their own ("16.4% pass@2"), so
+   * they are the primary output rather than a derived index.
+   */
+  raw: { sourceId: string; benchmark: string; score: number; scale: Rating['scale'] }[];
+  /**
+   * Whether a relative placing is statistically meaningful here. False when
+   * too few models share the benchmark: min-max over two models awards 0 and
+   * 100, which reads as "terrible" and "best" when it only means "lower" and
+   * "higher". When false, `median`/`min`/`max`/`spread` are absent and only
+   * `raw` should be shown.
+   */
+  comparable: boolean;
+  /** Median of the normalised 0-100 values. Only when `comparable`. */
+  median?: number;
+  min?: number;
+  max?: number;
+  /** max - min. Large values mean the sources do not agree. */
+  spread?: number;
+  /** True when every contributing score was measured at full precision. */
+  allFullPrecision: boolean;
+  /** Age in days of the most recent contributing measurement, when known. */
+  freshestDays?: number;
 }

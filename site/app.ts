@@ -4,11 +4,31 @@
  * Imports the same compute core the test suite covers, so the page and
  * `npm test` can never disagree about the numbers.
  */
-import { DEVICES, ENGINES, MODELS, defaultEngineFor, getDevice, getEngine } from '../src/core/data.js';
+import {
+  DEVICES,
+  ENGINES,
+  MODELS,
+  RATINGS,
+  RATING_SOURCES,
+  defaultEngineFor,
+  getDevice,
+  getEngine,
+  getRatingSource,
+} from '../src/core/data.js';
+import { rollup, summarise } from '../src/core/ratings.js';
 import { QUANTS, getQuant } from '../src/core/quants.js';
 import { formatBytes } from '../src/core/memory.js';
 import { bestQuantFor, computeFit, formatContext, usableMemory, usabilityBand } from '../src/core/fit.js';
-import type { Device, Engine, FitResult, KvPrecision, Quant, TrackedModel } from '../src/core/types.js';
+import {
+  DIMENSION_LABELS,
+  type Device,
+  type DimensionRollup,
+  type Engine,
+  type FitResult,
+  type KvPrecision,
+  type Quant,
+  type TrackedModel,
+} from '../src/core/types.js';
 
 const CONTEXTS = [2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144];
 
@@ -20,6 +40,16 @@ interface Row {
   /** Context actually used: the request clamped to the model's maximum. */
   ctx: number;
 }
+
+/**
+ * Per-model rating roll-ups, computed once.
+ *
+ * Normalisation is relative to the whole tracked set, so it must be done over
+ * all ratings at once rather than per row.
+ */
+const ROLLUPS = new Map<string, DimensionRollup[]>(
+  MODELS.map((m) => [m.id, rollup(m.id, RATINGS, RATING_SOURCES)]),
+);
 
 const state = {
   deviceId: 'apple-m4-16gb',
@@ -167,6 +197,38 @@ function meter(fit: FitResult, budget: Bytes): string {
 
 type Bytes = number;
 
+/**
+ * Ratings cell.
+ *
+ * A model with no ratings is UNRATED, not bad: it shows a dash and a reason,
+ * never a zero or an empty bar that reads as a low score.
+ */
+function ratingCell(m: TrackedModel): string {
+  const rolls = ROLLUPS.get(m.id) ?? [];
+  if (!rolls.length) return '<span class="unrated">not yet rated</span>';
+
+  const sum = summarise(rolls);
+  const sources = new Set(rolls.flatMap((r) => r.sourceIds)).size;
+
+  // Without a large enough shared benchmark there is no meaningful placing,
+  // so show what the sources actually published instead of a bar.
+  if (!sum) {
+    const first = rolls[0]!.raw[0]!;
+    const more = rolls.reduce((n, r) => n + r.raw.length, 0) - 1;
+    return `<div class="rating">
+      <span class="rraw">${first.score}${first.scale.kind === 'elo' ? '' : '%'} <span class="rraw-b">${first.benchmark}</span></span>
+      <span class="rmeta">${more > 0 ? `+${more} more · ` : ''}${sources} source${sources === 1 ? '' : 's'}</span>
+    </div>`;
+  }
+
+  return `<div class="rating">
+    <div class="rbar" title="Placing relative to the other models tracked here">
+      <span class="rfill conf-${sum.confidence}" style="width:${sum.score.toFixed(0)}%"></span>
+    </div>
+    <span class="rmeta">${sum.dimensions} dim · ${sum.sources} source${sum.sources === 1 ? '' : 's'}</span>
+  </div>`;
+}
+
 function badges(m: TrackedModel): string {
   const out: string[] = [];
   if (m.isMoe) out.push('<span class="badge moe">MoE</span>');
@@ -198,6 +260,7 @@ function renderRows(rows: Row[], budget: Bytes) {
         <td>${meter(r.fit, budget)}</td>
         <td><span class="chip ${v}"><i class="dot"></i>${VERDICT_LABEL[v]}</span></td>
         <td class="num"><span class="tps">${tps}</span><span class="feel">${feel}</span></td>
+        <td class="rate-cell">${ratingCell(r.model)}</td>
       </tr>`;
     })
     .join('');
@@ -248,6 +311,8 @@ function renderDetail(row: Row, device: Device, engine: Engine, ctx: number) {
   }
   if (row.model.license.restrictions) notes.push(row.model.license.restrictions);
 
+  renderRatings(row.model);
+
   $('d-notes').innerHTML = notes
     .map((n) => {
       const cls = /will not|exceed|does not fit/i.test(n) ? 'bad'
@@ -255,6 +320,82 @@ function renderDetail(row: Row, device: Device, engine: Engine, ctx: number) {
       return `<li class="${cls}">${n}</li>`;
     })
     .join('');
+}
+
+/**
+ * Ratings panel for the selected model.
+ *
+ * Shows the range and the source count beside every median, because the whole
+ * point of tracking several agencies is to reveal where they disagree rather
+ * than average it away.
+ */
+function renderRatings(model: TrackedModel) {
+  const rolls = ROLLUPS.get(model.id) ?? [];
+  const head = $('r-sub');
+  const body = $('r-body');
+
+  if (!rolls.length) {
+    head.textContent = 'No independent ratings yet';
+    body.innerHTML = `<p class="empty">
+      No source in our registry has published an independent score for this
+      model. That means <strong>unrated</strong>, not poor. Vendor-reported
+      figures are excluded from these medians on purpose.
+    </p>`;
+    return;
+  }
+
+  const sum = summarise(rolls);
+  const sources = new Set(rolls.flatMap((r) => r.sourceIds)).size;
+  head.textContent = sum
+    ? `${sum.dimensions} dimension${sum.dimensions === 1 ? '' : 's'} · ${sum.sources} source${sum.sources === 1 ? '' : 's'} · ${sum.confidence} coverage`
+    : `${rolls.length} dimension${rolls.length === 1 ? '' : 's'} · ${sources} source${sources === 1 ? '' : 's'} · published scores only`;
+
+  body.innerHTML = rolls
+    .map((r) => {
+      const disputed = r.n >= 2 && (r.spread ?? 0) >= 40;
+      const rows = r.raw
+        .map((x) => {
+          const name = getRatingSource(x.sourceId)?.name ?? x.sourceId;
+          const unit = x.scale.kind === 'elo' ? '' : '%';
+          return `<div class="rrow">
+            <span class="rrow-b">${x.benchmark}</span>
+            <span class="rrow-s">${x.score}${unit}</span>
+            <span class="rrow-src">${name}</span>
+          </div>`;
+        })
+        .join('');
+
+      // The relative bar appears only where the sample supports it.
+      const bar =
+        r.comparable && r.median !== undefined
+          ? `<div class="dim-track" title="Relative placing, range across sources">
+               <span class="dim-range" style="left:${(r.min ?? 0).toFixed(1)}%;width:${Math.max(1.5, r.spread ?? 0).toFixed(1)}%"></span>
+               <span class="dim-median" style="left:${r.median.toFixed(1)}%"></span>
+             </div>`
+          : '';
+
+      return `<div class="dim">
+        <div class="dim-head">
+          <span class="dim-name">${DIMENSION_LABELS[r.dimension]}</span>
+          <span class="dim-n">${r.n} source${r.n === 1 ? '' : 's'}${disputed ? ' · disputed' : ''}</span>
+        </div>
+        ${bar}
+        ${rows}
+      </div>`;
+    })
+    .join('');
+
+  const note = sum
+    ? `Bars show placing <em>relative to the other models tracked here</em> on that
+       benchmark, not an absolute score.`
+    : `Too few tracked models share these benchmarks for a relative placing to mean
+       anything, so the published scores are shown on their own.`;
+
+  body.insertAdjacentHTML(
+    'beforeend',
+    `<p class="rnote">${note} Every score was measured on full-precision
+     weights, so none of them describes the quantised build you would run.</p>`,
+  );
 }
 
 // ---------------------------------------------------------------------------

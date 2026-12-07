@@ -296,8 +296,9 @@ td { padding: 10px 12px; vertical-align: middle; }
 }
 
 /* ---------- detail ---------- */
-.detail { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin-top: 18px; }
-@media (max-width: 860px) { .detail { grid-template-columns: 1fr; } }
+.detail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
+@media (max-width: 1040px) { .detail { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 700px) { .detail { grid-template-columns: 1fr; } }
 .detail .card { padding: 16px; }
 .detail h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
 .detail .who { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); margin: 0 0 14px; }
@@ -315,6 +316,52 @@ td { padding: 10px 12px; vertical-align: middle; }
 }
 .notes li.warn { border-left-color: var(--warning); }
 .notes li.bad { border-left-color: var(--critical); }
+
+/* ---------- ratings ---------- */
+.unrated { font-size: 12px; color: var(--ink-3); font-style: italic; white-space: nowrap; }
+.rate-cell { min-width: 120px; }
+.rating { display: flex; flex-direction: column; gap: 4px; }
+.rbar {
+  height: 6px; border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 8%, var(--surface-1));
+  overflow: hidden;
+}
+.rfill { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+/* Thin coverage is drawn faintly so one score never looks like a verdict. */
+.rfill.conf-thin { background: color-mix(in srgb, var(--accent) 40%, var(--rule-strong)); }
+.rfill.conf-partial { background: color-mix(in srgb, var(--accent) 70%, var(--rule-strong)); }
+.rmeta { font-size: 10.5px; color: var(--ink-3); white-space: nowrap; }
+.rraw { font-family: var(--font-mono); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.rraw-b { font-size: 10px; font-weight: 400; color: var(--ink-3); }
+
+.rrow { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 11.5px; padding: 2px 0; }
+.rrow-b { color: var(--ink-2); }
+.rrow-s { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; }
+.rrow-src { grid-column: 1 / -1; font-size: 10.5px; color: var(--ink-3); }
+
+.dim { margin-bottom: 13px; }
+.dim-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dim-name { font-size: 13px; font-weight: 500; }
+.dim-n { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+.dim-track {
+  position: relative; height: 8px; margin: 5px 0 4px;
+  border-radius: 4px; background: color-mix(in srgb, var(--ink) 7%, var(--surface-1));
+}
+/* The range bar is the point: it shows how far apart the agencies are. */
+.dim-range {
+  position: absolute; top: 0; height: 100%; border-radius: 4px; min-width: 2px;
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.dim-median {
+  position: absolute; top: -2px; width: 3px; height: 12px; border-radius: 2px;
+  background: var(--accent); transform: translateX(-1.5px);
+}
+.dim-src { font-size: 11px; color: var(--ink-3); line-height: 1.4; }
+.empty, .rnote {
+  font-size: 12px; line-height: 1.5; color: var(--ink-2);
+  margin: 0; padding-left: 11px; border-left: 2px solid var(--rule-strong);
+}
+.rnote { margin-top: 14px; }
 
 /* ---------- chart ---------- */
 .chart-wrap { position: relative; }
@@ -414,6 +461,7 @@ footer a { color: var(--accent); }
           <th scope="col">Footprint vs budget</th>
           <th scope="col">Fit</th>
           <th scope="col" class="num">Tokens/s</th>
+          <th scope="col">Ratings</th>
         </tr>
       </thead>
       <tbody id="rows"></tbody>
@@ -432,6 +480,11 @@ footer a { color: var(--accent); }
     <p class="who" id="d-who">—</p>
     <table class="brk" id="d-brk"></table>
     <ul class="notes" id="d-notes"></ul>
+  </div>
+  <div class="card">
+    <h3>Independent ratings</h3>
+    <p class="who" id="r-sub">—</p>
+    <div id="r-body"></div>
   </div>
   <div class="card">
     <h3 id="c-title">Footprint as context grows</h3>
@@ -455,11 +508,18 @@ footer a { color: var(--accent); }
     </p>
   </div>
   <p>
-    36 devices, 19 models. Model architectures taken from HuggingFace
-    <span class="mono">config.json</span>; device bandwidth and memory from
-    vendor specifications. Quality benchmark scores are deliberately absent:
-    published scores are measured at full precision while these builds are
-    quantised, and guessing would defeat the point.
+    Model architectures are read from each model's HuggingFace
+    <span class="mono">config.json</span>; device bandwidth and memory come
+    from vendor specifications. Ratings are collected from independent
+    sources, each cited, and <strong>vendor-reported scores are excluded</strong>
+    from the medians. Coverage is uneven: a model with no bar has not been
+    rated by any source we track, which means unrated rather than poor.
+  </p>
+  <p>
+    Rating bars show a model's placing relative to the other models tracked
+    here on that benchmark, not an absolute score, and every published score
+    was measured on full-precision weights rather than the quantised build you
+    would run.
   </p>
   <p>Code Apache-2.0, data CC BY 4.0.</p>
 </footer>

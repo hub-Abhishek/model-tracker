@@ -1,0 +1,439 @@
+{
+  "$comment": [
+    "The tracked-model registry: the one file that encodes human judgement.",
+    "",
+    "Everything the ingest can read from HuggingFace is NOT here (layer counts,",
+    "parameter counts, context length, quant availability). What is here is what",
+    "a machine cannot decide:",
+    "  - whether a model is worth tracking at all",
+    "  - its canonical id, stable across upstream renames",
+    "  - aliases, so a leaderboard naming it differently still matches",
+    "  - what the licence means in practice for commercial use",
+    "  - capability flags",
+    "  - activeParams when the vendor publishes a figure better than our estimate",
+    "",
+    "To add a model: add an entry here, then run `npm run refresh:models`.",
+    "Adding an entry is the whole job; the pipeline fills in the rest.",
+    "",
+    "ALIAS HAZARD: an alias must name THIS EXACT model, never a family or a",
+    "version-less form. The alias 'mistral:7b' matched EvalPlus's 'Mistral-7B',",
+    "which is the BASE model, and attributed its HumanEval+ of 23.8 to",
+    "Mistral-7B-Instruct-v0.3. A missed match leaves a blank cell and is",
+    "reported; a wrong match corrupts the data silently. Prefer too few aliases.",
+    "",
+    "configMirror: for a gated repo (Llama, Gemma), the HF API still serves",
+    "metadata and the exact parameter count, but config.json needs an accepted",
+    "licence. An ungated re-upload of the same weights supplies the architecture.",
+    "The parameter count ALWAYS comes from the canonical repo, never the mirror,",
+    "and a mirror-sourced architecture is reported as such so it can be",
+    "spot-checked. Set HF_TOKEN to read the canonical config directly instead."
+  ],
+  "models": [
+    {
+      "id": "llama-3.2-1b",
+      "hfRepo": "meta-llama/Llama-3.2-1B-Instruct",
+      "family": "llama3",
+      "name": "Llama 3.2 1B Instruct",
+      "aliases": [
+        "llama3.2:1b",
+        "Llama-3.2-1B",
+        "Llama 3.2 1B",
+        "meta-llama/Llama-3.2-1B-Instruct"
+      ],
+      "license": {
+        "spdx": "LLAMA-3.2",
+        "commercialUse": "conditional",
+        "restrictions": "Llama 3.2 Community License: additional terms above 700M monthly active users."
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      },
+      "configMirror": "unsloth/Llama-3.2-1B-Instruct"
+    },
+    {
+      "id": "llama-3.2-3b",
+      "hfRepo": "meta-llama/Llama-3.2-3B-Instruct",
+      "family": "llama3",
+      "name": "Llama 3.2 3B Instruct",
+      "aliases": [
+        "llama3.2:3b",
+        "Llama-3.2-3B",
+        "Llama 3.2 3B"
+      ],
+      "license": {
+        "spdx": "LLAMA-3.2",
+        "commercialUse": "conditional",
+        "restrictions": "Llama 3.2 Community License: additional terms above 700M monthly active users."
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      },
+      "configMirror": "unsloth/Llama-3.2-3B-Instruct"
+    },
+    {
+      "id": "llama-3.1-8b",
+      "hfRepo": "meta-llama/Llama-3.1-8B-Instruct",
+      "family": "llama3",
+      "name": "Llama 3.1 8B Instruct",
+      "aliases": [
+        "llama3.1:8b",
+        "Meta-Llama-3.1-8B-Instruct",
+        "Llama 3.1 8B",
+        "Llama-3.1-8B-Instruct"
+      ],
+      "license": {
+        "spdx": "LLAMA-3.1",
+        "commercialUse": "conditional",
+        "restrictions": "Llama 3.1 Community License: additional terms above 700M monthly active users."
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      },
+      "configMirror": "unsloth/Llama-3.1-8B-Instruct"
+    },
+    {
+      "id": "mistral-7b-v0.3",
+      "hfRepo": "mistralai/Mistral-7B-Instruct-v0.3",
+      "family": "mistral",
+      "name": "Mistral 7B Instruct v0.3",
+      "aliases": [
+        "Mistral-7B-Instruct-v0.3",
+        "mistralai/Mistral-7B-Instruct-v0.3",
+        "Mistral 7B Instruct v0.3"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "mistral-small-3-24b",
+      "hfRepo": "mistralai/Mistral-Small-24B-Instruct-2501",
+      "family": "mistral",
+      "name": "Mistral Small 3 24B Instruct",
+      "aliases": [
+        "mistral-small:24b",
+        "Mistral-Small-24B-Instruct-2501",
+        "Mistral Small 3",
+        "mistral-small-2501"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "phi-4-14b",
+      "hfRepo": "microsoft/phi-4",
+      "family": "phi",
+      "name": "Phi-4 14B",
+      "aliases": [
+        "phi4:14b",
+        "phi-4",
+        "Phi-4"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": false,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "gemma-3-4b",
+      "hfRepo": "google/gemma-3-4b-it",
+      "family": "gemma3",
+      "name": "Gemma 3 4B Instruct",
+      "aliases": [
+        "gemma3:4b",
+        "gemma-3-4b-it",
+        "Gemma 3 4B"
+      ],
+      "license": {
+        "spdx": "GEMMA",
+        "commercialUse": "conditional",
+        "restrictions": "Gemma Terms of Use with a prohibited-use policy."
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": true
+      },
+      "configMirror": "unsloth/gemma-3-4b-it"
+    },
+    {
+      "id": "gemma-3-12b",
+      "hfRepo": "google/gemma-3-12b-it",
+      "family": "gemma3",
+      "name": "Gemma 3 12B Instruct",
+      "aliases": [
+        "gemma3:12b",
+        "gemma-3-12b-it",
+        "Gemma 3 12B"
+      ],
+      "license": {
+        "spdx": "GEMMA",
+        "commercialUse": "conditional",
+        "restrictions": "Gemma Terms of Use with a prohibited-use policy."
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": true
+      },
+      "configMirror": "unsloth/gemma-3-12b-it"
+    },
+    {
+      "id": "gemma-3-27b",
+      "hfRepo": "google/gemma-3-27b-it",
+      "family": "gemma3",
+      "name": "Gemma 3 27B Instruct",
+      "aliases": [
+        "gemma3:27b",
+        "gemma-3-27b-it",
+        "Gemma 3 27B"
+      ],
+      "license": {
+        "spdx": "GEMMA",
+        "commercialUse": "conditional",
+        "restrictions": "Gemma Terms of Use with a prohibited-use policy."
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": true
+      },
+      "configMirror": "unsloth/gemma-3-27b-it"
+    },
+    {
+      "id": "qwen3-4b",
+      "hfRepo": "Qwen/Qwen3-4B",
+      "family": "qwen3",
+      "name": "Qwen3 4B",
+      "aliases": [
+        "qwen3:4b",
+        "Qwen3-4B",
+        "Qwen3 4B"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen3-8b",
+      "hfRepo": "Qwen/Qwen3-8B",
+      "family": "qwen3",
+      "name": "Qwen3 8B",
+      "aliases": [
+        "qwen3:8b",
+        "Qwen3-8B",
+        "Qwen3 8B"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen3-14b",
+      "hfRepo": "Qwen/Qwen3-14B",
+      "family": "qwen3",
+      "name": "Qwen3 14B",
+      "aliases": [
+        "qwen3:14b",
+        "Qwen3-14B",
+        "Qwen3 14B"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen3-32b",
+      "hfRepo": "Qwen/Qwen3-32B",
+      "family": "qwen3",
+      "name": "Qwen3 32B",
+      "aliases": [
+        "qwen3:32b",
+        "Qwen3-32B",
+        "Qwen3 32B"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen3-30b-a3b",
+      "hfRepo": "Qwen/Qwen3-30B-A3B",
+      "family": "qwen3",
+      "name": "Qwen3 30B-A3B",
+      "aliases": [
+        "qwen3:30b-a3b",
+        "Qwen3-30B-A3B",
+        "Qwen3 30B A3B"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      },
+      "activeParams": {
+        "value": 3338035200,
+        "source": "Qwen3 model card: 30B total, 3.3B activated"
+      }
+    },
+    {
+      "id": "gpt-oss-20b",
+      "hfRepo": "openai/gpt-oss-20b",
+      "family": "gpt-oss",
+      "name": "gpt-oss 20B",
+      "aliases": [
+        "gpt-oss:20b",
+        "gpt-oss-20b",
+        "gpt-oss 20b"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      },
+      "activeParams": {
+        "value": 3605581824,
+        "source": "openai/gpt-oss model card: 21B total, 3.6B active"
+      }
+    },
+    {
+      "id": "gpt-oss-120b",
+      "hfRepo": "openai/gpt-oss-120b",
+      "family": "gpt-oss",
+      "name": "gpt-oss 120B",
+      "aliases": [
+        "gpt-oss:120b",
+        "gpt-oss-120b",
+        "gpt-oss 120b"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      },
+      "activeParams": {
+        "value": 5131337728,
+        "source": "openai/gpt-oss model card: 117B total, 5.1B active"
+      }
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-32b",
+      "hfRepo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+      "family": "deepseek-r1-distill",
+      "name": "DeepSeek-R1-Distill-Qwen-32B",
+      "aliases": [
+        "deepseek-r1:32b",
+        "DeepSeek-R1-Distill-Qwen-32B",
+        "DeepSeek R1 Distill Qwen 32B"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": false,
+        "reasoning": true,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen2.5-coder-7b",
+      "hfRepo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "family": "qwen2.5-coder",
+      "name": "Qwen2.5-Coder 7B Instruct",
+      "aliases": [
+        "qwen2.5-coder:7b",
+        "Qwen2.5-Coder-7B-Instruct"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen2.5-coder-32b",
+      "hfRepo": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "family": "qwen2.5-coder",
+      "name": "Qwen2.5-Coder 32B Instruct",
+      "aliases": [
+        "qwen2.5-coder:32b",
+        "Qwen2.5-Coder-32B-Instruct",
+        "qwen2p5-coder-32b-instruct"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    }
+  ]
+}

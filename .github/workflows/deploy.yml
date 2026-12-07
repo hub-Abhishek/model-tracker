@@ -1,0 +1,57 @@
+name: Deploy site
+
+# Publishes site/ to GitHub Pages. The bundle is rebuilt here rather than
+# trusted from the repo, so a forgotten `npm run build:site` cannot ship a
+# stale dataset — the single most likely mistake in this project's workflow.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+
+      # Never publish unverified data.
+      - run: npm run typecheck && npm test && npm run verify
+
+      - run: npm run build:site
+
+      # Publish the dataset beside the page so others can reuse it. The
+      # project's whole argument is that this data should be open.
+      - name: Stage the open dataset
+        run: |
+          mkdir -p site/data
+          cp data/models.json data/devices.json data/engines.json \
+             data/ratings.json data/sources.json data/registry.json site/data/
+          echo "model-tracker open data. Code Apache-2.0, data CC BY 4.0." > site/data/README.txt
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,6 +1,7 @@
 import {
   KV_BYTES,
   MiB,
+  type AttentionLayout,
   type Bytes,
   type Engine,
   type KvPrecision,
@@ -34,17 +35,42 @@ export function weightBytes(arch: ModelArch, quant: Quant): Bytes {
 }
 
 /**
+ * Resolve a model's attention layout, defaulting to all-global.
+ *
+ * Defaulting to full attention is the conservative choice: it can only
+ * overstate the cache, never promise a fit that does not exist.
+ */
+export function attentionLayout(arch: ModelArch): AttentionLayout {
+  return arch.attention ?? { fullLayers: arch.layers, swaLayers: 0, window: 0 };
+}
+
+/**
+ * Tokens cached per KV head, summed across layers.
+ *
+ * Full-attention layers cache the whole context. Sliding-window layers cache
+ * at most their window, so past that point they stop growing — which is
+ * exactly why gpt-oss (12 sliding layers at a 128-token window, 12 full) is
+ * far cheaper at 128k context than its layer count suggests.
+ */
+function cachedTokens(arch: ModelArch, context: number): number {
+  const { fullLayers, swaLayers, window } = attentionLayout(arch);
+  const windowed = window > 0 ? Math.min(context, window) : context;
+  return fullLayers * context + swaLayers * windowed;
+}
+
+/**
  * KV cache bytes at a given context length.
  *
- *   2 (K and V) x layers x kvHeads x headDim x context x bytesPerElement
+ *   2 (K and V) x cachedTokens x kvHeads x headDim x bytesPerElement
  *
  * This is the term that makes "does it fit?" context-dependent, and the term
  * casual guides omit. A model that needs 5GB of weights can need another 16GB
  * of cache at 128k context — so "Qwen3-8B runs in 6GB" is true at 2k and
  * false by a wide margin at full context.
  *
- * `kvHeads < attnHeads` under grouped-query attention, which is why modern
- * models are far cheaper at long context than Llama-2 era ones.
+ * Two architectural features cut it sharply, and both are modelled:
+ *  - grouped-query attention, where `kvHeads < attnHeads`;
+ *  - sliding-window layers, which cap their own contribution at the window.
  */
 export function kvCacheBytes(
   arch: ModelArch,
@@ -53,7 +79,7 @@ export function kvCacheBytes(
   batch = 1,
 ): Bytes {
   const bytesPerElement = KV_BYTES[kvPrecision];
-  return 2 * arch.layers * arch.kvHeads * arch.headDim * context * bytesPerElement * batch;
+  return 2 * cachedTokens(arch, context) * arch.kvHeads * arch.headDim * bytesPerElement * batch;
 }
 
 /**
@@ -134,14 +160,24 @@ export function maxContextForBudget(
   const remaining = budget - fixed;
   if (remaining <= 0) return 0;
 
-  const kvPerToken =
-    2 * arch.layers * arch.kvHeads * arch.headDim * KV_BYTES[kvPrecision] * batch;
+  const { fullLayers, swaLayers, window } = attentionLayout(arch);
+  const kvUnit = 2 * arch.kvHeads * arch.headDim * KV_BYTES[kvPrecision] * batch;
   const scratchPerToken = 4 * arch.hiddenSize * 2 * batch;
-  const perToken = kvPerToken + scratchPerToken;
 
-  const tokens = Math.floor(remaining / perToken);
-  // Never promise more than the model's positional embeddings support.
-  return Math.max(0, Math.min(tokens, arch.maxContext));
+  // Sliding-window layers make the cost piecewise: below the window every
+  // layer grows with context, above it only the full-attention layers do.
+  // Solve each branch and keep the one whose answer lands in its own range.
+  const belowSlope = (fullLayers + swaLayers) * kvUnit + scratchPerToken;
+  const below = Math.floor(remaining / belowSlope);
+  if (swaLayers === 0 || window <= 0 || below <= window) {
+    return Math.max(0, Math.min(below, arch.maxContext));
+  }
+
+  const aboveFixed = swaLayers * window * kvUnit;
+  const aboveSlope = fullLayers * kvUnit + scratchPerToken;
+  if (aboveSlope <= 0) return Math.max(0, Math.min(arch.maxContext, arch.maxContext));
+  const above = Math.floor((remaining - aboveFixed) / aboveSlope);
+  return Math.max(0, Math.min(above, arch.maxContext));
 }
 
 /** Formatting helper: bytes -> "7.4 GB" style string using binary units. */

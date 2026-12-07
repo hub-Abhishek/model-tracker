@@ -1,0 +1,108 @@
+name: Refresh data
+
+# The deterministic half of maintenance: fetch, parse, compute, verify.
+# No LLM, no cost, no judgement. Runs nightly and opens a pull request so a
+# human or an agent reviews the diff before it reaches the site — an
+# architecture change silently alters every memory figure, so auto-committing
+# straight to main would be the wrong trade.
+on:
+  schedule:
+    - cron: '17 4 * * *'   # 04:17 UTC daily, off the hour to avoid API peaks
+  workflow_dispatch:
+    inputs:
+      autocommit:
+        description: 'Commit straight to main instead of opening a PR'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      # Refresh continues past exit 1: that code means "something needs a
+      # human", and the report is exactly what we want in the PR body.
+      - name: Refresh models
+        id: models
+        env:
+          # Optional. Set it to read gated Llama/Gemma configs directly
+          # instead of via the ungated mirrors in data/registry.json.
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: npm run refresh:models 2>&1 | tee /tmp/models.log || true
+
+      - name: Refresh ratings
+        run: npm run refresh:ratings 2>&1 | tee /tmp/ratings.log || true
+
+      # The gate. A failure here means the refresh produced data that is not
+      # safe to publish, so the job fails and nothing is proposed.
+      - name: Verify
+        run: npm run typecheck && npm test && npm run verify
+
+      - name: Rebuild the site bundle
+        run: npm run build:site
+
+      - name: Summarise
+        id: summary
+        run: |
+          {
+            echo 'body<<PRBODY'
+            echo '## Nightly data refresh'
+            echo
+            echo 'Deterministic refresh from HuggingFace and the machine-readable'
+            echo 'rating sources. `typecheck`, `test` and `verify` all passed.'
+            echo
+            echo '### Review checklist'
+            echo
+            echo '- [ ] Every architecture change is real (see `/refresh-models` step 2)'
+            echo '- [ ] No `params` change larger than a few hundred'
+            echo '- [ ] Any new/removed `attention` layout confirmed against the live config'
+            echo '- [ ] No rating matched to the wrong model'
+            echo
+            echo '<details><summary>refresh:models output</summary>'
+            echo
+            echo '```'
+            sed -e 's/\x1b\[[0-9;]*m//g' /tmp/models.log | tail -60
+            echo '```'
+            echo '</details>'
+            echo
+            echo '<details><summary>refresh:ratings output</summary>'
+            echo
+            echo '```'
+            sed -e 's/\x1b\[[0-9;]*m//g' /tmp/ratings.log | head -40
+            echo '```'
+            echo '</details>'
+            echo PRBODY
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open a pull request
+        if: ${{ github.event.inputs.autocommit != 'true' }}
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: data/nightly-refresh
+          commit-message: 'Refresh model and rating data'
+          title: 'Nightly data refresh'
+          body: ${{ steps.summary.outputs.body }}
+          labels: data
+          delete-branch: true
+
+      - name: Commit to main
+        if: ${{ github.event.inputs.autocommit == 'true' }}
+        run: |
+          git config user.name  'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --quiet && git diff --staged --quiet && echo 'nothing changed' && exit 0
+          git commit -m 'Refresh model and rating data'
+          git push

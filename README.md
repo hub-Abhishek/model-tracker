@@ -62,16 +62,59 @@ Two consequences fall straight out of the same maths:
   4090, you get under 16% of peak bandwidth — which matches the widely
   reported experience that one layer too many makes a model unusable.
 
-## Status
+## Maintained by an agent
 
-Working: the compute core, 36 devices, 19 seed models, 51 tests.
+The data goes stale in weeks, so the maintenance loop *is* the product. It is
+split by cost and by what each half is good at:
+
+| | Nightly, free, deterministic | Weekly, paid, judgement |
+|---|---|---|
+| **Runs** | `refresh-data.yml` | `agent-review.yml`, or `/refresh-ratings` locally |
+| **Does** | fetch architectures and machine-readable scores, recompute, verify, open a PR | read leaderboards with no API, pick new models to track, recalibrate speed |
+
+The nightly job opens a pull request rather than committing, because an
+architecture change silently alters every memory figure on the site — Qwen3's
+context moving from 32768 to 40960 changes what fits on a 16GB Mac.
+
+`CLAUDE.md` is the contract. Slash commands in `.claude/commands/` are the
+real documentation for each workflow:
+
+```
+/refresh-models    /refresh-ratings    /add-model <repo>
+/add-device        /calibrate-speed    /check-data        /publish
+```
+
+## Status
 
 ```
 npm install
-npm test            # 51 tests, incl. validation against reported real-world tok/s
+npm test            # 76 tests
 npm run typecheck
-npx tsx scripts/demo.ts   # see what the engine actually says
+npm run refresh     # pull live data from HuggingFace + rating sources
+npm run verify      # offline: structure, consistency, plausibility
+npm run build:site  # REQUIRED after a refresh; the bundle is the dataset
+npm run serve       # http://localhost:8731
+npx tsx scripts/demo.ts
 ```
+
+19 models, 36 devices, 10 rating sources, 76 tests. See
+[docs/HOSTING.md](docs/HOSTING.md) for deployment.
+
+### What the pipeline caught in its first run
+
+The argument for generating rather than hand-maintaining, in one list. Every
+one of these was a plausible-looking wrong number:
+
+- Qwen3's real `max_position_embeddings` is **40960**; hand-entered as 32768.
+- Gemma 3 27B's KV cache at 32k context is **2.9 GB, not 15.5 GB** — it runs
+  10 global layers and 52 windowed at 1024 tokens. On a 24GB card that is the
+  difference between "offload, unusable" and "comfortable".
+- Qwen declares `sliding_window` *and* `use_sliding_window: false`. Reading
+  the window alone marked all 64 of Qwen2.5-Coder-32B's layers as windowed.
+- The alias `mistral:7b` matched EvalPlus's `Mistral-7B`, which is the **base**
+  model, and attached its HumanEval+ of 23.8 to the v0.3 instruct tune.
+- Aider's leaderboard file is not date-ordered; taking the first record gave
+  Qwen2.5-Coder-32B a pass@2 of 8 instead of 16.4.
 
 Sample output for an Apple M4 16GB at 8k context:
 
@@ -84,8 +127,30 @@ Qwen3 8B                  Q5_K_M   7.0 GB   comfortable       12  sluggish
 Qwen3 32B                 Q4_K_M   21.0 GB  wont run           —
 ```
 
-Not built yet: the HF ingest pipeline (`src/ingest/`), the web UI, and
-quality scores.
+## Ratings from several agencies
+
+The quality axis is modelled as **many sources across many dimensions**,
+because the sources disagree and averaging them away would be the lie.
+
+`data/sources.json` registers 10 of them with the two properties that decide
+what a score is worth as first-class fields: `independent` (is the publisher
+also the model's vendor?) and `contaminationResistant` (can the model have
+trained on the questions?). Two publish machine-readable data today —
+EvalPlus and Aider Polyglot — and the rest need an agent pass.
+
+Three rules keep it honest:
+
+1. **A relative placing needs a real sample.** Min-max over two models awards
+   exactly 0 and 100. That gave Llama 3.1 8B a coding score of *zero* for
+   being the lower of the two models EvalPlus and our registry had in common.
+   Below five models sharing a benchmark, no bar is drawn and the published
+   scores are shown instead.
+2. **Vendor-reported scores are kept but excluded** from independent medians.
+3. **No published score describes the build you would run.** They are measured
+   on full-precision weights; `Rating.precision` makes it impossible to imply
+   otherwise by accident.
+
+A model with no bar is **unrated, not bad** — currently 14 of 19.
 
 ## Design rules
 
@@ -99,9 +164,10 @@ quality scores.
 4. **Hand-tuned constants live in `data/`, not in code**, so a calibration
    pass is a data PR rather than a release.
 5. **Publish the error bars.** [docs/LIMITATIONS.md](docs/LIMITATIONS.md)
-   lists every place the engine is knowingly wrong — currently including a
-   significant one: sliding-window attention is not yet modelled, so we
-   overstate KV cache for Gemma 3, Mistral and gpt-oss.
+   lists every place the engine is knowingly wrong. It is also where a fixed
+   limitation keeps its entry, with what the failure looked like.
+6. **Generated and hand-edited data never mix.** Editing `models.json` by hand
+   gets silently reverted; `registry.json` is where judgement lives.
 
 ## Layout
 
@@ -110,13 +176,24 @@ data/
   devices.json        36 GPUs and Apple Silicon configs (curated, GiB + GB/s)
   engines.json        per-engine calibration factors (the only tuned numbers)
   models.seed.json    19 architectures, hand-entered from HF config.json
-src/core/
+data/
+  registry.json       HAND-EDITED: which models to track + every judgement call
+  devices.json        HAND-EDITED: 36 GPU and Apple Silicon configs
+  engines.json        HAND-EDITED: per-engine calibration factors
+  sources.json        HAND-EDITED: the 10 rating agencies and how to read each
+  models.json         GENERATED by refresh:models
+  ratings.json        GENERATED by refresh:ratings (+ preserved agent rows)
+src/core/             pure, tested, no I/O
   types.ts            the data model
   quants.ts           effective bits-per-weight for 22 quant schemes
-  memory.ts           footprint arithmetic
+  memory.ts           footprint arithmetic incl. sliding-window attention
   speed.ts            bandwidth/compute speed model
   fit.ts              verdicts, advisory notes, quant recommendation
+  ratings.ts          normalisation and multi-source roll-up
+src/ingest/           the pipeline; all I/O lives here
+site/                 the page, bundled from src/core
 docs/LIMITATIONS.md   where the numbers are wrong, and by how much
+docs/HOSTING.md       deployment and the automation split
 ```
 
 ## Licence

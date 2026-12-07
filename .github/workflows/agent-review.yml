@@ -1,0 +1,61 @@
+name: Weekly agent pass
+
+# The judgement half of maintenance, which the deterministic refresh cannot do:
+# reading leaderboards that have no data endpoint, deciding which new models
+# are worth tracking, and spotting data that is wrong rather than merely
+# missing.
+#
+# This costs money per run, so it is weekly rather than nightly and is scoped
+# to one job at a time. Requires ANTHROPIC_API_KEY in repository secrets.
+# Disable by deleting this file; the nightly refresh is independent of it.
+on:
+  schedule:
+    - cron: '0 9 * * 1'   # Mondays, 09:00 UTC
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'What the agent should do this run'
+        type: choice
+        default: ratings
+        options: [ratings, new-models, calibrate]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Read CLAUDE.md first, then run the task below. Open a pull request
+            with your changes; do not push to main.
+
+            Task: ${{ github.event.inputs.task || 'ratings' }}
+
+            - ratings      -> follow .claude/commands/refresh-ratings.md,
+                              concentrating on the agent-only sources. Update at
+                              most two sources in one run.
+            - new-models   -> find notable local-capable models released in the
+                              last month that are not in data/registry.json and
+                              clear the bar in .claude/commands/add-model.md.
+                              Propose at most three.
+            - calibrate    -> follow .claude/commands/calibrate-speed.md.
+
+            Hard rules, from CLAUDE.md:
+            - Never invent a number. An empty field is correct; a plausible
+              wrong one is not. If a source cannot be read reliably, say so in
+              the PR and change nothing.
+            - Never add an alias unless it names exactly one model.
+            - `npm run typecheck && npm test && npm run verify` must pass
+              before you open the PR. Include their output in the PR body.

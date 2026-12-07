@@ -5,37 +5,66 @@ no calculator. Everything below is a case where our numbers are knowingly
 wrong or incomplete. If you are reading this to decide whether to trust a
 figure on the site, start here.
 
-## 1. Sliding-window attention is not modelled (overstates some KV caches)
+## 1. Sliding-window attention — FIXED, but verify new models
 
-**Impact: significant. Affects Gemma 3, Mistral, gpt-oss, Phi-3-small.**
+**Status: resolved for the tracked models.** Kept here because it shows what
+the failure looked like and what to watch for.
 
-`kvCacheBytes()` assumes every layer caches the full context. Several modern
-architectures interleave *local* (sliding-window) layers with *global* ones —
-Gemma 3 uses roughly a 5:1 local:global ratio with a 1024-token window — so
-only the global layers pay for the full context.
+`kvCacheBytes()` previously assumed every layer caches the full context. It
+now reads `attention: { fullLayers, swaLayers, window }` from each model's
+config and caps the windowed layers at their window.
 
-Consequence: we tell you Gemma 3 27B needs ~16.6 GB of KV cache at 32k
-context, when the real figure is a small fraction of that. **We currently
-make sliding-window models look worse than they are.**
+The correction was large. Gemma 3 27B at 32k context on a 24GB card:
 
-Fixing this needs two fields that are present in HF `config.json` but not yet
-in our `ModelArch`: `sliding_window` and the layer-type pattern. The ingest
-layer should populate them, after which `kvCacheBytes` becomes a weighted sum
-over the two layer kinds. Until then, treat long-context footprints for the
-affected families as an upper bound.
+| | KV cache | Verdict |
+|---|---|---|
+| before | 15.5 GB | offload (unusable) |
+| after | 2.9 GB | comfortable |
 
-## 2. Quality scores are absent, and quantised quality is unmeasured
+Gemma 3 12B at 128k moved from offload to comfortable on the same card.
 
-`scores` is empty for every model. Two separate problems:
+Two parsing traps the ingest now handles, both of which produced wrong data
+before they were caught:
 
-- We have not yet ingested published benchmark results.
-- Published results are almost always measured at bf16, while users run Q4.
-  The `QualityScore.precision` field exists so we never silently attribute an
-  fp16 score to a quantised build, but it also means we cannot currently
-  answer "how much worse is Q4 than Q8 for this model?" — the question people
-  most want answered. Doing it properly requires running evals ourselves.
+- Qwen2.5 and Qwen3 set `sliding_window` **and** `use_sliding_window: false`.
+  Reading the window alone marked all 64 of Qwen2.5-Coder-32B's layers as
+  windowed. The flag wins.
+- A window at or above `max_position_embeddings` never slides; recording it
+  would imply a saving that does not exist.
 
-`Quant.qualityTier` is a coarse, judgement-based band, not a measurement.
+An earlier version of this file also claimed Mistral uses sliding-window
+attention. **It does not** — Mistral Small 3's config has
+`sliding_window: null`. That claim was wrong.
+
+Remaining gap: a model whose config expresses its layout some third way would
+fall back to all-global, which overstates rather than understates. Check the
+`attention` field after adding any new family.
+
+## 2. Ratings are sparse, and quantised quality is still unmeasured
+
+Ratings now come from real sources with provenance, but coverage is thin and
+uneven. Three distinct limitations:
+
+**Coverage.** Only two of the ten registered sources publish machine-readable
+data (EvalPlus and Aider Polyglot), so most tracked models have scores on the
+coding dimension and nothing else. The remaining sources — LiveBench, LMArena,
+BFCL, Artificial Analysis, RULER — need an agent pass per release. A model with
+no ratings is **unrated, not bad**, and the UI must never imply otherwise.
+
+**Precision.** Published scores are almost always measured at bf16 while users
+run Q4. `Rating.precision` keeps that visible, but it also means we cannot
+answer the question people most want answered: how much does Q4 actually cost
+this model? Doing it properly means running evals ourselves on quantised
+weights. Nothing here estimates it.
+
+**Normalisation is relative, not absolute.** A normalised 0-100 value is a
+model's placing *among the models this project tracks* on that one benchmark.
+It shifts when models are added or removed, and it is never a claim about a
+model in absolute terms. Elo has no meaningful floor or ceiling, and absolute
+scaling of a pass rate would compress all the signal into a narrow band, so
+relative placing is the honest option — but it must be labelled as such.
+
+`Quant.qualityTier` remains a coarse judgement-based band, not a measurement.
 
 ## 3. Speed figures are modelled, not measured
 
