@@ -67,6 +67,7 @@ function shell(opts: {
 <nav class="topnav">
   <a class="home" href="${up}index.html">Local LLM Fit Engine</a>
   <a href="${up}learn/index.html">Learn</a>
+  <a href="${up}map.html">Site map</a>
 </nav>
 <article>
 ${opts.eyebrow ? `<p class="eyebrow">${esc(opts.eyebrow)}</p>` : ''}

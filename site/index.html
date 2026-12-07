@@ -224,7 +224,12 @@ h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
   background: var(--surface-1); border: 1px solid var(--rule);
   border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden;
 }
-.scroller { overflow-x: auto; }
+.scroller { overflow-x: auto; scrollbar-width: thin; }
+.scroll-hint {
+  display: none; font-size: 12px; color: var(--ink-3); margin: 7px 0 0;
+  font-family: var(--font-mono); letter-spacing: .04em;
+}
+@media (max-width: 1100px) { .scroll-hint { display: block; } }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 thead th {
   text-align: left; padding: 9px 12px;
@@ -234,7 +239,9 @@ thead th {
   background: var(--surface-1);
 }
 thead th.num, td.num { text-align: right; }
-tbody tr { border-bottom: 1px solid var(--rule); cursor: pointer; }
+/* An explicit opaque base so the sticky first column can inherit it; a
+   transparent sticky cell shows the rows sliding underneath. */
+tbody tr { border-bottom: 1px solid var(--rule); cursor: pointer; background: var(--surface-1); }
 tbody tr:last-child { border-bottom: 0; }
 tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface-1)); }
 tbody tr[aria-selected="true"] {
@@ -242,6 +249,18 @@ tbody tr[aria-selected="true"] {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 td { padding: 10px 12px; vertical-align: middle; }
+
+/* The table needs roughly 1070px for its seven columns, so on a phone it
+   scrolls sideways by about three viewports. Pinning the model name keeps the
+   row identifiable while the rest scrolls, which is the difference between a
+   wide table being usable and being a guessing game. */
+thead th:first-child,
+tbody td:first-child {
+  position: sticky; left: 0; z-index: 2;
+  background: inherit;
+  box-shadow: 1px 0 0 var(--rule);
+}
+thead th:first-child { background: var(--surface-1); z-index: 3; }
 .m-name { font-weight: 600; letter-spacing: -.01em; display: block; }
 .m-meta { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .badge {
@@ -447,6 +466,7 @@ footer a { color: var(--accent); }
   <a href="./learn/index.html">Learn</a>
   <a href="./learn/benchmarks.html">Benchmark guide</a>
   <a href="./learn/tasks.html">Tasks</a>
+  <a href="./map.html">Site map</a>
 </nav>
 
 <header>
@@ -519,6 +539,7 @@ footer a { color: var(--accent); }
       <tbody id="rows"></tbody>
     </table>
   </div>
+  <p class="scroll-hint">Scroll the table sideways for ratings and task fit &rarr;</p>
   <p class="sec-note" style="margin-top:9px">
     Quantisation shown is the one we would recommend for this device: the best
     quality tier that fits, then the fewest bits, because extra precision past
