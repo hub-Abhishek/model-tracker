@@ -1,6 +1,9 @@
 /**
  * Fit engine UI.
  *
+ * Lives in src/web rather than site/ because site/ is the deploy root: a
+ * TypeScript entry point sitting there would be served as a public file.
+ *
  * Imports the same compute core the test suite covers, so the page and
  * `npm test` can never disagree about the numbers.
  */
@@ -14,13 +17,13 @@ import {
   getDevice,
   getEngine,
   getRatingSource,
-} from '../src/core/data.js';
-import { rollup, summarise } from '../src/core/ratings.js';
-import { EFFECTIVE_CONTEXT, PROFILES, getEffectiveContext, getProfile } from '../src/core/data.js';
-import { matchProfile, uncoveredPriorities, type MatchResult } from '../src/core/profiles.js';
-import { DEFAULT_QUANT_ID, QUANTS, getQuant } from '../src/core/quants.js';
-import { formatBytes } from '../src/core/memory.js';
-import { bestQuantFor, computeFit, formatContext, usableMemory, usabilityBand } from '../src/core/fit.js';
+} from '../core/data.js';
+import { rollup, summarise } from '../core/ratings.js';
+import { EFFECTIVE_CONTEXT, PROFILES, getEffectiveContext, getProfile } from '../core/data.js';
+import { matchProfile, uncoveredPriorities, type MatchResult } from '../core/profiles.js';
+import { DEFAULT_QUANT_ID, QUANTS, getQuant } from '../core/quants.js';
+import { formatBytes } from '../core/memory.js';
+import { bestQuantFor, computeFit, formatContext, usableMemory, usabilityBand } from '../core/fit.js';
 import {
   DIMENSION_LABELS,
   type Device,
@@ -31,7 +34,7 @@ import {
   type EffectiveContext,
   type Quant,
   type TrackedModel,
-} from '../src/core/types.js';
+} from '../core/types.js';
 
 const CONTEXTS = [2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144];
 

@@ -2,6 +2,10 @@
 
 An open database and **fit engine** for LLMs that run on local hardware.
 
+> **Status:** pre-deploy. The site builds to 31 static pages and the data
+> pipeline runs against live sources, but it is not hosted anywhere yet.
+> `npm ci && npm run build && npm run serve` to see it.
+
 Not another "best local LLM" listicle. The question this answers is:
 
 > I have a 16GB M4 MacBook / an RTX 3060 / a 64GB Ryzen box.
@@ -238,5 +242,12 @@ docs/HOSTING.md       deployment and the automation split
 
 ## Licence
 
-Code Apache-2.0. Data CC BY 4.0. The dataset is meant to be reused — if you
-are building something similar, take it.
+Code [Apache-2.0](LICENSE). Data [CC BY 4.0](LICENSE-DATA.md). The dataset is
+meant to be reused — if you are building something similar, take it.
+
+Note that the **models** carry their own licences, which are not all
+permissive: Llama has a monthly-active-user clause and Gemma a use policy. Each
+model's terms are recorded in the data and shown on its page.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) — the most useful contribution is a data
+correction.

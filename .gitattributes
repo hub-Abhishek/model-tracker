@@ -1,1 +1,11 @@
-site/bundle.js -diff
+# Generated output. Committed so the repo is viewable without a build, but
+# excluded from diffs because the noise would bury real changes.
+site/bundle.js      -diff linguist-generated
+site/learn/*.html   -diff linguist-generated
+site/models/*.html  -diff linguist-generated
+site/map.html       -diff linguist-generated
+site/404.html       -diff linguist-generated
+site/sitemap.xml    -diff linguist-generated
+data/models.json    -diff linguist-generated
+data/ratings.json   -diff linguist-generated
+data/context.json   -diff linguist-generated

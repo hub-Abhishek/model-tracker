@@ -12,6 +12,7 @@
  */
 import { readdir, readFile, writeFile, stat } from 'node:fs/promises';
 import { BENCHMARKS, DEVICES, MODELS, PROFILES, RATINGS, RATING_SOURCES } from '../src/core/data.js';
+import { shell } from './shell.js';
 
 /** Absolute base for sitemap.xml. Crawlers require absolute URLs. */
 const SITE_URL = (process.env['SITE_URL'] ?? 'https://example.github.io/model-tracker').replace(/\/$/, '');
@@ -49,6 +50,7 @@ async function scan(dir: string, prefix = ''): Promise<Page[]> {
     }
     if (!entry.name.endsWith('.html')) continue;
     if (entry.name === 'map.html') continue; // the map does not list itself
+    if (entry.name === '404.html') continue; // not a destination
 
     const html = await readFile(`${dir}/${entry.name}`, 'utf8');
     const { size } = await stat(`${dir}/${entry.name}`);
@@ -249,12 +251,33 @@ ${urls}
 `,
   );
 
+  // GitHub Pages serves /404.html for any unknown path. Without one the
+  // visitor gets GitHub's generic page, which does not say where they are.
+  await writeFile(
+    'site/404.html',
+    shell({
+      title: 'Page not found',
+      depth: 0,
+      search: 'The page you asked for does not exist on model-tracker. Links to the fit engine, the model list, the learning section and the site map.',
+      eyebrow: '404',
+      lede: 'That page does not exist here.',
+      body: `<p>Try one of these:</p>
+<ul>
+  <li><a href="./index.html">The fit engine</a> — what runs on your machine</li>
+  <li><a href="./models/index.html">All ${MODELS.length} models</a></li>
+  <li><a href="./learn/index.html">Learn</a> — reading benchmark scores, quantisation, context</li>
+  <li><a href="./map.html">Site map</a> — everything, and where it lives</li>
+</ul>
+<p class="note">If you followed a link from this site, that is a bug worth reporting.</p>`,
+    }),
+  );
+
   await writeFile(
     'site/robots.txt',
     `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`,
   );
 
-  console.log(`built map.html (${pages.length} pages), sitemap.xml, robots.txt`);
+  console.log(`built map.html (${pages.length} pages), 404.html, sitemap.xml, robots.txt`);
   if (!process.env['SITE_URL']) {
     console.log('  note: SITE_URL unset, sitemap.xml used the placeholder host');
   }
