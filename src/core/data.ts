@@ -3,6 +3,7 @@ import {
   type Device,
   type Engine,
   type BenchmarkInfo,
+  type EffectiveContext,
   type Rating,
   type RatingSource,
   type TaskProfile,
@@ -15,6 +16,7 @@ import ratingsJson from '../../data/ratings.json' with { type: 'json' };
 import sourcesJson from '../../data/sources.json' with { type: 'json' };
 import benchmarksJson from '../../data/benchmarks.json' with { type: 'json' };
 import profilesJson from '../../data/profiles.json' with { type: 'json' };
+import contextJson from '../../data/context.json' with { type: 'json' };
 
 /**
  * Data loading.
@@ -89,6 +91,21 @@ export const BENCHMARKS: BenchmarkInfo[] = benchmarksJson.benchmarks as unknown 
 
 /** Task profiles: what people want to do, as checkable requirements. */
 export const PROFILES: TaskProfile[] = profilesJson.profiles as unknown as TaskProfile[];
+
+/**
+ * Measured effective context lengths, from RULER.
+ *
+ * Sparse on purpose: only models RULER has tested appear. Absence means
+ * unmeasured, never "the advertised length is fine".
+ */
+export const EFFECTIVE_CONTEXT: EffectiveContext[] =
+  contextJson.context as unknown as EffectiveContext[];
+
+const CONTEXT_BY_MODEL = new Map(EFFECTIVE_CONTEXT.map((c) => [c.modelId, c]));
+
+export function getEffectiveContext(modelId: string): EffectiveContext | undefined {
+  return CONTEXT_BY_MODEL.get(modelId);
+}
 
 const BENCH_BY_ID = new Map(BENCHMARKS.map((b) => [b.id, b]));
 

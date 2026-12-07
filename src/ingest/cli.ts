@@ -58,6 +58,16 @@ async function doRatings(): Promise<number> {
   const r = await refreshRatings();
   console.log(`\n  ${C.green(String(r.written))} ratings from ${r.sources.length} sources`);
   for (const s of r.sources) console.log(`    ${s.id}: ${s.count} ratings, ${s.matched} models matched`);
+  if (r.context.length) {
+    console.log(`\n${C.bold('Effective context (RULER):')}`);
+    for (const c of r.context) {
+      const k = (n: number) => (n >= 1024 ? `${Math.round(n / 1024)}k` : String(n));
+      const flag = c.selfReported ? C.yellow(' self-reported') : '';
+      const loss = c.effective < c.claimed ? C.red(` (${k(c.claimed)} claimed)`) : '';
+      console.log(`  ${c.modelId.padEnd(26)} effective ${k(c.effective)}${loss}${flag}`);
+    }
+  }
+
   if (r.unmatched.length) {
     console.log(`\n${C.yellow('Source names we could not match to a tracked model:')}`);
     console.log(C.dim('  (add an alias in data/registry.json if one of these is a model we track)'));

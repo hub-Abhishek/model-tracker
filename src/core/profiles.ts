@@ -3,6 +3,7 @@ import { rollup } from './ratings.js';
 import { formatContext } from './fit.js';
 import {
   type Device,
+  type EffectiveContext,
   type Dimension,
   type Engine,
   type ProfileMatch,
@@ -39,6 +40,12 @@ export interface MatchQuery {
   context: number;
   ratings: Rating[];
   sources: RatingSource[];
+  /**
+   * Measured effective context per model id, where known. A long-context task
+   * is the case where this matters most: a model can advertise 128k, hold it
+   * in memory, and still be unusable there.
+   */
+  effectiveContext?: Map<string, EffectiveContext>;
 }
 
 export interface MatchResult extends ProfileMatch {
@@ -53,8 +60,26 @@ export function matchProfile(q: MatchQuery): MatchResult[] {
   const req = profile.requires;
 
   const results = q.models.map((model): MatchResult => {
-    const context = Math.min(q.context, model.arch.maxContext);
-    const fit = computeFit({ arch: model.arch, quant, device, engine, context });
+    const effective = q.effectiveContext?.get(model.id);
+
+    // Where a source tested a rope-scaled build (Qwen3 advertises 128k against
+    // a native 40960), that length is genuinely reachable with YaRN enabled.
+    // The ceiling has to be raised everywhere at once: `maxContextForBudget`
+    // clamps its answer to `arch.maxContext`, so leaving the native figure in
+    // place made a config clamp masquerade as a device memory limit, and the
+    // measured limit below could never bind.
+    const ropeExtended = effective?.needsRopeScaling
+      ? Math.max(model.arch.maxContext, effective.claimedTokens)
+      : model.arch.maxContext;
+    const reachArch = ropeExtended === model.arch.maxContext
+      ? model.arch
+      : { ...model.arch, maxContext: ropeExtended };
+
+    const context = Math.min(q.context, ropeExtended);
+    const fit = computeFit({
+      arch: reachArch, quant, device, engine, context,
+      ...(effective ? { effectiveContext: effective.effectiveTokens } : {}),
+    });
 
     const meets: string[] = [];
     const fails: string[] = [];
@@ -73,9 +98,16 @@ export function matchProfile(q: MatchQuery): MatchResult[] {
       else fails.push('No reasoning mode');
     }
 
-    // --- context: the model's ceiling AND what fits in memory -------------
+    // --- context: three separate limits, in increasing subtlety ----------
+    //
+    // 1. what the config allows (possibly extended with rope scaling),
+    // 2. what this device can hold,
+    // 3. what the model has been MEASURED to handle.
+    //
+    // They have different remedies, so they are reported separately. Collapsing
+    // them into "context too short" would hide which one the user can fix.
     if (req.minContext !== undefined) {
-      if (model.arch.maxContext < req.minContext) {
+      if (ropeExtended < req.minContext) {
         fails.push(
           `Supports only ${formatContext(model.arch.maxContext)} context; this task needs ${formatContext(req.minContext)}`,
         );
@@ -85,8 +117,29 @@ export function matchProfile(q: MatchQuery): MatchResult[] {
         fails.push(
           `Needs ${formatContext(req.minContext)} context, but only ${formatContext(fit.maxContextInMemory)} fits on this device`,
         );
+      } else if (
+        effective &&
+        effective.effectiveBound !== 'at-least' &&
+        effective.effectiveTokens < req.minContext
+      ) {
+        // Fits in memory and the config allows it, but it has been measured
+        // not to work there. A distinct and more useful finding than either
+        // of the two above, and invisible without RULER.
+        fails.push(
+          `Advertises ${formatContext(model.arch.maxContext)} but measured effective context is ` +
+            `${formatContext(effective.effectiveTokens)}, below the ${formatContext(req.minContext)} this task needs` +
+            (effective.selfReported ? ' (vendor-reported measurement)' : ''),
+        );
       } else {
-        meets.push(`Holds ${formatContext(req.minContext)} context on this device`);
+        const ropeNote =
+          effective?.needsRopeScaling && req.minContext > model.arch.maxContext
+            ? ' with rope scaling enabled'
+            : '';
+        meets.push(
+          effective
+            ? `Holds ${formatContext(req.minContext)} context${ropeNote}, within its measured effective ${formatContext(effective.effectiveTokens)}`
+            : `Holds ${formatContext(req.minContext)} context on this device`,
+        );
       }
     }
 

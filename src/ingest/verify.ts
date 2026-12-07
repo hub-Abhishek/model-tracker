@@ -89,6 +89,29 @@ export async function verify(): Promise<number> {
     }
   }
 
+  // --- effective context ---------------------------------------------------
+  const ctxFile = await readFile('data/context.json', 'utf8')
+    .then((t) => (JSON.parse(t) as { context?: Record<string, unknown>[] }).context ?? [])
+    .catch(() => [] as Record<string, unknown>[]);
+
+  for (const c of ctxFile as unknown as {
+    modelId: string; claimedTokens: number; effectiveTokens: number;
+    nativeMaxContext: number; needsRopeScaling: boolean; sourceUrl?: string; retrievedAt?: string;
+  }[]) {
+    const at = `context:${c.modelId}`;
+    if (!ids.has(c.modelId)) err(at, `references unknown model ${c.modelId}`);
+    if (!c.sourceUrl || !c.retrievedAt) err(at, 'missing provenance');
+    if (!(c.effectiveTokens > 0)) err(at, `effectiveTokens is not positive: ${c.effectiveTokens}`);
+    if (c.effectiveTokens > c.claimedTokens) {
+      err(at, `effective ${c.effectiveTokens} exceeds claimed ${c.claimedTokens}`);
+    }
+    // Not an error: a source may test a rope-scaled build. But it must be
+    // flagged, or we would silently promise more context than the config allows.
+    if (c.effectiveTokens > c.nativeMaxContext && !c.needsRopeScaling) {
+      err(at, 'effective context exceeds native max without needsRopeScaling set');
+    }
+  }
+
   // --- the fit matrix ------------------------------------------------------
   // The end-to-end check: every model on every device must produce finite
   // numbers. This is what actually protects the site.
@@ -114,7 +137,8 @@ export async function verify(): Promise<number> {
   const warns = fails.filter((f) => f.severity === 'warn');
 
   console.log(
-    `Verified ${MODELS.length} models, ${DEVICES.length} devices, ${ratings.length} ratings, ${cells} fit cells`,
+    `Verified ${MODELS.length} models, ${DEVICES.length} devices, ${ratings.length} ratings, ` +
+      `${ctxFile.length} context measurements, ${cells} fit cells`,
   );
   for (const f of errors) console.log(`  ERROR  ${f.where}: ${f.message}`);
   for (const f of warns) console.log(`  warn   ${f.where}: ${f.message}`);

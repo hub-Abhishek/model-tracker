@@ -530,3 +530,29 @@ export interface ProfileMatch {
    */
   verdict: 'measured' | 'viable' | 'unsuitable';
 }
+
+/**
+ * Measured effective context, from RULER.
+ *
+ * Separate from a Rating because it is consumed as a capability — the fit
+ * engine and the task matcher act on it — rather than ranked as a score.
+ */
+export interface EffectiveContext {
+  modelId: string;
+  /** Context the source recorded the model as advertising. */
+  claimedTokens: number;
+  /** Longest tested length still clearing the quality threshold. */
+  effectiveTokens: number;
+  /** "at-least" when the source wrote >128K; "below" when it wrote <4K. */
+  effectiveBound: 'exact' | 'at-least' | 'below';
+  /** Our own config-derived maximum, for comparison. */
+  nativeMaxContext: number;
+  /** True when the claimed length exceeds the native one (needs YaRN). */
+  needsRopeScaling: boolean;
+  selfReported: boolean;
+  matchedAs: string;
+  sourceId: string;
+  sourceUrl: string;
+  retrievedAt: string;
+  note?: string;
+}

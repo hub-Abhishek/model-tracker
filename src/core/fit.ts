@@ -20,6 +20,15 @@ export interface FitQuery {
   promptTokens?: number;
   kvPrecision?: KvPrecision;
   batch?: number;
+  /**
+   * Measured effective context in tokens, where known (RULER). Passed in
+   * rather than looked up so this module stays free of data imports.
+   *
+   * Without it we can tell you what a 128k context costs but not whether the
+   * model can use it — which is how someone ends up paying 16GB of KV cache
+   * for context that degrades the answer.
+   */
+  effectiveContext?: number;
 }
 
 /** Memory the device can actually hand to a model. */
@@ -132,6 +141,16 @@ export function computeFit(q: FitQuery): FitResult {
   if (device.kind === 'unified') {
     notes.push(
       `Unified memory: this budget (${formatBytes(budget)} of ${formatBytes(device.memory)}) is shared with the OS and other apps.`,
+    );
+  }
+
+  // The warning this project exists to be able to give: you can afford the
+  // memory, and the model still cannot use the context.
+  if (q.effectiveContext !== undefined && context > q.effectiveContext) {
+    notes.push(
+      `Measured effective context is only ${formatContext(q.effectiveContext)}, below the ` +
+        `${formatContext(context)} requested. The memory above is real, but quality degrades past ` +
+        `the effective length — a shorter context is likely to give better answers for less memory.`,
     );
   }
 

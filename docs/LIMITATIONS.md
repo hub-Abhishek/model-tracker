@@ -45,11 +45,21 @@ fall back to all-global, which overstates rather than understates. Check the
 Ratings now come from real sources with provenance, but coverage is thin and
 uneven. Three distinct limitations:
 
-**Coverage.** Only two of the ten registered sources publish machine-readable
-data (EvalPlus and Aider Polyglot), so most tracked models have scores on the
-coding dimension and nothing else. The remaining sources — LiveBench, LMArena,
-BFCL, Artificial Analysis, RULER — need an agent pass per release. A model with
-no ratings is **unrated, not bad**, and the UI must never imply otherwise.
+**Coverage.** Three of the eleven registered sources publish machine-readable
+data (EvalPlus, Aider Polyglot and RULER), covering the coding, instruction-
+following and long-context dimensions. The rest — LiveBench, LMArena, BFCL,
+Artificial Analysis, LM Council, EQ-Bench — need an agent pass per release, and
+two of them cannot be automated at all: lmarena.ai answers automated requests
+with a Cloudflare challenge, and Artificial Analysis and LM Council render from
+React Server Component streams that change shape on every redeploy. A model
+with no ratings is **unrated, not bad**, and the UI must never imply otherwise.
+
+**Effective context is measured for five models, and self-reported for all
+five.** RULER's table marks vendor-reported rows with an asterisk; every Qwen3
+row — which is all we can currently match — is one. They are flagged, excluded
+from independent medians, and labelled in the UI. The other fourteen models
+have no effective-context measurement, which means unmeasured: their advertised
+context may or may not be usable, and we do not know.
 
 **Precision.** Published scores are almost always measured at bf16 while users
 run Q4. `Rating.precision` keeps that visible, but it also means we cannot

@@ -16,7 +16,7 @@ import {
   getRatingSource,
 } from '../src/core/data.js';
 import { rollup, summarise } from '../src/core/ratings.js';
-import { PROFILES, getProfile } from '../src/core/data.js';
+import { EFFECTIVE_CONTEXT, PROFILES, getEffectiveContext, getProfile } from '../src/core/data.js';
 import { matchProfile, uncoveredPriorities, type MatchResult } from '../src/core/profiles.js';
 import { DEFAULT_QUANT_ID, QUANTS, getQuant } from '../src/core/quants.js';
 import { formatBytes } from '../src/core/memory.js';
@@ -28,6 +28,7 @@ import {
   type Engine,
   type FitResult,
   type KvPrecision,
+  type EffectiveContext,
   type Quant,
   type TrackedModel,
 } from '../src/core/types.js';
@@ -49,6 +50,9 @@ interface Row {
  * Normalisation is relative to the whole tracked set, so it must be done over
  * all ratings at once rather than per row.
  */
+/** Measured effective context, by model id. Sparse: most models are unmeasured. */
+const CONTEXT = new Map<string, EffectiveContext>(EFFECTIVE_CONTEXT.map((c) => [c.modelId, c]));
+
 const ROLLUPS = new Map<string, DimensionRollup[]>(
   MODELS.map((m) => [m.id, rollup(m.id, RATINGS, RATING_SOURCES)]),
 );
@@ -94,7 +98,7 @@ function profileMatches(
   const matches = matchProfile({
     profile, models: MODELS, device, engine,
     quant: getQuant(DEFAULT_QUANT_ID), context: Math.max(ctx, profile.requires.minContext ?? 0),
-    ratings: RATINGS, sources: RATING_SOURCES,
+    ratings: RATINGS, sources: RATING_SOURCES, effectiveContext: CONTEXT,
   });
   return new Map(matches.map((m) => [m.modelId, m]));
 }
@@ -105,13 +109,17 @@ function buildRows(device: Device, engine: Engine, ctx: number): Row[] {
     // support: the slider goes to 256k, most models stop at 128k, and showing
     // a footprint for a context the model cannot accept is just a wrong number.
     const c = Math.min(ctx, model.arch.maxContext);
+    const eff = CONTEXT.get(model.id)?.effectiveTokens;
     const rec = bestQuantFor(model.arch, QUANTS, device, engine, c, state.kv);
     if (rec) return { model, quant: rec.quant, fit: rec.fit, recommended: true, ctx: c };
     const quant = getQuant('q4_k_m');
     return {
       model,
       quant,
-      fit: computeFit({ arch: model.arch, quant, device, engine, context: c, kvPrecision: state.kv }),
+      fit: computeFit({
+        arch: model.arch, quant, device, engine, context: c, kvPrecision: state.kv,
+        ...(eff !== undefined ? { effectiveContext: eff } : {}),
+      }),
       recommended: false,
       ctx: c,
     };
@@ -260,6 +268,12 @@ function badges(m: TrackedModel): string {
   if (m.capabilities.vision) out.push('<span class="badge">Vision</span>');
   if (m.capabilities.reasoning) out.push('<span class="badge">Reasoning</span>');
   if (m.capabilities.toolCalling) out.push('<span class="badge">Tools</span>');
+  const ec = getEffectiveContext(m.id);
+  if (ec && ec.effectiveBound !== 'at-least' && ec.effectiveTokens < ec.claimedTokens) {
+    out.push(
+      `<span class="badge warn" title="RULER measured ${formatContext(ec.effectiveTokens)} usable against ${formatContext(ec.claimedTokens)} advertised${ec.selfReported ? ' (vendor-reported)' : ''}">usable to ${formatContext(ec.effectiveTokens)}</span>`,
+    );
+  }
   const lic = m.license.commercialUse === 'yes'
     ? m.license.spdx
     : `${m.license.spdx} (conditional)`;
@@ -357,6 +371,16 @@ function renderDetail(row: Row, device: Device, engine: Engine, ctx: number) {
       `first token after roughly ${row.fit.speed.ttftSeconds < 1
         ? `${(row.fit.speed.ttftSeconds * 1000).toFixed(0)} ms`
         : `${row.fit.speed.ttftSeconds.toFixed(1)} s`} on a 1k prompt.`,
+    );
+  }
+  const ec = CONTEXT.get(row.model.id);
+  if (ec) {
+    const bound = ec.effectiveBound === 'at-least' ? 'at least ' : '';
+    notes.push(
+      `Measured effective context: ${bound}${formatContext(ec.effectiveTokens)} of ` +
+        `${formatContext(ec.claimedTokens)} advertised (RULER` +
+        `${ec.selfReported ? ', reported by the model authors' : ''})` +
+        `${ec.needsRopeScaling ? '. Reaching the advertised length needs rope scaling enabled.' : '.'}`,
     );
   }
   if (row.model.license.restrictions) notes.push(row.model.license.restrictions);

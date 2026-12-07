@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { buildMatcher } from './match.js';
 import type { Rating, RatingSource } from '../core/types.js';
 import { loadCurrentModels } from './current.js';
+import { fetchRuler, writeContextFile } from './ruler.js';
 import sourcesJson from '../../data/sources.json' with { type: 'json' };
 
 /**
@@ -22,6 +23,8 @@ export interface RatingsReport {
   sources: { id: string; count: number; matched: number }[];
   unmatched: { sourceId: string; name: string }[];
   failed: { id: string; reason: string }[];
+  /** Effective-context findings, which also land in data/context.json. */
+  context: { modelId: string; claimed: number; effective: number; selfReported: boolean }[];
 }
 
 async function getText(url: string): Promise<string> {
@@ -174,7 +177,7 @@ export async function refreshRatings(out = 'data/ratings.json'): Promise<Ratings
   const matcher = buildMatcher(models);
   const match = (n: string) => matcher.match(n);
 
-  const report: RatingsReport = { written: 0, sources: [], unmatched: [], failed: [] };
+  const report: RatingsReport = { written: 0, sources: [], unmatched: [], failed: [], context: [] };
   const all: Rating[] = [];
 
   const adapters: Record<string, typeof fetchEvalPlus> = {
@@ -196,6 +199,28 @@ export async function refreshRatings(out = 'data/ratings.json'): Promise<Ratings
     } catch (err) {
       report.failed.push({ id: src.id, reason: err instanceof Error ? err.message : String(err) });
     }
+  }
+
+  // RULER is a file source too, but it produces a capability file as well as
+  // rating rows, so it does not fit the common adapter shape.
+  try {
+    const ruler = await fetchRuler();
+    all.push(...ruler.ratings);
+    await writeContextFile(ruler.findings, models);
+    report.sources.push({
+      id: 'ruler',
+      count: ruler.ratings.length,
+      matched: new Set(ruler.ratings.map((r) => r.modelId)).size,
+    });
+    for (const n of ruler.unmatched) report.unmatched.push({ sourceId: 'ruler', name: n });
+    report.context = ruler.findings.map((f) => ({
+      modelId: f.modelId,
+      claimed: f.claimedTokens,
+      effective: f.effectiveTokens,
+      selfReported: f.selfReported,
+    }));
+  } catch (err) {
+    report.failed.push({ id: 'ruler', reason: err instanceof Error ? err.message : String(err) });
   }
 
   // Preserve rows from agent-maintained sources, which this script does not

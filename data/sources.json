@@ -163,11 +163,12 @@
       "dimensions": [
         "long-context"
       ],
-      "access": "manual",
+      "access": "file",
       "contaminationResistant": true,
       "refreshCadence": "irregular",
       "independent": true,
-      "notes": "Measures the context length at which a model still performs, as opposed to the length it advertises. The two differ a lot, and this project cares especially: we compute the memory cost of a long context, and RULER says whether that context is usable. Synthetic tasks, so generated fresh each run."
+      "notes": "Measures the context length at which a model still performs, as opposed to the length it advertises. The two differ a lot, and this project cares especially: we compute the memory cost of a long context, and RULER says whether that context is usable. Effective length is defined as the longest tested length still beating a fixed threshold (Llama-2-7B's accuracy at 4K, 85.6%). ACCESS: the results table is in the repository README as markdown, so it is fetchable. CAUTION: a trailing asterisk on a model name means the numbers were reported by that model's own authors rather than measured by the RULER team \u2014 true for Qwen3, Qwen2.5-1M and EXAONE. Those rows are marked selfReported.",
+      "dataUrl": "https://raw.githubusercontent.com/NVIDIA/RULER/main/README.md"
     },
     {
       "id": "vendor",
