@@ -176,9 +176,13 @@ describe('ratings reorder but never decide', () => {
   it('reports unknowns for priorities nobody has measured', () => {
     const profile = getProfile('rag-qa')!;
     const matches = run('rag-qa', 'rtx-4090-24gb');
-    // Nothing currently supplies long-context ratings, so it must show up as
-    // uncovered rather than being quietly ignored.
-    expect(uncoveredPriorities(profile, matches)).toContain('long-context');
+    // `long-context` was the example here until RULER was ingested, at which
+    // point this test failed — correctly, because the gap had been filled.
+    // `reasoning` is used instead: its only sources (LiveBench, Artificial
+    // Analysis) cannot be read automatically, so nothing supplies it.
+    const uncovered = uncoveredPriorities(profile, matches);
+    expect(uncovered).toContain('reasoning');
+    expect(uncovered).not.toContain('long-context');
   });
 });
 

@@ -213,6 +213,14 @@ A model with no bar is **unrated, not bad** — currently 14 of 19.
 6. **Generated and hand-edited data never mix.** Editing `models.json` by hand
    gets silently reverted; `registry.json` is where judgement lives.
 
+## Architecture
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) is the canonical description: the
+data flow, the three layers and what enforces them, the three invariants, and
+the extension points. The short version is that `src/core` is pure and
+downstream of all data, `src/ingest` is the only layer with I/O, and `verify`
+sits between the two so a bad refresh cannot reach the site.
+
 ## Layout
 
 ```

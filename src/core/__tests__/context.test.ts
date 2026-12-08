@@ -3,28 +3,10 @@ import { EFFECTIVE_CONTEXT, MODELS, RATINGS, RATING_SOURCES, getDevice, getEffec
 import { computeFit } from '../fit.js';
 import { matchProfile } from '../profiles.js';
 import { getQuant } from '../quants.js';
-import { parseLength } from '../../ingest/ruler.js';
 import type { EffectiveContext } from '../types.js';
 
 const q4 = getQuant('q4_k_m');
 const cuda = getEngine('llama-cpp-cuda');
-
-describe('parseLength', () => {
-  it('reads plain, at-least and below forms', () => {
-    expect(parseLength('128K')).toEqual({ tokens: 131072, bound: 'exact' });
-    expect(parseLength('>128K')).toEqual({ tokens: 131072, bound: 'at-least' });
-    expect(parseLength('<4K')).toEqual({ tokens: 4096, bound: 'below' });
-    expect(parseLength('64k')).toEqual({ tokens: 65536, bound: 'exact' });
-    expect(parseLength('1M')).toEqual({ tokens: 1048576, bound: 'exact' });
-  });
-
-  it('rejects anything it cannot read instead of guessing', () => {
-    // A blank cell or a "TBD" must not become a number.
-    for (const bad of ['', 'TBD', '-', 'n/a', 'about 32K']) {
-      expect(parseLength(bad), bad).toBeUndefined();
-    }
-  });
-});
 
 describe('the ingested context data', () => {
   it('references only tracked models and carries provenance', () => {

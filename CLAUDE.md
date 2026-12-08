@@ -76,6 +76,10 @@ workflow. Read the relevant one rather than improvising.
 
 ## Layout
 
+Canonical description, including the data flow and the layering rules that
+`src/__tests__/architecture.test.ts` enforces: **`docs/ARCHITECTURE.md`**.
+
+
 ```
 data/                  the dataset. Hand-edited vs generated is strict:
   registry.json        HAND-EDITED. Which models to track + all judgement calls.
