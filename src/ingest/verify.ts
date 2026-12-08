@@ -55,7 +55,13 @@ export async function verify(): Promise<number> {
     for (const q of m.availableQuants) {
       if (!QUANTS.some((x) => x.id === q)) err(at, `unknown quant id in availableQuants: ${q}`);
     }
-    if (!m.availableQuants.length) warn(at, 'no quants listed; the fit engine cannot recommend one');
+    // Not a fit-engine problem: bestQuantFor works from the global quant table
+    // filtered by what the engine can load, and never consults this list. It
+    // is informational — shown on the model page — so an empty one means the
+    // GGUF discovery found nothing, not that anything is broken.
+    if (!m.availableQuants.length) {
+      warn(at, 'no published quantisations found; the model page will show none');
+    }
   }
 
   // --- devices -------------------------------------------------------------

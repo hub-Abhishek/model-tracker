@@ -401,7 +401,15 @@ thead th:first-child { background: var(--surface-1); z-index: 3; }
   background: color-mix(in srgb, var(--ink) 8%, var(--surface-1));
   overflow: hidden;
 }
-.rfill { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+/* A minimum width so a legitimate placing of 0 still reads as a measured
+   value rather than as an empty cell. */
+.rfill { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--accent); }
+.rrow-bar { display: flex; align-items: center; gap: 7px; }
+.rrow-bar .rbar { flex: 1; min-width: 36px; }
+.rnum {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: 11.5px; color: var(--ink-2); min-width: 18px; text-align: right;
+}
 /* Thin coverage is drawn faintly so one score never looks like a verdict. */
 .rfill.conf-thin { background: color-mix(in srgb, var(--accent) 40%, var(--rule-strong)); }
 .rfill.conf-partial { background: color-mix(in srgb, var(--accent) 70%, var(--rule-strong)); }

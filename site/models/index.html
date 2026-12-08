@@ -31,7 +31,7 @@
 <article>
 <p class="eyebrow">Reference · generated</p>
 <h1>Models</h1>
-<p class="lede">19 models, smallest first. Q4 size is weights only — add the KV cache for your context length.</p>
+<p class="lede">34 models, smallest first. Q4 size is weights only — add the KV cache for your context length.</p>
 <table class="map">
 <thead><tr>
   <th>Model</th><th class="n">Params</th><th class="n">Q4 size</th>
@@ -49,12 +49,52 @@
   <td class="muted">Q5_K_M</td>
 </tr>
 <tr>
+  <td><a href="./smollm2-1.7b.html">SmolLM2 1.7B Instruct</a></td>
+  <td class="n">1.71B</td>
+  <td class="n">985 MB</td>
+  <td class="n">8k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>apache-2.0</td>
+  <td class="n"><span class="muted">0</span></td>
+  <td class="muted">Q5_K_M</td>
+</tr>
+<tr>
+  <td><a href="./qwen3-1.7b.html">Qwen3 1.7B</a></td>
+  <td class="n">2.03B</td>
+  <td class="n">1.1 GB</td>
+  <td class="n">40k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>apache-2.0</td>
+  <td class="n"><span class="muted">0</span></td>
+  <td class="muted">Q5_K_M</td>
+</tr>
+<tr>
+  <td><a href="./qwen2.5-3b.html">Qwen2.5 3B Instruct</a></td>
+  <td class="n">3.09B</td>
+  <td class="n">1.7 GB</td>
+  <td class="n">32k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>other</td>
+  <td class="n"><span class="muted">0</span></td>
+  <td class="muted">Q5_K_M</td>
+</tr>
+<tr>
   <td><a href="./llama-3.2-3b.html">Llama 3.2 3B Instruct</a></td>
   <td class="n">3.21B</td>
   <td class="n">1.8 GB</td>
   <td class="n">128k</td>
   <td class="n"><span class="muted">—</span></td>
   <td>llama3.2</td>
+  <td class="n"><span class="muted">0</span></td>
+  <td class="muted">Q5_K_M</td>
+</tr>
+<tr>
+  <td><a href="./phi-4-mini.html">Phi-4-mini Instruct</a></td>
+  <td class="n">3.84B</td>
+  <td class="n">2.2 GB</td>
+  <td class="n">128k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>mit</td>
   <td class="n"><span class="muted">0</span></td>
   <td class="muted">Q5_K_M</td>
 </tr>
@@ -99,6 +139,16 @@
   <td class="muted">Q5_K_M</td>
 </tr>
 <tr>
+  <td><a href="./qwen2.5-7b.html">Qwen2.5 7B Instruct</a></td>
+  <td class="n">7.62B</td>
+  <td class="n">4.3 GB</td>
+  <td class="n">32k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>apache-2.0</td>
+  <td class="n"><span class="muted">0</span></td>
+  <td class="muted">Q5_K_M</td>
+</tr>
+<tr>
   <td><a href="./llama-3.1-8b.html">Llama 3.1 8B Instruct</a></td>
   <td class="n">8.03B</td>
   <td class="n">4.5 GB</td>
@@ -119,12 +169,42 @@
   <td class="muted">Q5_K_M</td>
 </tr>
 <tr>
+  <td><a href="./gemma-2-9b.html">Gemma 2 9B Instruct</a></td>
+  <td class="n">9.24B</td>
+  <td class="n">5.2 GB</td>
+  <td class="n">8k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>gemma</td>
+  <td class="n"><span class="muted">0</span></td>
+  <td class="muted">Q5_K_M</td>
+</tr>
+<tr>
   <td><a href="./gemma-3-12b.html">Gemma 3 12B Instruct</a></td>
   <td class="n">12.2B</td>
   <td class="n">6.9 GB</td>
   <td class="n">128k</td>
   <td class="n"><span class="muted">—</span></td>
   <td>gemma</td>
+  <td class="n"><span class="muted">0</span></td>
+  <td class="muted">Q5_K_M</td>
+</tr>
+<tr>
+  <td><a href="./mistral-nemo-12b.html">Mistral Nemo 12B Instruct</a></td>
+  <td class="n">12.2B</td>
+  <td class="n">6.9 GB</td>
+  <td class="n">128k</td>
+  <td class="n">16k</td>
+  <td>apache-2.0</td>
+  <td class="n">6</td>
+  <td class="muted">Q5_K_M</td>
+</tr>
+<tr>
+  <td><a href="./olmo-2-13b.html">OLMo 2 13B Instruct</a></td>
+  <td class="n">13.7B</td>
+  <td class="n">7.7 GB</td>
+  <td class="n">4k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>apache-2.0</td>
   <td class="n"><span class="muted">0</span></td>
   <td class="muted">Q5_K_M</td>
 </tr>
@@ -146,6 +226,36 @@
   <td class="n">≥128k</td>
   <td>apache-2.0</td>
   <td class="n">6</td>
+  <td class="muted">Q5_K_M</td>
+</tr>
+<tr>
+  <td><a href="./qwen2.5-14b.html">Qwen2.5 14B Instruct</a></td>
+  <td class="n">14.8B</td>
+  <td class="n">8.3 GB</td>
+  <td class="n">32k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>apache-2.0</td>
+  <td class="n"><span class="muted">0</span></td>
+  <td class="muted">Q5_K_M</td>
+</tr>
+<tr>
+  <td><a href="./qwen2.5-coder-14b.html">Qwen2.5-Coder 14B Instruct</a></td>
+  <td class="n">14.8B</td>
+  <td class="n">8.3 GB</td>
+  <td class="n">32k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>apache-2.0</td>
+  <td class="n"><span class="muted">0</span></td>
+  <td class="muted">Q5_K_M</td>
+</tr>
+<tr>
+  <td><a href="./deepseek-r1-distill-qwen-14b.html">DeepSeek-R1-Distill-Qwen-14B</a></td>
+  <td class="n">14.8B</td>
+  <td class="n">8.3 GB</td>
+  <td class="n">128k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>mit</td>
+  <td class="n"><span class="muted">0</span></td>
   <td class="muted">Q5_K_M</td>
 </tr>
 <tr>
@@ -217,6 +327,46 @@
   <td>apache-2.0</td>
   <td class="n">4</td>
   <td class="muted">IQ4_XS</td>
+</tr>
+<tr>
+  <td><a href="./qwen2.5-32b.html">Qwen2.5 32B Instruct</a></td>
+  <td class="n">32.8B</td>
+  <td class="n">18.4 GB</td>
+  <td class="n">32k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>apache-2.0</td>
+  <td class="n"><span class="muted">0</span></td>
+  <td class="muted">IQ4_XS</td>
+</tr>
+<tr>
+  <td><a href="./qwq-32b.html">QwQ 32B</a></td>
+  <td class="n">32.8B</td>
+  <td class="n">18.4 GB</td>
+  <td class="n">40k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>apache-2.0</td>
+  <td class="n">2</td>
+  <td class="muted">IQ4_XS</td>
+</tr>
+<tr>
+  <td><a href="./mixtral-8x7b.html">Mixtral 8x7B Instruct</a> <span class="badge moe">MoE</span></td>
+  <td class="n">46.7B</td>
+  <td class="n">26.3 GB</td>
+  <td class="n">32k</td>
+  <td class="n">32k</td>
+  <td>apache-2.0</td>
+  <td class="n">8</td>
+  <td class="muted">IQ3_XXS</td>
+</tr>
+<tr>
+  <td><a href="./llama-3.3-70b.html">Llama 3.3 70B Instruct</a></td>
+  <td class="n">70.6B</td>
+  <td class="n">39.7 GB</td>
+  <td class="n">128k</td>
+  <td class="n"><span class="muted">—</span></td>
+  <td>llama3.3</td>
+  <td class="n"><span class="muted">0</span></td>
+  <td class="muted">does not fit</td>
 </tr>
 <tr>
   <td><a href="./gpt-oss-120b.html">gpt-oss 120B</a> <span class="badge moe">MoE</span></td>

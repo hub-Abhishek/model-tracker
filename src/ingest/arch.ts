@@ -44,6 +44,8 @@ export function attentionFrom(
   cfg: Record<string, unknown>,
   layers: number,
   maxContext?: number,
+  /** Known global-layer interval from the registry, when the config omits it. */
+  patternOverride?: number,
 ): { layout?: AttentionLayout; warnings: string[] } {
   const warnings: string[] = [];
   const t = textConfig(cfg);
@@ -86,14 +88,29 @@ export function attentionFrom(
 
   if (window === undefined || window <= 0) return { warnings };
 
-  const pattern = num(t['sliding_window_pattern']);
+  const pattern = num(t['sliding_window_pattern']) ?? patternOverride;
   if (pattern && pattern > 1) {
     const fullLayers = Math.floor(layers / pattern);
     return { layout: { fullLayers, swaLayers: layers - fullLayers, window }, warnings };
   }
+  if (pattern === 1) {
+    // Every layer global.
+    return { warnings };
+  }
 
-  // A bare sliding_window with no pattern means every layer is windowed.
-  return { layout: { fullLayers: 0, swaLayers: layers, window }, warnings };
+  // A bare `sliding_window` with neither a pattern nor `layer_types` is
+  // genuinely ambiguous across families: for Mistral v0.1 every layer really
+  // was windowed, while Gemma 2 alternates local and global one-for-one with
+  // no key saying so. Assuming "all windowed" would UNDERSTATE Gemma 2's KV
+  // cache by about a third — the direction that promises a fit which does not
+  // exist. So: model no sliding window, report it, and let the registry state
+  // the pattern where it is known and cited.
+  warnings.push(
+    `sliding_window ${window} present with no sliding_window_pattern or layer_types; ` +
+      'attention layout is ambiguous, so none is modelled (conservative). Add ' +
+      'slidingWindowPattern to data/registry.json if the real pattern is known.',
+  );
+  return { warnings };
 }
 
 /**
@@ -138,6 +155,8 @@ export function activeParamsFrom(
 export function archFromConfig(
   cfg: Record<string, unknown>,
   totalParams: number | undefined,
+  /** From the registry: one global layer every N, where the config is silent. */
+  slidingWindowPattern?: number,
 ): ArchResult {
   const t = textConfig(cfg);
   const missing: string[] = [];
@@ -165,7 +184,7 @@ export function archFromConfig(
   const headDim = stated ?? hiddenSize! / attnHeads!;
   if (stated === undefined) warnings.push('head_dim absent; derived as hidden_size / num_attention_heads');
 
-  const { layout, warnings: attnWarn } = attentionFrom(cfg, layers!, maxContext!);
+  const { layout, warnings: attnWarn } = attentionFrom(cfg, layers!, maxContext!, slidingWindowPattern);
   warnings.push(...attnWarn);
 
   const { active, isMoe, warnings: moeWarn } = activeParamsFrom(

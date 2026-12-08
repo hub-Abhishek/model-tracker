@@ -10,7 +10,7 @@
     "needsRopeScaling: the claimed length exceeds this build's native",
     "  max_position_embeddings, so it is only reachable with YaRN enabled."
   ],
-  "generatedAt": "2026-12-07T20:53:18.903Z",
+  "generatedAt": "2026-12-08T00:06:15.090Z",
   "context": [
     {
       "modelId": "qwen3-14b",
@@ -23,7 +23,7 @@
       "matchedAs": "Qwen3-14B*",
       "sourceId": "ruler",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
-      "retrievedAt": "2026-12-07T20:53:18.901Z",
+      "retrievedAt": "2026-12-08T00:06:15.089Z",
       "note": "RULER tested up to 128k, above this build's native 40k, so reaching it requires rope scaling (YaRN) to be enabled."
     },
     {
@@ -37,7 +37,7 @@
       "matchedAs": "Qwen3-32B*",
       "sourceId": "ruler",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
-      "retrievedAt": "2026-12-07T20:53:18.901Z",
+      "retrievedAt": "2026-12-08T00:06:15.089Z",
       "note": "RULER tested up to 128k, above this build's native 40k, so reaching it requires rope scaling (YaRN) to be enabled."
     },
     {
@@ -51,7 +51,7 @@
       "matchedAs": "Qwen3-30B-A3B*",
       "sourceId": "ruler",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
-      "retrievedAt": "2026-12-07T20:53:18.901Z",
+      "retrievedAt": "2026-12-08T00:06:15.089Z",
       "note": "RULER tested up to 128k, above this build's native 40k, so reaching it requires rope scaling (YaRN) to be enabled."
     },
     {
@@ -65,7 +65,7 @@
       "matchedAs": "Qwen3-8B*",
       "sourceId": "ruler",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
-      "retrievedAt": "2026-12-07T20:53:18.901Z",
+      "retrievedAt": "2026-12-08T00:06:15.089Z",
       "note": "RULER tested up to 128k, above this build's native 40k, so reaching it requires rope scaling (YaRN) to be enabled."
     },
     {
@@ -79,8 +79,34 @@
       "matchedAs": "Qwen3-4B*",
       "sourceId": "ruler",
       "sourceUrl": "https://github.com/NVIDIA/RULER",
-      "retrievedAt": "2026-12-07T20:53:18.901Z",
+      "retrievedAt": "2026-12-08T00:06:15.089Z",
       "note": "RULER tested up to 128k, above this build's native 40k, so reaching it requires rope scaling (YaRN) to be enabled."
+    },
+    {
+      "modelId": "mixtral-8x7b",
+      "claimedTokens": 32768,
+      "effectiveTokens": 32768,
+      "effectiveBound": "exact",
+      "nativeMaxContext": 32768,
+      "needsRopeScaling": false,
+      "selfReported": false,
+      "matchedAs": "Mixtral-8x7B",
+      "sourceId": "ruler",
+      "sourceUrl": "https://github.com/NVIDIA/RULER",
+      "retrievedAt": "2026-12-08T00:06:15.089Z"
+    },
+    {
+      "modelId": "mistral-nemo-12b",
+      "claimedTokens": 131072,
+      "effectiveTokens": 16384,
+      "effectiveBound": "exact",
+      "nativeMaxContext": 131072,
+      "needsRopeScaling": false,
+      "selfReported": false,
+      "matchedAs": "Mistral-Nemo",
+      "sourceId": "ruler",
+      "sourceUrl": "https://github.com/NVIDIA/RULER",
+      "retrievedAt": "2026-12-08T00:06:15.089Z"
     }
   ]
 }

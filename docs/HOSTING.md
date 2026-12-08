@@ -21,7 +21,7 @@ Optional secrets (**Settings → Secrets and variables → Actions**):
 
 | Secret | Why |
 |---|---|
-| `HF_TOKEN` | Read gated Llama and Gemma configs directly instead of via the ungated mirrors. Not required — mirrors work. |
+| `HF_TOKEN` | Two things: reads gated Llama and Gemma configs directly instead of via the ungated mirrors, and raises the API rate limit. The second matters more as the registry grows — a refresh costs about six requests per model, so 34 models is ~200 requests and unauthenticated limits start to bite. The pipeline paces itself and retries a 429 with backoff, but a token removes the problem. |
 | `ANTHROPIC_API_KEY` | Only for the weekly agent pass. Delete `agent-review.yml` if you do not want it. |
 
 ### Why Pages over the alternatives

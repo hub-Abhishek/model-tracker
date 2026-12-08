@@ -26,7 +26,12 @@
     "licence. An ungated re-upload of the same weights supplies the architecture.",
     "The parameter count ALWAYS comes from the canonical repo, never the mirror,",
     "and a mirror-sourced architecture is reported as such so it can be",
-    "spot-checked. Set HF_TOKEN to read the canonical config directly instead."
+    "spot-checked. Set HF_TOKEN to read the canonical config directly instead.",
+    "",
+    "slidingWindowPattern: one global attention layer every N, for a family whose",
+    "config states a sliding window but not the pattern. Gemma 2 alternates local",
+    "and global one-for-one (pattern 2) with no key saying so; without this the",
+    "ingest conservatively models no sliding window, which overstates its cache."
   ],
   "models": [
     {
@@ -431,6 +436,285 @@
       },
       "capabilities": {
         "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen2.5-3b",
+      "hfRepo": "Qwen/Qwen2.5-3B-Instruct",
+      "family": "qwen2.5",
+      "name": "Qwen2.5 3B Instruct",
+      "aliases": [
+        "Qwen2.5-3B-Instruct"
+      ],
+      "license": {
+        "spdx": "Qwen-Research",
+        "commercialUse": "no",
+        "restrictions": "Qwen Research Licence: research and non-commercial use only. Its 7B, 14B and 32B siblings are Apache-2.0; this size is not."
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen2.5-7b",
+      "hfRepo": "Qwen/Qwen2.5-7B-Instruct",
+      "family": "qwen2.5",
+      "name": "Qwen2.5 7B Instruct",
+      "aliases": [
+        "Qwen2.5-7B-Instruct"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen2.5-14b",
+      "hfRepo": "Qwen/Qwen2.5-14B-Instruct",
+      "family": "qwen2.5",
+      "name": "Qwen2.5 14B Instruct",
+      "aliases": [
+        "Qwen2.5-14B-Instruct"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen2.5-32b",
+      "hfRepo": "Qwen/Qwen2.5-32B-Instruct",
+      "family": "qwen2.5",
+      "name": "Qwen2.5 32B Instruct",
+      "aliases": [
+        "Qwen2.5-32B-Instruct"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen2.5-coder-14b",
+      "hfRepo": "Qwen/Qwen2.5-Coder-14B-Instruct",
+      "family": "qwen2.5-coder",
+      "name": "Qwen2.5-Coder 14B Instruct",
+      "aliases": [
+        "Qwen2.5-Coder-14B-Instruct"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwen3-1.7b",
+      "hfRepo": "Qwen/Qwen3-1.7B",
+      "family": "qwen3",
+      "name": "Qwen3 1.7B",
+      "aliases": [
+        "Qwen3-1.7B"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      }
+    },
+    {
+      "id": "smollm2-1.7b",
+      "hfRepo": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "family": "smollm2",
+      "name": "SmolLM2 1.7B Instruct",
+      "aliases": [
+        "SmolLM2-1.7B-Instruct"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": false,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "phi-4-mini",
+      "hfRepo": "microsoft/Phi-4-mini-instruct",
+      "family": "phi",
+      "name": "Phi-4-mini Instruct",
+      "aliases": [
+        "Phi-4-mini-instruct"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "qwq-32b",
+      "hfRepo": "Qwen/QwQ-32B",
+      "family": "qwq",
+      "name": "QwQ 32B",
+      "aliases": [
+        "QwQ-32B"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      }
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-14b",
+      "hfRepo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+      "family": "deepseek-r1-distill",
+      "name": "DeepSeek-R1-Distill-Qwen-14B",
+      "aliases": [
+        "DeepSeek-R1-Distill-Qwen-14B"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": false,
+        "reasoning": true,
+        "vision": false
+      }
+    },
+    {
+      "id": "mistral-nemo-12b",
+      "hfRepo": "mistralai/Mistral-Nemo-Instruct-2407",
+      "family": "mistral",
+      "name": "Mistral Nemo 12B Instruct",
+      "aliases": [
+        "Mistral-Nemo-Instruct-2407",
+        "Mistral-Nemo"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "mixtral-8x7b",
+      "hfRepo": "mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "family": "mixtral",
+      "name": "Mixtral 8x7B Instruct",
+      "aliases": [
+        "Mixtral-8x7B-Instruct-v0.1"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": false,
+        "reasoning": false,
+        "vision": false
+      },
+      "_note": "Deliberately not aliased as bare 'Mixtral-8x7B'. Note that this does NOT prevent a match on that string: the display name 'Mixtral 8x7B Instruct' normalises to the same key, because the matcher strips 'instruct' so that sources omitting the suffix still match. RULER's Mixtral row links to the instruct weights, so the match it produces is correct \u2014 but by the name, not by this omission."
+    },
+    {
+      "id": "gemma-2-9b",
+      "hfRepo": "google/gemma-2-9b-it",
+      "family": "gemma2",
+      "name": "Gemma 2 9B Instruct",
+      "aliases": [
+        "gemma-2-9b-it"
+      ],
+      "license": {
+        "spdx": "GEMMA",
+        "commercialUse": "conditional",
+        "restrictions": "Gemma Terms of Use with a prohibited-use policy."
+      },
+      "capabilities": {
+        "toolCalling": false,
+        "reasoning": false,
+        "vision": false
+      },
+      "configMirror": "unsloth/gemma-2-9b-it",
+      "slidingWindowPattern": 2
+    },
+    {
+      "id": "llama-3.3-70b",
+      "hfRepo": "meta-llama/Llama-3.3-70B-Instruct",
+      "family": "llama3",
+      "name": "Llama 3.3 70B Instruct",
+      "aliases": [
+        "Llama-3.3-70B-Instruct",
+        "llama-3.3-70b-instruct"
+      ],
+      "license": {
+        "spdx": "LLAMA-3.3",
+        "commercialUse": "conditional",
+        "restrictions": "Llama 3.3 Community Licence: additional terms above 700M monthly active users."
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      },
+      "configMirror": "unsloth/Llama-3.3-70B-Instruct"
+    },
+    {
+      "id": "olmo-2-13b",
+      "hfRepo": "allenai/OLMo-2-1124-13B-Instruct",
+      "family": "olmo2",
+      "name": "OLMo 2 13B Instruct",
+      "aliases": [
+        "OLMo-2-1124-13B-Instruct"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": false,
         "reasoning": false,
         "vision": false
       }

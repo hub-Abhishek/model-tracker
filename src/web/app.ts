@@ -257,9 +257,16 @@ function ratingCell(m: TrackedModel): string {
     </div>`;
   }
 
+  // The number is shown beside the bar because a relative placing of 0 is a
+  // real result — Mistral Nemo genuinely has the worst measured long context
+  // of the models tracked here — and a zero-width bar is indistinguishable
+  // from no data at all.
   return `<div class="rating">
-    <div class="rbar" title="Placing relative to the other models tracked here">
-      <span class="rfill conf-${sum.confidence}" style="width:${sum.score.toFixed(0)}%"></span>
+    <div class="rrow-bar">
+      <div class="rbar" title="Placing relative to the other models tracked here, not an absolute score">
+        <span class="rfill conf-${sum.confidence}" style="width:${sum.score.toFixed(0)}%"></span>
+      </div>
+      <span class="rnum">${sum.score.toFixed(0)}</span>
     </div>
     <span class="rmeta">${sum.dimensions} dim · ${sum.sources} source${sum.sources === 1 ? '' : 's'}</span>
   </div>`;

@@ -14,6 +14,16 @@ import type { TrackedModel } from '../core/types.js';
  * tried and rejected: it silently attached "DeepSeek-R1-Distill-Qwen-32B"
  * scores to "Qwen3-32B". A missed match costs a blank cell and shows up in
  * the unmatched report; a wrong match corrupts the data invisibly.
+ *
+ * KNOWN RESIDUAL RISK, documented because it is easy to believe otherwise:
+ * `normaliseName` strips "instruct", so a base model and its instruct tune
+ * normalise to the SAME key. That is deliberate — sources routinely omit the
+ * suffix, and without it "Qwen2.5-Coder-32B" would not match our
+ * "Qwen2.5-Coder-32B-Instruct" — but it means base/instruct cannot be
+ * distinguished, and omitting a version-less alias does not prevent a match
+ * on that string if the display name reduces to it. Every match is therefore
+ * checked by hand against the source's own page before a refresh is accepted;
+ * the per-row `matchedAs` field exists for exactly that audit.
  */
 
 /** Lowercase, strip provider prefixes, punctuation and common decorations. */

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen2.5 3B Instruct</title>
+<meta name="claude:search" content="Hardware requirements and performance estimates for Qwen2.5 3B Instruct, a 3.09B dense open-weight language model. Shows which GPUs and Apple Silicon machines can run it, at what quantisation, how much memory it needs including KV cache, estimated tokens per second, published benchmark scores with sources, and which tasks it meets the requirements for. Licence other.">
+<link rel="canonical" href="https://hub-abhishek.github.io/model-tracker/models/qwen2.5-3b.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="model-tracker">
+<meta property="og:title" content="Qwen2.5 3B Instruct">
+<meta property="og:description" content="Will Qwen2.5 3B Instruct run on your machine? Memory needs, best quantisation and estimated speed across 10 GPUs and Macs, plus published benchmark scores.">
+<meta property="og:url" content="https://hub-abhishek.github.io/model-tracker/models/qwen2.5-3b.html">
+<meta name="twitter:card" content="summary">
+<meta name="description" content="Will Qwen2.5 3B Instruct run on your machine? Memory needs, best quantisation and estimated speed across 10 GPUs and Macs, plus published benchmark scores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+<style>.wrap { max-width: 1000px; }</style>
+
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav">
+  <a class="home" href="../index.html">Local LLM Fit Engine</a>
+  <a href="../models/index.html">Models</a>
+  <a href="../learn/index.html">Learn</a>
+  <a href="../map.html">Site map</a>
+</nav>
+<article>
+<p class="eyebrow">Model</p>
+<h1>Qwen2.5 3B Instruct</h1>
+<p class="lede">3.09B parameters, dense. Advertises 32k context. Licensed other.</p>
+<dl class="tiles"><div class="tile"><dt>Parameters</dt><dd>3.09B</dd><div class="sub">dense</div></div><div class="tile"><dt>Context (config)</dt><dd>32k</dd><div class="sub">max_position_embeddings</div></div><div class="tile"><dt>Context (measured)</dt><dd>not measured</dd><div class="sub">no source has tested this model</div></div><div class="tile"><dt>Q4_K_M weights</dt><dd>1.7 GB</dd><div class="sub">before any KV cache</div></div><div class="tile"><dt>Attention</dt><dd>36 global</dd><div class="sub">2 of 16 heads cached (GQA)</div></div><div class="tile"><dt>Licence</dt><dd>other</dd><div class="sub">commercial use: no</div></div></dl>
+
+<h2>Will it run?</h2>
+<table class="map">
+<thead><tr>
+  <th>Device</th><th>Best quant</th><th>Needs</th><th>Fit</th>
+  <th class="n">Tok/s</th><th>Feel</th><th class="n">Max context</th>
+</tr></thead>
+<tbody><tr>
+  <td>Apple M1 (8GB)</td>
+  <td>Q5_K_M</td>
+  <td>2.7 GB</td>
+  <td><span class="v v-comfortable">Comfortable</span></td>
+  <td class="n">19</td>
+  <td class="muted">usable</td>
+  <td class="n">32k</td>
+</tr>
+<tr>
+  <td>Apple M4 (16GB)</td>
+  <td>Q5_K_M</td>
+  <td>2.7 GB</td>
+  <td><span class="v v-comfortable">Comfortable</span></td>
+  <td class="n">34</td>
+  <td class="muted">interactive</td>
+  <td class="n">32k</td>
+</tr>
+<tr>
+  <td>Apple M4 Pro (48GB)</td>
+  <td>Q5_K_M</td>
+  <td>2.7 GB</td>
+  <td><span class="v v-comfortable">Comfortable</span></td>
+  <td class="n">77</td>
+  <td class="muted">instant</td>
+  <td class="n">32k</td>
+</tr>
+<tr>
+  <td>Apple M4 Max (128GB)</td>
+  <td>Q5_K_M</td>
+  <td>2.7 GB</td>
+  <td><span class="v v-comfortable">Comfortable</span></td>
+  <td class="n">154</td>
+  <td class="muted">instant</td>
+  <td class="n">32k</td>
+</tr>
+<tr>
+  <td>RTX 3060 12GB</td>
+  <td>Q5_K_M</td>
+  <td>2.7 GB</td>
+  <td><span class="v v-comfortable">Comfortable</span></td>
+  <td class="n">108</td>
+  <td class="muted">instant</td>
+  <td class="n">32k</td>
+</tr>
+<tr>
+  <td>RTX 4060 Ti 16GB</td>
+  <td>Q5_K_M</td>
+  <td>2.7 GB</td>
+  <td><span class="v v-comfortable">Comfortable</span></td>
+  <td class="n">87</td>
+  <td class="muted">instant</td>
+  <td class="n">32k</td>
+</tr>
+<tr>
+  <td>RTX 3090 24GB</td>
+  <td>Q5_K_M</td>
+  <td>2.7 GB</td>
+  <td><span class="v v-comfortable">Comfortable</span></td>
+  <td class="n">282</td>
+  <td class="muted">instant</td>
+  <td class="n">32k</td>
+</tr>
+<tr>
+  <td>RTX 4090 24GB</td>
+  <td>Q5_K_M</td>
+  <td>2.7 GB</td>
+  <td><span class="v v-comfortable">Comfortable</span></td>
+  <td class="n">304</td>
+  <td class="muted">instant</td>
+  <td class="n">32k</td>
+</tr>
+<tr>
+  <td>RTX 5090 32GB</td>
+  <td>Q5_K_M</td>
+  <td>2.7 GB</td>
+  <td><span class="v v-comfortable">Comfortable</span></td>
+  <td class="n">540</td>
+  <td class="muted">instant</td>
+  <td class="n">32k</td>
+</tr>
+<tr>
+  <td>Desktop CPU, DDR5-6000 dual channel (32GB)</td>
+  <td>Q5_K_M</td>
+  <td>2.6 GB</td>
+  <td><span class="v v-comfortable">Comfortable</span></td>
+  <td class="n">21</td>
+  <td class="muted">usable</td>
+  <td class="n">32k</td>
+</tr></tbody>
+</table>
+<p class="note">At 8k context, f16 KV cache, llama.cpp. &ldquo;Best quant&rdquo;
+is the cheapest option in the highest quality tier that fits. Speed is modelled from device
+bandwidth, not measured, and runs optimistic on large GPUs.</p>
+
+<h2>Memory</h2>
+<div class="two-col">
+<div>
+<h3>Weights by quantisation</h3>
+<table class="map"><thead><tr><th>Quant</th><th class="n">Size</th><th>Quality</th></tr></thead>
+<tbody><tr><td>Q8_0</td><td class="n">3.1 GB</td><td class="muted">near-lossless</td></tr><tr><td>Q6_K</td><td class="n">2.4 GB</td><td class="muted">near-lossless</td></tr><tr><td>Q5_K_M</td><td class="n">2.0 GB</td><td class="muted">near-lossless</td></tr><tr><td>Q4_K_M</td><td class="n">1.7 GB</td><td class="muted">good</td></tr><tr><td>IQ4_XS</td><td class="n">1.5 GB</td><td class="muted">good</td></tr><tr><td>Q3_K_M</td><td class="n">1.4 GB</td><td class="muted">degraded</td></tr></tbody></table>
+</div>
+<div>
+<h3>KV cache by context</h3>
+<table class="map"><thead><tr><th>Context</th><th class="n">f16</th><th class="n">q8_0</th></tr></thead>
+<tbody><tr><td>2k</td>
+<td class="n">72 MB</td>
+<td class="n">36 MB</td></tr><tr><td>8k</td>
+<td class="n">288 MB</td>
+<td class="n">144 MB</td></tr><tr><td>32k</td>
+<td class="n">1.1 GB</td>
+<td class="n">576 MB</td></tr></tbody></table>
+<p class="note">Add the cache to the weights. Quantising the cache to q8_0 roughly halves it
+at little quality cost, and is usually the cheapest way to make a long context fit.</p>
+</div>
+</div>
+
+<h2>Published scores</h2>
+<p class="empty-state"><strong>No published scores yet.</strong> No source in our registry has tested this model. That means unrated, not poor — see the benchmark guide for why coverage of small open models is thin.</p>
+
+<h2>Suitable tasks</h2>
+<table class="map">
+<thead><tr><th>Task</th><th>On an RTX 4090</th><th>Reason</th></tr></thead>
+<tbody><tr>
+  <td><a href="../learn/tasks.html#coding-agent">Coding agent</a></td>
+  <td><span class="v v-comfortable">Meets requirements</span></td>
+  <td class="muted">Supports tool calling</td>
+</tr>
+<tr>
+  <td><a href="../learn/tasks.html#inline-completion">Inline code completion</a></td>
+  <td><span class="v v-comfortable">Meets requirements</span></td>
+  <td class="muted">Holds 8k context on this device</td>
+</tr>
+<tr>
+  <td><a href="../learn/tasks.html#chat-assistant">General chat assistant</a></td>
+  <td><span class="v v-comfortable">Meets requirements</span></td>
+  <td class="muted">Holds 8k context on this device</td>
+</tr>
+<tr>
+  <td><a href="../learn/tasks.html#rag-qa">Document question answering</a></td>
+  <td><span class="v v-comfortable">Meets requirements</span></td>
+  <td class="muted">Holds 32k context on this device</td>
+</tr>
+<tr>
+  <td><a href="../learn/tasks.html#structured-extraction">Structured extraction</a></td>
+  <td><span class="v v-comfortable">Meets requirements</span></td>
+  <td class="muted">Holds 16k context on this device</td>
+</tr>
+<tr>
+  <td><a href="../learn/tasks.html#long-summarisation">Long document summarisation</a></td>
+  <td><span class="v v-wont-run">No</span></td>
+  <td class="muted">Supports only 32k context; this task needs 64k</td>
+</tr>
+<tr>
+  <td><a href="../learn/tasks.html#reasoning-math">Reasoning and maths</a></td>
+  <td><span class="v v-wont-run">No</span></td>
+  <td class="muted">No reasoning mode</td>
+</tr>
+<tr>
+  <td><a href="../learn/tasks.html#creative-writing">Creative writing</a></td>
+  <td><span class="v v-comfortable">Meets requirements</span></td>
+  <td class="muted">Holds 16k context on this device</td>
+</tr>
+<tr>
+  <td><a href="../learn/tasks.html#vision-documents">Images and documents</a></td>
+  <td><span class="v v-wont-run">No</span></td>
+  <td class="muted">Text only — cannot read images</td>
+</tr>
+<tr>
+  <td><a href="../learn/tasks.html#multilingual">Non-English work</a></td>
+  <td><span class="v v-comfortable">Meets requirements</span></td>
+  <td class="muted">Holds 16k context on this device</td>
+</tr></tbody></table>
+<p class="note">Hard requirements only — tool calling, image input, context the model
+supports and the card can hold, and a latency floor. Meeting them is not a judgement
+about quality, which mostly has not been measured.</p>
+
+<h2>Details</h2>
+<table class="map"><tbody>
+<tr><td>Family</td><td>qwen2.5</td></tr>
+<tr><td>HuggingFace</td><td><a href="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct">Qwen/Qwen2.5-3B-Instruct</a></td></tr>
+<tr><td>Released</td><td>2024-09-17</td></tr>
+<tr><td>Layers</td><td>36</td></tr>
+<tr><td>Hidden size</td><td>2048</td></tr>
+<tr><td>Attention heads</td><td>16 (2 KV, head dim 128)</td></tr>
+<tr><td>Vocabulary</td><td>151,936</td></tr>
+<tr><td>Capabilities</td><td>tool calling</td></tr>
+<tr><td>Quantisations seen</td><td><code>f16</code> <code>iq4_xs</code> <code>q2_k</code> <code>q3_k_m</code> <code>q3_k_s</code> <code>q4_k_m</code> <code>q4_k_s</code> <code>q5_k_m</code> <code>q5_k_s</code> <code>q6_k</code> <code>q8_0</code></td></tr>
+<tr><td>Licence</td><td>other — Qwen Research Licence: research and non-commercial use only. Its 7B, 14B and 32B siblings are Apache-2.0; this size is not.</td></tr>
+<tr><td>Also known as</td><td class="muted">Qwen2.5-3B-Instruct</td></tr>
+<tr><td>Data refreshed</td><td>2026-12-08</td></tr>
+</tbody></table>
+</article>
+<footer>
+  <p>Part of <a href="../index.html">model-tracker</a>, an open database of
+  locally runnable language models. Memory figures are computed from each
+  model's architecture; speed is modelled from device bandwidth and is not
+  measured.</p>
+  <p><a href="https://github.com/hub-abhishek/model-tracker">Source on GitHub</a> ·
+  <a href="https://hub-abhishek.github.io/model-tracker/data/models.json">open data</a> ·
+  code Apache-2.0, data CC BY 4.0</p>
+</footer>
+</div>
+</body>
+</html>

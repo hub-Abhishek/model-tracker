@@ -29,6 +29,11 @@ interface RegistryEntry {
   activeParams?: { value: number; source: string };
   /** Ungated re-upload to read config.json from when the canonical repo is gated. */
   configMirror?: string;
+  /**
+   * One global attention layer every N, for families whose config states a
+   * sliding window but not the pattern. Cite the source in the registry.
+   */
+  slidingWindowPattern?: number;
 }
 
 export interface RefreshReport {
@@ -96,7 +101,11 @@ export async function refreshModels(opts: FetchOpts & { out?: string } = {}): Pr
       }
       void archSource;
 
-      const { arch, missing, warnings } = archFromConfig(cfg, info.safetensors?.total);
+      const { arch, missing, warnings } = archFromConfig(
+        cfg,
+        info.safetensors?.total,
+        entry.slidingWindowPattern,
+      );
       for (const w of warnings) report.warnings.push({ id: entry.id, warning: w });
       if (!arch) throw new Error(`config missing required fields: ${missing.join(', ')}`);
 
