@@ -100,7 +100,7 @@
   <td>2.6 GB</td>
   <td><span class="v v-comfortable">Comfortable</span></td>
   <td class="n">295</td>
-  <td class="muted">instant</td>
+  <td class="muted"><span class="badge warn">unvalidated</span></td>
   <td class="n">40k</td>
 </tr>
 <tr>
@@ -109,7 +109,7 @@
   <td>2.6 GB</td>
   <td><span class="v v-comfortable">Comfortable</span></td>
   <td class="n">318</td>
-  <td class="muted">instant</td>
+  <td class="muted"><span class="badge warn">unvalidated</span></td>
   <td class="n">40k</td>
 </tr>
 <tr>
@@ -118,7 +118,7 @@
   <td>2.6 GB</td>
   <td><span class="v v-comfortable">Comfortable</span></td>
   <td class="n">565</td>
-  <td class="muted">instant</td>
+  <td class="muted"><span class="badge warn">unvalidated</span></td>
   <td class="n">40k</td>
 </tr>
 <tr>
@@ -133,7 +133,10 @@
 </table>
 <p class="note">At 8k context, f16 KV cache, llama.cpp. &ldquo;Best quant&rdquo;
 is the cheapest option in the highest quality tier that fits. Speed is modelled from device
-bandwidth, not measured, and runs optimistic on large GPUs.</p>
+bandwidth, not measured, and runs optimistic on large GPUs. A row marked
+<span class="badge warn">unvalidated</span> is past the range the model holds for: decode is
+treated as bandwidth-bound, which stops being true for very small models, where per-token
+overhead takes over and is not modelled.</p>
 
 <h2>Memory</h2>
 <div class="two-col">

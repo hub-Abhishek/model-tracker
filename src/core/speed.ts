@@ -128,6 +128,12 @@ export function estimateSpeed(q: SpeedQuery): SpeedEstimate {
     prefillTps,
     ttftSeconds,
     confidence: 'modelled',
+    // Disclosed, not corrected. Below roughly 1-2B parameters the per-token
+    // floor — kernel launches, sampling, sequential layer dependency —
+    // dominates the bandwidth term, and none of it is modelled here. Capping
+    // the figure would mean choosing a floor we have not measured, so instead
+    // the caller is told the estimate has left the range the model is good for.
+    beyondValidatedRange: decodeTps > engine.validatedCeilingTps,
     residentFraction,
   };
 }

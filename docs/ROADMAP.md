@@ -25,7 +25,8 @@ done from a session.
 | Rating sources registered | 11; **3 automated**, 6 need an agent, 1 cannot be automated |
 | Pages published | 46 |
 | Tests | 116, plus `verify` over 3672 fit cells |
-| Speed figures | all modelled, **none measured** |
+| Speed figures | all modelled, **none measured**; below ~1-2B the model does not hold and says so |
+| Smallest model tracked | 1.24B — the sub-1B tier is absent |
 
 The two honest weak points: **most models have no quality data**, and **no
 speed figure has been checked against a real machine**.
@@ -95,32 +96,54 @@ agent reading the rendered page. LMArena cannot be automated at all — both
 `lmarena.ai` and `arena.ai` answer automated requests with a Cloudflare
 challenge — so it needs a browser and manual entry.
 
-### 3. Speed calibration *(deferred by the owner)*
+### 3. Speed calibration *(deferred by the owner — but now blocking the small-model tier)*
 
 Every tokens/s figure is modelled from theoretical peak bandwidth and runs
 optimistic, measurably so on large dies: we predict ~61 tok/s for an RTX 5090
-on a 32B Q4 against reported 40-55. LocalScore and modelfit.io have the data.
-`/calibrate-speed` is written for it.
+on a 32B Q4 against reported 40-55.
+
+It is worse than optimistic below ~1-2B parameters, where the bandwidth-bound
+assumption fails outright: unbounded, the formula predicts over 3000 tok/s for
+a 270M model on a 4090. Those estimates are now flagged **unvalidated** rather
+than capped to an invented floor, but the tier cannot be served properly until
+there is a real per-token overhead term — and that needs measurements.
+
+The cheapest unblock is one run on the owner's M4 Pro 24GB (see § Open
+questions). LocalScore and modelfit.io cover GPUs.
+
+### 4. Small models (sub-1B to 3B) — *proposed, not started*
+
+Qwen3-0.6B has over 10 million downloads, more than most models we track, and
+the smallest thing in our registry is 1.24B. Three pieces of work, in order:
+
+1. The speed floor above — without it the tier's headline numbers are absurd.
+2. Add the models: Qwen3-0.6B, Gemma 3 270M, SmolLM2-360M, SmolLM3-3B,
+   LFM2-350M/1.2B, Granite 4.0 350M. All verified to exist with real parameter
+   counts and licences.
+3. **Devices are the bigger gap.** Small models exist to run on phones,
+   Raspberry Pis, CPU-only boxes and in the browser; we have one generic CPU
+   entry and nothing else. A 270M model's whole point is hardware we do not
+   model.
 
 ---
 
 ## Later
 
-5. **&ldquo;New this week&rdquo; view.** A fit engine is consulted once per
+6. **&ldquo;New this week&rdquo; view.** A fit engine is consulted once per
    hardware purchase; a freshness feed is what creates repeat visits. Cheap now
    that `releasedAt` is ingested.
-6. **More devices.** Now the weakest axis relative to models: 36 entries skip most laptop GPUs, older generations and
+7. **More devices.** Now the weakest axis relative to models: 36 entries skip most laptop GPUs, older generations and
    non-Apple ARM. Laptop variants throttle and are not modelled separately.
-7. **`HF_TOKEN`** *(owner)*. Six models read their architecture from ungated
+8. **`HF_TOKEN`** *(owner)*. Six models read their architecture from ungated
    mirrors. It works; a token removes the indirection.
-8. **Crowdsourced tokens/s.** Would make speed `measured` rather than
+9. **Crowdsourced tokens/s.** Would make speed `measured` rather than
    `modelled`. Needs storage, moderation and a gaming-resistant design — a
    product decision, not a task.
-9. **Quantised-precision evaluations.** The biggest gap in public benchmarking
+10. **Quantised-precision evaluations.** The biggest gap in public benchmarking
    for local use: every published score is full precision and nobody measures
    what Q4 costs. Running these ourselves is a project of its own.
-10. **Vision-tower memory.** Multimodal footprints are a lower bound.
-11. **Multi-GPU.** Not modelled. Two 3090s are not a 48GB device.
+11. **Vision-tower memory.** Multimodal footprints are a lower bound.
+12. **Multi-GPU.** Not modelled. Two 3090s are not a 48GB device.
 
 ---
 
@@ -129,10 +152,14 @@ on a 32B Q4 against reported 40-55. LocalScore and modelfit.io have the data.
 1. **Privacy.** Now being handled — see `docs/HOSTING.md` § Keeping it private.
    A private repository does **not** give a private site; Pages sites are
    public on every plan below Enterprise Cloud.
-2. **Enable the weekly agent workflow?** Costs money per run and needs
+2. **Two or three Ollama runs on your M4 Pro?** Now the highest-value thing
+   available, because it anchors both the general optimism and the small-model
+   floor. `ollama run --verbose llama3.2:1b` prints an eval rate; predictions
+   to compare against are in the session notes.
+3. **Enable the weekly agent workflow?** Costs money per run and needs
    `ANTHROPIC_API_KEY` in repository secrets. The nightly refresh is free and
    independent of it.
-3. **Should the learning section accept outside contributions?** It is prose,
+4. **Should the learning section accept outside contributions?** It is prose,
    so it needs an editorial line if others write it.
 
 ---
@@ -156,6 +183,7 @@ on a 32B Q4 against reported 40-55. LocalScore and modelfit.io have the data.
 | 2026-12-07 | **One roadmap file, not a separate backlog** — move pending items to GitHub Issues once the repo is pushed | A second markdown file is a second thing to keep in sync, with no gain while there is one maintainer. Issues earn their place when there is a repo, because they link to PRs and the nightly workflow can reference them; a file cannot. Decisions and rejected ideas stay here either way — those are narrative, and Issues are bad at narrative. |
 | 2026-12-07 | **Site map generated by scanning the built site**, not hand-written | A hand-kept map is wrong within two commits. Also covers the repository layout, grouped by who may edit each file. |
 | 2026-12-07 | **Effective context is a capability, not a rating** — own file, consumed by the fit engine and task matcher | It changes advice rather than being ranked. Also means absence reads as "unmeasured" rather than as a score of zero. |
+| 2026-12-22 | **Where the speed model stops holding is disclosed, not capped** | Unbounded it predicts >3000 tok/s for a 270M model. Capping would mean choosing a per-token floor nobody has measured — inventing a number to hide a known one. Each engine declares `validatedCeilingTps` and anything above it is labelled unvalidated. |
 | 2026-12-07 | **The layering rules are tested, not just documented** (`src/__tests__/architecture.test.ts`) | A written rule is worth little: the core test suite already imported an ingest module, which imports `node:fs`, and every test still passed. The test asserts `src/core` has no `node:` import, no `fetch`, no `process.env` and no outward dependency, and that `src/web` does not reimplement the maths. |
 | 2026-12-07 | **An ambiguous `sliding_window` is modelled as no sliding window**, with the pattern stated in the registry where known | A bare window with no pattern means "all layers" for Mistral v0.1 but 1:1 alternating for Gemma 2. Assuming all-windowed understates Gemma 2's KV cache by about a third — the direction that promises a fit which does not exist. |
 | 2026-12-07 | **The site's base URL lives in `scripts/site-config.ts`**, and `check:links` asserts the hand-written `index.html` agrees | One definition, enforced by a check rather than by indirection. A hand-written page cannot import a module, so the alternative was silent rot. |

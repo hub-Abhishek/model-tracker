@@ -92,7 +92,40 @@ inconsistently specified across vendors (dense vs sparse, with or without
 tensor cores), and on a `prefillEfficiency` factor that is a rough guess.
 **Trust decode; treat TTFT as an order-of-magnitude hint.**
 
-## 4. The offload model is directionally right but crude
+## 4. The speed model does not hold for very small models
+
+**Impact: severe below ~1-2B parameters. Disclosed on the site, not corrected.**
+
+Decode is modelled as memory-bandwidth-bound, which is right from a few
+billion parameters upward. It is wrong for the sub-billion tier, where the
+per-token floor dominates: kernel launch latency, sampling, and the fact that
+layers must run sequentially. None of that is modelled.
+
+Unbounded, the formula produces figures that single-stream decode cannot
+reach:
+
+| Model shape | Device | Predicted |
+|---|---|---|
+| ~270M | RTX 4090 | **3186 tok/s** |
+| ~270M | Apple M4 Pro | 805 tok/s |
+| ~750M | RTX 4090 | 911 tok/s |
+
+It also goes non-monotonic in a revealing way: a 750M model and a 1.24B model
+predict almost the same rate, because at 4k context the KV cache term swamps
+the difference in weights.
+
+Rather than cap these to an invented floor, each engine declares a
+`validatedCeilingTps` in `data/engines.json` and any estimate above it is
+flagged `beyondValidatedRange` and labelled **unvalidated** in the UI. The
+ceiling is a round bound, chosen because single-stream local rates above ~200
+tok/s are rarely reported — it is a disclosure threshold, not a measurement.
+
+Fixing this properly needs two things: a real per-token overhead term, and
+measurements to set it from. It is the strongest argument for doing the
+deferred speed calibration, and the reason small models cannot be tracked
+credibly until it is done.
+
+## 5. The offload model is directionally right but crude
 
 `effectiveBandwidthGBs` correctly makes partial offload fall off a cliff
 rather than degrade linearly, which is the behaviour that matters. But it
@@ -100,7 +133,7 @@ assumes a clean split of weights by fraction, ignores which specific layers
 land where, ignores whether the KV cache itself got evicted, and uses a
 single derated PCIe figure rather than the real link width and generation.
 
-## 5. Activation/scratch memory is the weakest term
+## 6. Activation/scratch memory is the weakest term
 
 `overheadBytes` uses `4 x hiddenSize x context x 2 bytes` plus a per-engine
 constant. The shape is right — it scales with hidden size and context, as
@@ -108,7 +141,7 @@ llama.cpp's compute buffer does — but the multiplier is fitted by eye. It is
 isolated in one small function precisely so a real measurement can correct it
 without touching anything else.
 
-## 6. Device figures are vendor specifications
+## 7. Device figures are vendor specifications
 
 Bandwidth and memory come from spec sheets, not measurement. Real achievable
 bandwidth is lower, which is what `decodeEfficiency` absorbs. Laptop variants
@@ -117,12 +150,12 @@ of the same chip thermally throttle and are not separately modelled.
 `memoryUsableFraction` is an estimate of OS overhead, and on Apple Silicon it
 approximates a limit the user can actually change (`iogpu.wired_limit_mb`).
 
-## 7. Multi-GPU is not modelled at all
+## 8. Multi-GPU is not modelled at all
 
 Single device only. Two 3090s are not a 48GB device: tensor parallelism adds
 interconnect costs this model has no concept of.
 
-## 8. Coverage
+## 9. Coverage
 
 The seed dataset stops at models released up to mid-2026 and was entered by
 hand. Anything newer must come from the ingest pipeline. The device list is

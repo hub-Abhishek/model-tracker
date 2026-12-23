@@ -320,7 +320,13 @@ function renderRows(rows: Row[], budget: Bytes, matches: Map<string, MatchResult
     .map((r) => {
       const v = r.fit.verdict;
       const tps = v === 'wont-run' ? '—' : r.fit.speed.decodeTps.toFixed(0);
-      const feel = v === 'wont-run' ? '' : usabilityBand(r.fit.speed.decodeTps);
+      // An estimate past the engine's validated ceiling is extrapolation, so
+      // it is labelled in the cell rather than only in the detail panel.
+      const feel = v === 'wont-run'
+        ? ''
+        : r.fit.speed.beyondValidatedRange
+          ? '<abbr title="Beyond the range the speed model is validated for: per-token overhead dominates below roughly 1-2B parameters and is not modelled.">unvalidated</abbr>'
+          : usabilityBand(r.fit.speed.decodeTps);
       const params = (r.model.arch.params / 1e9).toFixed(1);
       const active = r.model.isMoe ? ` · ${(r.model.arch.activeParams / 1e9).toFixed(1)}B active` : '';
       return `<tr data-id="${r.model.id}" tabindex="0" role="button"

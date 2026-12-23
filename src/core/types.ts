@@ -180,6 +180,13 @@ export interface Engine {
   baseOverhead: Bytes;
   /** Quant families this engine can load. */
   quantFamilies: Quant['family'][];
+  /**
+   * Decode rate above which our model is extrapolating rather than
+   * predicting. See the note in data/engines.json: the bandwidth-bound
+   * assumption fails for very small models, where per-token overhead
+   * dominates and is not modelled.
+   */
+  validatedCeilingTps: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -221,6 +228,13 @@ export interface SpeedEstimate {
    * measurement behind it for this device/model pair.
    */
   confidence: 'measured' | 'calibrated' | 'modelled';
+  /**
+   * True when `decodeTps` exceeds the engine's validated ceiling, i.e. the
+   * bandwidth-bound assumption no longer holds and the figure is an
+   * extrapolation. Shown rather than silently capped, because capping to an
+   * unmeasured floor would be inventing a number.
+   */
+  beyondValidatedRange: boolean;
   /** Fraction of the model resident in fast memory. 1 = fully on GPU. */
   residentFraction: number;
 }

@@ -144,6 +144,15 @@ export function computeFit(q: FitQuery): FitResult {
     );
   }
 
+  if (speed.beyondValidatedRange) {
+    notes.push(
+      `The speed estimate above (${speed.decodeTps.toFixed(0)} tokens/s) is beyond the range this ` +
+        `model is validated for. Decode is treated as memory-bandwidth-bound, which stops holding for ` +
+        `very small models: per-token overhead takes over and is not modelled. Read it as "very fast", ` +
+        'not as a figure.',
+    );
+  }
+
   // The warning this project exists to be able to give: you can afford the
   // memory, and the model still cannot use the context.
   if (q.effectiveContext !== undefined && context > q.effectiveContext) {

@@ -172,3 +172,45 @@ describe('usabilityBand', () => {
     expect(usabilityBand(2)).toBe('painful');
   });
 });
+
+describe('validity range', () => {
+  // The bandwidth-bound assumption fails for very small models: unbounded, the
+  // formula predicted over 3000 tok/s for a 270M model on an RTX 4090, which
+  // single-stream decode cannot reach. The estimate is flagged rather than
+  // capped, because capping needs a floor nobody has measured.
+  const tiny: ModelArch = {
+    params: 268e6, activeParams: 268e6, layers: 18, hiddenSize: 640,
+    attnHeads: 4, kvHeads: 1, headDim: 256, vocabSize: 262144, maxContext: 32768,
+  };
+
+  it('flags an estimate past the engine ceiling', () => {
+    const s = estimateSpeed({
+      arch: tiny, quant: q4, device: getDevice('rtx-4090-24gb'), engine: cuda, context: 4096,
+    });
+    expect(s.decodeTps).toBeGreaterThan(cuda.validatedCeilingTps);
+    expect(s.beyondValidatedRange).toBe(true);
+  });
+
+  it('does not flag a model in the range the bands were checked against', () => {
+    // The real-world anchors earlier in this file all sit below the ceiling,
+    // so none of them should be marked as extrapolation.
+    for (const [id, deviceId] of [
+      ['mistral-7b-v0.3', 'rtx-3070-8gb'],
+      ['qwen3-8b', 'apple-m4-pro-48gb'],
+      ['qwen3-32b', 'rtx-5090-32gb'],
+    ] as const) {
+      const device = getDevice(deviceId);
+      const engine = device.vendor === 'apple' ? metal : cuda;
+      const s = estimateSpeed({ arch: arch(id), quant: q4, device, engine, context: 4096 });
+      expect(s.beyondValidatedRange, `${id} on ${deviceId}`).toBe(false);
+    }
+  });
+
+  it('still reports the number, so the flag is a caveat and not a cap', () => {
+    const s = estimateSpeed({
+      arch: tiny, quant: q4, device: getDevice('rtx-4090-24gb'), engine: cuda, context: 4096,
+    });
+    expect(Number.isFinite(s.decodeTps)).toBe(true);
+    expect(s.decodeTps).toBeGreaterThan(1000);
+  });
+});

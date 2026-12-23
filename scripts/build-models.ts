@@ -101,7 +101,13 @@ function runTable(m: TrackedModel): string {
   <td>${esc(formatBytes(fit.memory.total))}</td>
   <td><span class="v v-${fit.verdict}">${esc(VERDICT_LABEL[fit.verdict] ?? fit.verdict)}</span></td>
   <td class="n">${runs ? fit.speed.decodeTps.toFixed(0) : '—'}</td>
-  <td class="muted">${runs ? esc(usabilityBand(fit.speed.decodeTps)) : ''}</td>
+  <td class="muted">${
+    !runs
+      ? ''
+      : fit.speed.beyondValidatedRange
+        ? '<span class="badge warn">unvalidated</span>'
+        : esc(usabilityBand(fit.speed.decodeTps))
+  }</td>
   <td class="n">${runs ? esc(formatContext(fit.maxContextInMemory)) : '—'}</td>
 </tr>`;
   }).join('\n');
@@ -115,7 +121,10 @@ function runTable(m: TrackedModel): string {
 </table>
 <p class="note">At ${formatContext(REFERENCE_CONTEXT)} context, f16 KV cache, llama.cpp. &ldquo;Best quant&rdquo;
 is the cheapest option in the highest quality tier that fits. Speed is modelled from device
-bandwidth, not measured, and runs optimistic on large GPUs.</p>`;
+bandwidth, not measured, and runs optimistic on large GPUs. A row marked
+<span class="badge warn">unvalidated</span> is past the range the model holds for: decode is
+treated as bandwidth-bound, which stops being true for very small models, where per-token
+overhead takes over and is not modelled.</p>`;
 }
 
 function memoryTables(m: TrackedModel): string {
