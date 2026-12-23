@@ -68,6 +68,7 @@ ${o.head ?? ''}
 <nav class="topnav">
   <a class="home" href="${up}index.html">Local LLM Fit Engine</a>
   <a href="${up}models/index.html">Models</a>
+  <a href="${up}learn/start-here.html">Start here</a>
   <a href="${up}learn/index.html">Learn</a>
   <a href="${up}map.html">Site map</a>
 </nav>

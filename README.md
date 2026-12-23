@@ -142,15 +142,27 @@ Benchmark literacy is most of what someone needs to use this data well, so it
 ships with the data. Half the section is generated from the dataset, so the
 guidance cannot drift from what the engine uses.
 
+It is arranged as a **path rather than a pile**, in four stages — get oriented,
+work out what fits, judge quality honestly, choose for your job — because a
+newcomer's problem is not missing information but ordering: the vocabulary
+normally arrives before the reason for it. Each article declares its stage in
+frontmatter and the reading order is generated from that, so the path on
+[Start here](site/learn/start-here.html) and on the index cannot drift from the
+articles that exist. An article declaring no stage fails the build rather than
+becoming an orphan page nothing links to.
+
+- **[Start here](site/learn/start-here.html)** — the path, for someone who has
+  not run a model locally before.
 - **[Which benchmark means what](site/learn/benchmarks.html)** — generated from
-  `data/benchmarks.json`. All 20 benchmarks, grouped by whether they tell you
-  anything about a model you can actually run, each with what it does *not*
+  `data/benchmarks.json`. Every benchmark we track, grouped by whether it tells
+  you anything about a model you can actually run, each with what it does *not*
   measure.
 - **[Matching a model to a job](site/learn/tasks.html)** — generated from
   `data/profiles.json`.
-- Five hand-written explainers: reading a benchmark score, which benchmarks
-  matter locally, what the quantisation labels mean, why context costs memory,
-  and a curated list of free resources.
+- Eight hand-written explainers: what running a model locally means, running
+  your first one, what the quantisation labels mean, why context costs memory,
+  reading a benchmark score, which benchmarks matter locally, and a curated
+  list of free resources.
 
 The opinionated claim, in one line: **the famous benchmarks are useless for
 picking a local model** — MMLU and HumanEval are saturated, AIME and SWE-bench

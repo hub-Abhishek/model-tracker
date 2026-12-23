@@ -74,7 +74,7 @@ harness) is designed but unbuilt and is the highest-value work available —
 | Ratings held | 58, across 12 models (8 with independent scores) — **30 of 42 have none** |
 | Effective-context measurements | 7; 5 vendor-reported, 2 independent |
 | Rating sources registered | 11; **3 automated**, 6 need an agent, 1 cannot be automated |
-| Pages published | 54 |
+| Pages published | 57 |
 | Tests | 130, plus `verify` over the whole fit matrix |
 | Speed figures | all modelled, **none measured**; below ~1-2B the model does not hold and says so |
 | Smallest model tracked | 268M (Gemma 3 270M, FunctionGemma 270M) |
@@ -94,6 +94,14 @@ notes; quantisation recommendation that optimises for quality tier then speed.
 `config.json`, with an ungated-mirror fallback; quant discovery; strict
 name matching; diff reporting on every refresh; `verify` as the gate between a
 bad refresh and a wrong site.
+
+**Learning section.** Eight hand-written explainers plus two references
+generated from the dataset, arranged as a four-stage path (get oriented · work
+out what fits · judge quality honestly · choose for your job) with
+`learn/start-here.html` as the entry point, linked from the engine's own header
+and the global nav. The stage listings and reading order are generated from
+each article's frontmatter; `build:learn` refuses an article that declares no
+stage, because an orphan page has no broken link for `check:links` to find.
 
 **Ratings.** 11 sources registered with `independent` and
 `contaminationResistant` as first-class fields. EvalPlus, Aider Polyglot and
@@ -282,6 +290,7 @@ the smallest thing in our registry is 1.24B. Three pieces of work, in order:
 | 2026-12-07 | Task matching: **hard requirements decide, ratings only reorder** | Capability flags and the fit engine are reliable; ratings are sparse. A per-profile weighted score would be mostly invented. |
 | 2026-12-07 | Verdict word is **`measured`**, not `recommended` | Having been measured is not being good. The old label marked Gemma 3 27B "recommended" for coding agents on the strength of an Aider score of 4.9%. |
 | 2026-12-07 | **Learning section** as static pages, half generated from the dataset | Benchmark guidance must never drift from the data the engine uses. Separate pages, not tabs, because search is how people arrive. |
+| 2026-12-22 | The learning section is a **staged path**, generated from each article's `stage:` frontmatter | A newcomer's problem is ordering, not missing information. Generating the order means the path on Start here and on the index cannot disagree with the articles that exist, and an article with no stage fails the build instead of becoming a page nothing links to. |
 | 2026-12-22 | Refuse **looped / recurrent-depth** architectures outright, as with hybrids | `num_loops: 2` makes the KV cache and the bytes read per token double what `num_hidden_layers` says, and the config is otherwise indistinguishable from a plain transformer. Approximating it would understate footprint and overstate speed at the same time. |
 | 2026-12-22 | Pick small models by **download and like counts**, not by vendor novelty | The tier is full of near-identical sizes; attention is the only signal available that reflects what people actually run. Narrow-purpose models qualify on the same basis as general ones. |
 | 2026-12-22 | `scripts/demo.ts` reads the **generated dataset**, not `data/models.seed.json` | Five documents send you to the demo to sanity-check a newly added model, and reading the pinned fixture meant a new model could never appear there. The fixture's job is to pin tests, not to describe the dataset. |

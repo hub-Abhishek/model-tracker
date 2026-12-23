@@ -1,7 +1,8 @@
 ---
 title: Free resources worth your time
 summary: Leaderboards, tools and reading that are genuinely free and genuinely useful.
-order: 5
+order: 99
+stage: choose
 ---
 
 Everything here is free to use without an account. Where a source has a bias

@@ -1,7 +1,8 @@
 ---
 title: What the quantisation labels actually mean
 summary: Why Q4_K_M is not 4 bits, which levels are safe, and what degrades first.
-order: 3
+order: 30
+stage: fit
 ---
 
 Quantisation stores each weight in fewer bits so the model fits in less memory.

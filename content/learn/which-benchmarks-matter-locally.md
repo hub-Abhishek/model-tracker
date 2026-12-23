@@ -1,7 +1,8 @@
 ---
 title: Which benchmarks matter for local models
 summary: The famous ones mostly do not. Here is what actually predicts whether a small model will work for you.
-order: 2
+order: 70
+stage: judge
 ---
 
 Most benchmark coverage is written about frontier models, where the interesting

@@ -217,7 +217,7 @@ explaining why; please keep them.
 | A rating source | `data/sources.json`, plus an adapter in `src/ingest/ratings.ts` if it is machine-readable | `npm run refresh:ratings` |
 | A benchmark description | `data/benchmarks.json` | `npm run build:learn` — the glossary page regenerates |
 | A task profile | `data/profiles.json` | `npm run build` |
-| An article | `content/learn/*.md` with frontmatter | `npm run build:learn` |
+| An article | `content/learn/*.md` with frontmatter, including `stage:` | `npm run build:learn` — it refuses an article with no known stage |
 | A page type | a generator in `scripts/`, using `scripts/shell.ts` | add it to the `build` script |
 
 ---

@@ -130,6 +130,13 @@ h1 {
   text-wrap: balance;
 }
 .lede { margin: 0; max-width: 62ch; color: var(--ink-2); font-size: 16px; }
+/* Pointer for someone who has not run a model before. The engine's own output
+   is unreadable without the vocabulary, so the path has to be visible here. */
+.newcomer {
+  margin: 14px 0 0; font-size: 14.5px; color: var(--ink-2);
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+}
+.newcomer a { color: var(--accent); font-weight: 600; }
 
 /* ---------- controls ---------- */
 .panel {
@@ -491,6 +498,7 @@ footer a { color: var(--accent); }
 <nav class="topnav">
   <span class="home">Local LLM Fit Engine</span>
   <a href="./models/index.html">Models</a>
+  <a href="./learn/start-here.html">Start here</a>
   <a href="./learn/index.html">Learn</a>
   <a href="./learn/benchmarks.html">Benchmark guide</a>
   <a href="./learn/tasks.html">Tasks</a>
@@ -504,6 +512,11 @@ footer a { color: var(--accent); }
     Memory footprints computed from each model's architecture, generation speed
     modelled from your device's memory bandwidth. Pick your hardware and the
     context length you need.
+  </p>
+  <p class="newcomer">
+    <span>New to this?</span>
+    <a href="./learn/start-here.html">Start here</a>
+    <span>— a four-stage path from "what is a local model" to choosing one, in under an hour.</span>
   </p>
 </header>
 

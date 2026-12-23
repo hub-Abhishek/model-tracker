@@ -124,6 +124,22 @@ article td:first-child { font-family: var(--font-mono); font-size: 13px; white-s
   text-transform: uppercase; color: var(--ink-3); margin-top: 2px;
 }
 
+/* the staged journey: index and the Start here page */
+.stage { margin: 0 0 34px; }
+.stage-h {
+  font-size: 19px; font-weight: 600; letter-spacing: -.015em;
+  margin: 0 0 6px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+}
+.stage-n {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--accent); font-weight: 500;
+}
+.stage .group-why { margin: 0 0 12px; }
+/* the one card above the stages: the path's own entry point */
+.cards-lead { margin: 0 0 34px; }
+.cards-lead a { border-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); }
+.cards-lead .cm { color: var(--accent); }
+
 /* generated reference entries */
 .group-why { font-size: 14.5px; color: var(--ink-2); margin: 0 0 20px; }
 .bench {

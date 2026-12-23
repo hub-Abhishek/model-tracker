@@ -1,7 +1,8 @@
 ---
 title: How to read a benchmark score
 summary: Five questions to ask before you believe any number on a leaderboard.
-order: 1
+order: 60
+stage: judge
 ---
 
 Leaderboards present scores as though they were measurements of a single thing
