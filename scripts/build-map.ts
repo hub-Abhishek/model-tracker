@@ -11,8 +11,9 @@
  * commits.
  */
 import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { posix } from 'node:path';
 import { BENCHMARKS, DEVICES, MODELS, PROFILES, RATINGS, RATING_SOURCES } from '../src/core/data.js';
-import { shell } from './shell.js';
+import { shell, topnav } from './shell.js';
 import { BASE_URL, PRIVATE, REPO_URL } from './site-config.js';
 
 /** Absolute base for sitemap.xml. Crawlers require absolute URLs. */
@@ -128,7 +129,125 @@ const REPO = [
   },
 ];
 
-function humanMap(pages: Page[]): string {
+/**
+ * How a visitor actually reaches each page.
+ *
+ * "What lives where" is only half a site map; the other half is whether
+ * anything leads there. This walks the real link graph of the built site from
+ * the front page, so the answer comes from the HTML that is published rather
+ * than from an intention.
+ *
+ * map.html and 404.html are excluded as *sources* of links on purpose. The map
+ * links to everything, so counting it would put the whole site two clicks from
+ * the front page and destroy the only signal worth having: whether a page is
+ * reachable by someone who never opens the site map.
+ */
+/**
+ * The nav links as published, read back out of a built page. Naming them in
+ * prose instead would be a second copy of the navigation, free to disagree
+ * with the real one — which is exactly what happened to this file's own nav.
+ */
+async function navLabels(): Promise<string[]> {
+  const html = await readFile('site/models/index.html', 'utf8');
+  const nav = /<nav class="topnav">([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? '';
+  return [...nav.matchAll(/<a[^>]*>([^<]+)<\/a>/g)]
+    .map((m) => decode(m[1]!.trim()))
+    .slice(1); // the first is the wordmark, which links home rather than naming a section
+}
+
+async function linkGraph(pages: Page[]): Promise<Map<string, Set<string>>> {
+  const known = new Set(pages.map((p) => p.path));
+  const graph = new Map<string, Set<string>>();
+
+  for (const page of pages) {
+    const html = await readFile(`site/${page.path}`, 'utf8');
+    const out = new Set<string>();
+    for (const m of html.matchAll(/href="([^"]+)"/g)) {
+      const url = m[1]!;
+      if (/^(?:https?:|#|mailto:|tel:|data:)/.test(url)) continue;
+      const target = url.split('#')[0];
+      if (!target) continue;
+      const resolved = posix.normalize(posix.join(posix.dirname(page.path), target));
+      if (known.has(resolved) && resolved !== page.path) out.add(resolved);
+    }
+    graph.set(page.path, out);
+  }
+  return graph;
+}
+
+function routesSection(pages: Page[], graph: Map<string, Set<string>>, nav: string[]): string {
+  const ENTRY = 'index.html';
+
+  // Breadth-first from the front page: the fewest clicks to each page.
+  const depth = new Map<string, number>([[ENTRY, 0]]);
+  let frontier = [ENTRY];
+  while (frontier.length) {
+    const next: string[] = [];
+    for (const from of frontier) {
+      for (const to of graph.get(from) ?? []) {
+        if (!depth.has(to)) {
+          depth.set(to, depth.get(from)! + 1);
+          next.push(to);
+        }
+      }
+    }
+    frontier = next;
+  }
+
+  const isModel = (p: string) => p.startsWith('models/') && p !== 'models/index.html';
+  const label = (paths: string[]): string => {
+    const models = paths.filter(isModel);
+    const rest = paths.filter((x) => !isModel(x));
+    const parts = rest.map((x) => `<a href="./${esc(x)}">${esc(x)}</a>`);
+    if (models.length) parts.push(`<span class="d">${models.length} model pages</span>`);
+    return parts.join(', ');
+  };
+
+  const maxDepth = Math.max(...[...depth.values()]);
+  const rows: string[] = [];
+  for (let d = 0; d <= maxDepth; d++) {
+    const at = [...depth.entries()].filter(([, v]) => v === d).map(([k]) => k).sort();
+    if (!at.length) continue;
+    rows.push(`<tr><td class="n">${d === 0 ? 'the front page' : `${d} click${d > 1 ? 's' : ''}`}</td>
+  <td class="n">${at.length}</td><td>${label(at)}</td></tr>`);
+  }
+
+  const unreachable = pages.map((p) => p.path).filter((p) => !depth.has(p)).sort();
+  const orphans = unreachable.length
+    ? `<p class="gn"><strong>Reachable only from this map or a search engine:</strong>
+       ${unreachable.map((x) => `<a href="./${esc(x)}">${esc(x)}</a>`).join(', ')}.
+       Nothing in the navigation or any page's text leads there.</p>`
+    : `<p class="gn">Every published page is reachable from the front page without
+       using this map. Checked by walking the links in the built HTML, not by
+       intention — if that stops being true, this paragraph changes.</p>`;
+
+  return `<h2>How a user gets anywhere</h2>
+<p class="gn">Three ways in, in the order they matter: a search engine landing on
+any page, the front page, or a direct link. From any of them, the global
+navigation is on every page — <strong>${nav.map((n) => esc(n)).join(' · ')}</strong> —
+so no page is a dead end.</p>
+
+<h3>Clicks from the front page</h3>
+<p class="gn">Shortest path, walking the links in the published HTML. This map
+and the 404 page are excluded as sources: the map links to everything, so
+counting it would make the whole site two clicks away and hide whether a page
+is genuinely reachable.</p>
+<table class="map">
+<thead><tr><th class="n">Distance</th><th class="n">Pages</th><th>Which</th></tr></thead>
+<tbody>
+${rows.join('\n')}
+</tbody>
+</table>
+${orphans}
+
+<h3>The intended route for someone new</h3>
+<p class="gn">Front page → <a href="./learn/start-here.html">Start here</a> →
+the four stages in order → back to the engine with the vocabulary to read it.
+The engine's own header carries that link, because its output is unreadable
+without the vocabulary and the table is what a newcomer sees first.</p>`;
+}
+
+function humanMap(pages: Page[], routes: string): string {
   // 19 model pages listed one per row is noise, not a map. Collapse them into
   // one row that points at their index.
   const modelPages = pages.filter((p) => p.path.startsWith('models/') && p.path !== 'models/index.html');
@@ -172,6 +291,8 @@ ${modelRow}
 </tbody>
 </table>
 
+${routes}
+
 <h2>Repository</h2>
 <p class="gn">Where each kind of thing lives, grouped by who is allowed to change it — the distinction that matters most in this project.</p>
 ${repo}
@@ -190,8 +311,9 @@ ${repo}
 
 async function main() {
   const pages = await scan('site');
+  const graph = await linkGraph(pages);
 
-  const body = humanMap(pages);
+  const body = humanMap(pages, routesSection(pages, graph, await navLabels()));
   await writeFile(
     'site/map.html',
     `<!DOCTYPE html>
@@ -200,13 +322,13 @@ async function main() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Site map</title>
-<meta name="claude:search" content="A map of the model-tracker project: every published page with a one-line description and size, then where each kind of file lives in the repository, separated into data edited by hand, data generated by the refresh pipeline, the compute core, the ingest pipeline and the documentation. Also lists the maintenance commands. Generated by scanning the built site.">
-<meta name="description" content="Every page on model-tracker, and where each kind of file lives in the repository.">
+<meta name="claude:search" content="A map of the model-tracker project: every published page with a one-line description and size, how many clicks each one is from the front page and whether anything links to it at all, then where each kind of file lives in the repository, separated into data edited by hand, data generated by the refresh pipeline, the compute core, the ingest pipeline and the documentation. Also lists the maintenance commands. Generated by scanning the built site and walking its real link graph.">
+<meta name="description" content="Every page on model-tracker, how a visitor reaches it, and where each kind of file lives in the repository.">
 <link rel="canonical" href="${BASE_URL}/map.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="model-tracker">
 <meta property="og:title" content="Site map">
-<meta property="og:description" content="Every page on model-tracker, and where each kind of file lives in the repository.">
+<meta property="og:description" content="Every page on model-tracker, how a visitor reaches it, and where each kind of file lives in the repository.">
 <meta property="og:url" content="${BASE_URL}/map.html">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -219,16 +341,11 @@ async function main() {
 </head>
 <body>
 <div class="wrap">
-<nav class="topnav">
-  <a class="home" href="./index.html">Local LLM Fit Engine</a>
-  <a href="./models/index.html">Models</a>
-  <a href="./learn/index.html">Learn</a>
-  <a href="./map.html">Site map</a>
-</nav>
+${topnav('./')}
 <article>
 <p class="eyebrow">Reference · generated</p>
 <h1>Site map</h1>
-<p class="lede">What exists, and where it lives. Generated from the built site and the dataset.</p>
+<p class="lede">What exists, how a visitor reaches it, and where it lives in the repository. Generated by scanning the built site and walking its links, so it cannot describe a site that is not there.</p>
 ${body}
 </article>
 <footer>

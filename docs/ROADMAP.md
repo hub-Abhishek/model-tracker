@@ -95,6 +95,15 @@ notes; quantisation recommendation that optimises for quality tier then speed.
 name matching; diff reporting on every refresh; `verify` as the gate between a
 bad refresh and a wrong site.
 
+**Site map.** `map.html` answers both halves of "what lives where": the page
+list and repo layout, and — added 2026-12-22 — how a visitor actually reaches
+each page, by walking the published HTML's link graph from the front page.
+It reports the click distance of every page and names any page nothing links
+to, which `check:links` cannot catch, because an orphan has no broken link.
+The map and 404 are excluded as link sources on purpose: the map points at
+everything, so counting it would put the whole site two clicks out and hide
+the only signal worth having.
+
 **Learning section.** Eight hand-written explainers plus two references
 generated from the dataset, arranged as a four-stage path (get oriented · work
 out what fits · judge quality honestly · choose for your job) with
@@ -290,6 +299,7 @@ the smallest thing in our registry is 1.24B. Three pieces of work, in order:
 | 2026-12-07 | Task matching: **hard requirements decide, ratings only reorder** | Capability flags and the fit engine are reliable; ratings are sparse. A per-profile weighted score would be mostly invented. |
 | 2026-12-07 | Verdict word is **`measured`**, not `recommended` | Having been measured is not being good. The old label marked Gemma 3 27B "recommended" for coding agents on the strength of an Aider score of 4.9%. |
 | 2026-12-07 | **Learning section** as static pages, half generated from the dataset | Benchmark guidance must never drift from the data the engine uses. Separate pages, not tabs, because search is how people arrive. |
+| 2026-12-22 | The site map reports **click distance and orphans**, with itself excluded as a link source | A map that lists pages answers "what exists" but not "how would anyone get there". Excluding the map from the graph is what makes the answer mean anything — otherwise every page is two clicks from the front page by way of the map. |
 | 2026-12-22 | The learning section is a **staged path**, generated from each article's `stage:` frontmatter | A newcomer's problem is ordering, not missing information. Generating the order means the path on Start here and on the index cannot disagree with the articles that exist, and an article with no stage fails the build instead of becoming a page nothing links to. |
 | 2026-12-22 | Refuse **looped / recurrent-depth** architectures outright, as with hybrids | `num_loops: 2` makes the KV cache and the bytes read per token double what `num_hidden_layers` says, and the config is otherwise indistinguishable from a plain transformer. Approximating it would understate footprint and overstate speed at the same time. |
 | 2026-12-22 | Pick small models by **download and like counts**, not by vendor novelty | The tier is full of near-identical sizes; attention is the only signal available that reflects what people actually run. Narrow-purpose models qualify on the same basis as general ones. |

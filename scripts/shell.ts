@@ -30,6 +30,22 @@ export interface ShellOptions {
   wide?: boolean;
 }
 
+/**
+ * The global navigation, exported because `scripts/build-map.ts` writes its
+ * own document rather than going through `shell` — it needs a wider page — and
+ * repeated the nav by hand, which promptly drifted when a link was added.
+ * `up` is the relative prefix back to the deploy root ('' or '../').
+ */
+export function topnav(up: string): string {
+  return `<nav class="topnav">
+  <a class="home" href="${up}index.html">Local LLM Fit Engine</a>
+  <a href="${up}models/index.html">Models</a>
+  <a href="${up}learn/start-here.html">Start here</a>
+  <a href="${up}learn/index.html">Learn</a>
+  <a href="${up}map.html">Site map</a>
+</nav>`;
+}
+
 export function shell(o: ShellOptions): string {
   const up = '../'.repeat(o.depth);
   // A canonical URL stops the same page being indexed under several paths,
@@ -65,13 +81,7 @@ ${o.head ?? ''}
 </head>
 <body>
 <div class="wrap">
-<nav class="topnav">
-  <a class="home" href="${up}index.html">Local LLM Fit Engine</a>
-  <a href="${up}models/index.html">Models</a>
-  <a href="${up}learn/start-here.html">Start here</a>
-  <a href="${up}learn/index.html">Learn</a>
-  <a href="${up}map.html">Site map</a>
-</nav>
+${topnav(up)}
 <article>
 ${o.eyebrow ? `<p class="eyebrow">${esc(o.eyebrow)}</p>` : ''}
 <h1>${esc(o.title)}</h1>
