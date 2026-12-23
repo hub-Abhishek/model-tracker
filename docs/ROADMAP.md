@@ -10,7 +10,7 @@ mistaken for a commitment of the owner's. Items marked *(owner)* cannot be
 done from a session.
 
 **Live:** <https://hub-abhishek.github.io/model-tracker/> · repo
-<https://github.com/hub-abhishek/model-tracker> · Last updated **2026-12-22**
+<https://github.com/hub-abhishek/model-tracker> · Last updated **2026-12-23**
 
 ---
 
@@ -62,6 +62,29 @@ table against the data. Do not restate them in prose.
 owner has to do, so start at item 2 or 3. Item 5 (the quantised-quality
 harness) is designed but unbuilt and is the highest-value work available —
 `docs/EVAL-HARNESS.md` has the design and the risks.
+
+---
+
+## Who this is for
+
+**Purpose.** Help someone with a particular machine choose a model to run, and
+show why.
+
+**The first target.** Someone who has a machine and has heard of Ollama or LM
+Studio, but does not know which model to download. They know roughly what they
+want it for. They do not know what a quant or a KV cache is, and should not
+need to before getting a useful answer.
+
+When a page, a default or a label has to favour somebody, it favours them.
+Two other groups are served, but do not set the defaults:
+
+- **Complete beginners** get the learning section.
+- **Experts** get the full table, the engine and KV cache settings, and the
+  open data.
+
+This does not relax the rule against implying quality we cannot support. Most
+tracked models have no ratings, so helping someone choose means naming facts
+("largest that fits comfortably"), not declaring a best model.
 
 ---
 
@@ -287,6 +310,7 @@ the smallest thing in our registry is 1.24B. Three pieces of work, in order:
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-23 | **The first target is someone with a machine who does not know which model to download**; see § Who this is for | The site had become a tool, a database and a course at once, with a menu listing all three and no order between them. Naming one visitor gives navigation and defaults something to be judged against. Sharpens the 2026-12-07 fit-engine positioning rather than replacing it. |
 | 2026-12-07 | Position as a **hardware fit engine**, not a leaderboard | The question people have is "what runs on *my* machine", and nobody joins quality, fit and speed. Chosen over a freshness feed, a quality-per-GB board, and crowdsourced benchmarks. |
 | 2026-12-07 | **Static site + git-tracked data** | Dataset is ~400KB changing once a day. A database would add cost and ops while removing the "fixable by pull request" property. |
 | 2026-12-07 | **All TypeScript, single package**, no Python | HF API is plain JSON over HTTP; the fit maths must run client-side for live sliders. One toolchain lowers maintenance burden, which is risk #1. |

@@ -6,6 +6,10 @@ by `.github/workflows/deploy.yml`.
 Answers: *"what will actually run on my machine, at what quant, how fast,
 under what licence, and how good is it?"*
 
+**First target:** someone who has a machine but does not know which model to
+download. Judge navigation, defaults and labels against them; see
+`docs/ROADMAP.md` § Who this is for.
+
 This project is **maintained by Claude Code**. The data goes stale within
 weeks, so the maintenance loop is the product. Read this file before touching
 anything.
