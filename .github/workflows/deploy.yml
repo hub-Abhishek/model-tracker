@@ -47,6 +47,9 @@ jobs:
       - name: Check internal links
         run: npm run check:links
 
+      - name: Check documentation references
+        run: npm run check:docs
+
       # Publish the dataset beside the page so others can reuse it. The
       # project's whole argument is that this data should be open.
       - name: Stage the open dataset

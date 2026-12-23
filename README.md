@@ -94,11 +94,13 @@ each workflow:
 
 ```
 npm install
-npm test            # 76 tests
+npm test            # compute core, layering rules, real-world speed bands
 npm run typecheck
 npm run refresh     # pull live data from HuggingFace + rating sources
-npm run verify      # offline: structure, consistency, plausibility
-npm run build:site  # REQUIRED after a refresh; the bundle is the dataset
+npm run verify      # offline: structure, consistency, plausibility, doc counts
+npm run build       # REQUIRED after a refresh; the bundle is the dataset
+npm run check:links # internal links + the canonical URL
+npm run check:docs  # every path, script and command the docs name
 npm run serve       # http://localhost:8731
 npx tsx scripts/demo.ts
 ```

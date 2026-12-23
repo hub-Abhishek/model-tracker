@@ -159,9 +159,10 @@ look the same.
 
 ### 2. One source of truth for the maths
 
-`site/app.ts` imports `src/core`. It does not reimplement a footprint
-calculation in JavaScript, and `architecture.test.ts` checks that it has not
-started to.
+`src/web/app.ts` imports `src/core` and is bundled into `site/bundle.js`. It
+does not reimplement a footprint calculation in JavaScript, and
+`src/__tests__/architecture.test.ts` checks that it has not started to.
+`site/` is the deploy root and contains no TypeScript.
 
 ### 3. Provenance, or it is not data
 

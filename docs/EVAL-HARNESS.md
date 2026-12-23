@@ -47,7 +47,7 @@ src/eval/
   runner.ts           the loop: load -> generate -> score -> append
   backends/ollama.ts  talks to the local Ollama HTTP API
   tasks/ifeval.ts     dataset loader + the ~25 constraint verifiers
-  cli.ts              npm run eval -- --model qwen3:4b --quant q4_k_m --task ifeval
+  cli.ts              proposed: npm run eval -- --model qwen3:4b --quant q4_k_m --task ifeval
 data/evals.json       GENERATED. Raw per-prompt outcomes with full provenance.
 ```
 

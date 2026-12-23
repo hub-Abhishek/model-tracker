@@ -22,7 +22,7 @@ data.
 npm run build:site
 ```
 
-This bundles `src/core` plus `site/app.ts` into `site/bundle.js` with esbuild,
+This bundles `src/core` plus `src/web/app.ts` into `site/bundle.js` with esbuild,
 inlining `data/*.json`. So the bundle is the dataset: **rebuilding is required
 after any data refresh**, or the site shows stale numbers while the repo looks
 up to date. This is the most common mistake in this workflow.

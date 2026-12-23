@@ -58,6 +58,9 @@ jobs:
       - name: Check internal links
         run: npm run check:links
 
+      - name: Check documentation references
+        run: npm run check:docs
+
       - name: Summarise
         id: summary
         run: |
