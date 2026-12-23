@@ -166,6 +166,26 @@ export async function verify(): Promise<number> {
         err('docs/ROADMAP.md', `status table says ${label} = ${claimed}, actual is ${actual}`);
       }
     }
+
+    // The checks above read each row's leading number, which left the prose
+    // after it unguarded: the Ratings row claimed "22 of 34 have none" while
+    // the truth was 26 of 38, and adding four models would have made it 30 of
+    // 42. The coverage gap is the most quoted figure in this file, so it gets
+    // its own check.
+    const coverage = /(\d+)\s+of\s+(\d+)\s+have none/i.exec(roadmap);
+    if (!coverage) {
+      warn('docs/ROADMAP.md', 'no "N of M have none" coverage claim found in the status table');
+    } else {
+      const rated = new Set(ratings.map((r) => r.modelId));
+      const unrated = MODELS.filter((m) => !rated.has(m.id)).length;
+      if (Number(coverage[1]) !== unrated || Number(coverage[2]) !== MODELS.length) {
+        err(
+          'docs/ROADMAP.md',
+          `status table says ${coverage[1]} of ${coverage[2]} models have no rating, ` +
+            `actual is ${unrated} of ${MODELS.length}`,
+        );
+      }
+    }
   }
 
   // --- report --------------------------------------------------------------

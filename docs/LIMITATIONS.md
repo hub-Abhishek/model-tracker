@@ -160,3 +160,28 @@ interconnect costs this model has no concept of.
 The seed dataset stops at models released up to mid-2026 and was entered by
 hand. Anything newer must come from the ingest pipeline. The device list is
 36 entries and skips most laptop GPUs, older generations, and non-Apple ARM.
+
+## 10. Whole architecture classes are refused, and the share is growing
+
+The memory model assumes every layer holds a KV cache proportional to context,
+and the speed model assumes decode reads each weight once per token. Two
+classes of model break those assumptions, and both are refused outright rather
+than approximated:
+
+- **Hybrid state-space and convolutional** — Mamba layers, `conv_L_cache`,
+  `full_attn_idxs`. Only some layers cache; the rest carry a fixed state.
+  Counting every layer overstated Granite 4.0-H's cache eightfold.
+- **Looped / recurrent-depth** — `num_loops`, `n_recurrent_loops`. The same
+  block runs several times per token, so both the cache and the bytes read per
+  token are multiples of what `num_hidden_layers` implies. This one is the
+  more dangerous of the two: the config otherwise looks completely ordinary,
+  and every other check passes.
+
+This is not a rare corner. Of the small models trending on HuggingFace in
+December 2026, LiquidAI's LFM3-1.7B, NVIDIA's Dory2 4B and Nanbeige4.3-3B are
+all unrepresentable for one of these reasons. Edge-targeted models are exactly
+where these architectures are being adopted, so the small end of the tier —
+the part this project most wants to cover — is where coverage will erode
+first. Representing them means adding a per-layer state term to the memory
+model and a passes-per-token factor to the speed model; until then, a refusal
+with a reason is the honest output.

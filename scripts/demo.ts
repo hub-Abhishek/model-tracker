@@ -1,12 +1,14 @@
 /** Sanity demo: what the fit engine actually says. Not part of the site. */
 import { bestQuantFor, computeFit, formatContext, usabilityBand } from '../src/core/fit.js';
 import { QUANTS, getQuant } from '../src/core/quants.js';
-import { DEVICES, getDevice, getEngine } from '../src/core/data.js';
+import { DEVICES, MODELS, getDevice, getEngine } from '../src/core/data.js';
 import { formatBytes } from '../src/core/memory.js';
-import type { ModelArch } from '../src/core/types.js';
-import seed from '../data/models.seed.json' with { type: 'json' };
 
-const models = seed.models as unknown as { id: string; name: string; arch: ModelArch; isMoe: boolean }[];
+// The generated dataset, not data/models.seed.json. The seed is a test
+// fixture that is allowed to drift, so demoing it showed stale numbers and —
+// worse — could never show a model added since the fixture was written, which
+// is exactly what /add-model sends you here to check.
+const models = MODELS;
 
 function report(deviceId: string, engineId: string, context: number) {
   const device = getDevice(deviceId);

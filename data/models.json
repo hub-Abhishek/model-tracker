@@ -6,7 +6,7 @@
     "capability flags) come from data/registry.json: edit that instead.",
     "Last refreshed 2026-12-23."
   ],
-  "generatedAt": "2026-12-23T03:44:54.853Z",
+  "generatedAt": "2026-12-23T04:35:40.206Z",
   "models": [
     {
       "id": "llama-3.2-1b",
@@ -1890,6 +1890,212 @@
       "scores": [],
       "capabilities": {
         "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      },
+      "updatedAt": "2026-12-23"
+    },
+    {
+      "id": "qwen3-coder-30b-a3b",
+      "name": "Qwen3 Coder 30B-A3B Instruct",
+      "family": "qwen3-coder",
+      "hfRepo": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "aliases": [
+        "Qwen3-Coder-30B-A3B-Instruct",
+        "qwen3-coder:30b"
+      ],
+      "arch": {
+        "params": 30532122624,
+        "activeParams": 3353032704,
+        "layers": 48,
+        "hiddenSize": 2048,
+        "attnHeads": 32,
+        "kvHeads": 4,
+        "headDim": 128,
+        "vocabSize": 151936,
+        "maxContext": 262144
+      },
+      "isMoe": true,
+      "releasedAt": "2025-07-31",
+      "license": {
+        "spdx": "apache-2.0",
+        "commercialUse": "yes"
+      },
+      "availableQuants": [
+        "bf16",
+        "iq2_xxs",
+        "iq3_xxs",
+        "iq4_xs",
+        "q2_k",
+        "q3_k_m",
+        "q3_k_s",
+        "q4_k_m",
+        "q4_k_s",
+        "q5_k_m",
+        "q5_k_s",
+        "q6_k",
+        "q8_0"
+      ],
+      "scores": [],
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      },
+      "updatedAt": "2026-12-23"
+    },
+    {
+      "id": "minicpm5-2b",
+      "name": "MiniCPM5 2B",
+      "family": "minicpm5",
+      "hfRepo": "openbmb/MiniCPM5-2B",
+      "aliases": [
+        "MiniCPM5-2B"
+      ],
+      "arch": {
+        "params": 2516756480,
+        "activeParams": 2516756480,
+        "layers": 42,
+        "hiddenSize": 2048,
+        "attnHeads": 16,
+        "kvHeads": 2,
+        "headDim": 128,
+        "vocabSize": 130560,
+        "maxContext": 131072
+      },
+      "isMoe": false,
+      "releasedAt": "2026-09-06",
+      "license": {
+        "spdx": "apache-2.0",
+        "commercialUse": "yes"
+      },
+      "availableQuants": [
+        "f16",
+        "iq2_xxs",
+        "iq3_xxs",
+        "iq4_xs",
+        "q2_k",
+        "q3_k_m",
+        "q3_k_s",
+        "q4_k_m",
+        "q4_k_s",
+        "q5_k_m",
+        "q5_k_s",
+        "q6_k",
+        "q8_0",
+        "mlx-4bit",
+        "mlx-8bit"
+      ],
+      "scores": [],
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      },
+      "updatedAt": "2026-12-23"
+    },
+    {
+      "id": "functiongemma-270m",
+      "name": "FunctionGemma 270M Instruct",
+      "family": "functiongemma",
+      "hfRepo": "google/functiongemma-270m-it",
+      "aliases": [
+        "functiongemma-270m-it"
+      ],
+      "arch": {
+        "params": 268098176,
+        "activeParams": 268098176,
+        "layers": 18,
+        "hiddenSize": 640,
+        "attnHeads": 4,
+        "kvHeads": 1,
+        "headDim": 256,
+        "vocabSize": 262144,
+        "maxContext": 32768,
+        "attention": {
+          "fullLayers": 3,
+          "swaLayers": 15,
+          "window": 512
+        }
+      },
+      "isMoe": false,
+      "releasedAt": "2025-10-08",
+      "license": {
+        "spdx": "gemma",
+        "commercialUse": "conditional",
+        "restrictions": "Gemma Terms of Use with a prohibited-use policy."
+      },
+      "availableQuants": [
+        "bf16",
+        "iq2_xxs",
+        "iq3_xxs",
+        "iq4_xs",
+        "q2_k",
+        "q3_k_m",
+        "q3_k_s",
+        "q4_k_m",
+        "q4_k_s",
+        "q5_k_m",
+        "q5_k_s",
+        "q6_k",
+        "q8_0",
+        "mlx-4bit",
+        "mlx-8bit"
+      ],
+      "scores": [],
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      },
+      "updatedAt": "2026-12-23"
+    },
+    {
+      "id": "vibethinker-1.5b",
+      "name": "VibeThinker 1.5B",
+      "family": "vibethinker",
+      "hfRepo": "WeiboAI/VibeThinker-1.5B",
+      "aliases": [
+        "VibeThinker-1.5B"
+      ],
+      "arch": {
+        "params": 1777088000,
+        "activeParams": 1777088000,
+        "layers": 28,
+        "hiddenSize": 1536,
+        "attnHeads": 12,
+        "kvHeads": 2,
+        "headDim": 128,
+        "vocabSize": 151936,
+        "maxContext": 131072
+      },
+      "isMoe": false,
+      "releasedAt": "2025-11-04",
+      "license": {
+        "spdx": "mit",
+        "commercialUse": "yes"
+      },
+      "availableQuants": [
+        "bf16",
+        "f16",
+        "iq2_xxs",
+        "iq3_xxs",
+        "iq4_xs",
+        "q2_k",
+        "q3_k_m",
+        "q3_k_s",
+        "q4_k_m",
+        "q4_k_s",
+        "q5_k_m",
+        "q5_k_s",
+        "q6_k",
+        "q8_0",
+        "mlx-4bit",
+        "mlx-8bit"
+      ],
+      "scores": [],
+      "capabilities": {
+        "toolCalling": false,
         "reasoning": true,
         "vision": false
       },

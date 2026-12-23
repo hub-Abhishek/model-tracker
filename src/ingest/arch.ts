@@ -65,6 +65,26 @@ export function attentionFrom(
     };
   }
 
+  // A looped (recurrent-depth) transformer applies the same block more than
+  // once per token: Nanbeige4.3 sets `num_loops: 2`, NVIDIA's Dory2 sets
+  // `n_recurrent_loops: 4`. `num_hidden_layers` then describes the weights,
+  // not the work. Every pass writes its own KV entries, so the cache is a
+  // multiple of the layer count, and each pass re-reads the weights, so
+  // decode is a multiple of the modelled bytes per token. Both errors run in
+  // the unsafe direction - footprint understated, speed overstated - and
+  // nothing downstream could detect either.
+  const loops = num(t['num_loops']) ?? num(t['n_recurrent_loops']);
+  if (loops !== undefined && loops > 1) {
+    return {
+      warnings: [
+        `config declares a looped architecture (${loops} passes over the same layers). ` +
+          'KV cache and bytes-per-token are both multiples of what num_hidden_layers implies, ' +
+          'which the memory and speed models do not represent. Skipped.',
+      ],
+      unmodellable: true,
+    };
+  }
+
   // Qwen2.5 and Qwen3 declare `sliding_window` but switch it off with
   // `use_sliding_window: false`. Reading the window alone marked all 64 of
   // Qwen2.5-Coder-32B's layers as windowed, which is simply wrong. The

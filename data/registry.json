@@ -804,6 +804,81 @@
         "reasoning": true,
         "vision": false
       }
+    },
+    {
+      "id": "qwen3-coder-30b-a3b",
+      "hfRepo": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "family": "qwen3-coder",
+      "name": "Qwen3 Coder 30B-A3B Instruct",
+      "aliases": [
+        "Qwen3-Coder-30B-A3B-Instruct",
+        "qwen3-coder:30b"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      }
+    },
+    {
+      "id": "minicpm5-2b",
+      "hfRepo": "openbmb/MiniCPM5-2B",
+      "family": "minicpm5",
+      "name": "MiniCPM5 2B",
+      "aliases": [
+        "MiniCPM5-2B"
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": true,
+        "vision": false
+      }
+    },
+    {
+      "id": "functiongemma-270m",
+      "hfRepo": "google/functiongemma-270m-it",
+      "family": "functiongemma",
+      "name": "FunctionGemma 270M Instruct",
+      "aliases": [
+        "functiongemma-270m-it"
+      ],
+      "license": {
+        "spdx": "GEMMA",
+        "commercialUse": "conditional",
+        "restrictions": "Gemma Terms of Use with a prohibited-use policy."
+      },
+      "capabilities": {
+        "toolCalling": true,
+        "reasoning": false,
+        "vision": false
+      },
+      "configMirror": "unsloth/functiongemma-270m-it"
+    },
+    {
+      "id": "vibethinker-1.5b",
+      "hfRepo": "WeiboAI/VibeThinker-1.5B",
+      "family": "vibethinker",
+      "name": "VibeThinker 1.5B",
+      "aliases": [
+        "VibeThinker-1.5B"
+      ],
+      "license": {
+        "spdx": "MIT",
+        "commercialUse": "yes"
+      },
+      "capabilities": {
+        "toolCalling": false,
+        "reasoning": true,
+        "vision": false
+      }
     }
   ]
 }

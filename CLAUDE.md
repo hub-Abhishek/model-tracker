@@ -183,6 +183,11 @@ files before this rule existed.
   LFM2). Only some layers hold a KV cache; the rest carry a fixed state. The
   model is skipped on purpose. Do not loosen the check: it exists because
   counting every layer overstated Granite's cache eightfold.
+- **"config declares a looped architecture"** — a recurrent-depth model
+  (Nanbeige4.3, NVIDIA Dory2) that runs the same block several times per token.
+  Skipped on purpose. This is the one to be most careful with: unlike a hybrid,
+  the config looks entirely ordinary, so the refusal is the only thing standing
+  between a looped model and an understated footprint.
 - **"beyond the range this model is validated for"** — a sub-1B model, where
   decode is no longer bandwidth-bound. Disclosed, not capped.
 - **"no GGUF repo matched; kept the previous quant list"** — the strict repo

@@ -44,6 +44,31 @@ describe('hybrid architectures are refused, not guessed', () => {
     expect(missing.join(' ')).toMatch(/representable attention layout/);
   });
 
+  it('refuses a looped architecture, which no other check catches', () => {
+    // Nanbeige4.3-3B states 22 plain attention layers and `num_loops: 2`, so
+    // every check above passes and the model looks ordinary. It is not: both
+    // passes write KV entries and both re-read the weights, so the footprint
+    // would be understated and the speed overstated. Both errors run in the
+    // unsafe direction, which is why this is a refusal rather than a warning.
+    const r = attentionFrom({ ...base, num_loops: 2 }, 32);
+    expect(r.unmodellable).toBe(true);
+    expect(r.layout).toBeUndefined();
+    expect(r.warnings.join(' ')).toMatch(/looped/);
+  });
+
+  it('refuses a looped architecture spelled n_recurrent_loops', () => {
+    // NVIDIA's Dory2 spelling. It also declares linear_attention layers, so
+    // the layer_types check would catch it too; this exists so the loop check
+    // does not depend on that coincidence.
+    const r = attentionFrom({ ...base, n_recurrent_loops: 4 }, 32);
+    expect(r.unmodellable).toBe(true);
+  });
+
+  it('accepts a config that states one loop, which is just a plain model', () => {
+    const r = attentionFrom({ ...base, num_loops: 1 }, 32);
+    expect(r.unmodellable).toBeFalsy();
+  });
+
   it('still accepts the layer kinds it does model', () => {
     const cfg = {
       ...base, sliding_window: 128,

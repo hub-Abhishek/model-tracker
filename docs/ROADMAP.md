@@ -10,7 +10,7 @@ mistaken for a commitment of the owner's. Items marked *(owner)* cannot be
 done from a session.
 
 **Live:** <https://hub-abhishek.github.io/model-tracker/> · repo
-<https://github.com/hub-abhishek/model-tracker> · Last updated **2026-12-07**
+<https://github.com/hub-abhishek/model-tracker> · Last updated **2026-12-22**
 
 ---
 
@@ -69,15 +69,15 @@ harness) is designed but unbuilt and is the highest-value work available —
 
 | | |
 |---|---|
-| Models tracked | 38 |
+| Models tracked | 42 |
 | Devices | 36 |
-| Ratings held | 58, across 12 models (8 with independent scores) — **22 of 34 have none** |
+| Ratings held | 58, across 12 models (8 with independent scores) — **30 of 42 have none** |
 | Effective-context measurements | 7; 5 vendor-reported, 2 independent |
 | Rating sources registered | 11; **3 automated**, 6 need an agent, 1 cannot be automated |
-| Pages published | 50 |
-| Tests | 127, plus `verify` over the whole fit matrix |
+| Pages published | 54 |
+| Tests | 130, plus `verify` over the whole fit matrix |
 | Speed figures | all modelled, **none measured**; below ~1-2B the model does not hold and says so |
-| Smallest model tracked | 268M (Gemma 3 270M) |
+| Smallest model tracked | 268M (Gemma 3 270M, FunctionGemma 270M) |
 
 The two honest weak points: **most models have no quality data**, and **no
 speed figure has been checked against a real machine**.
@@ -165,6 +165,33 @@ questions). LocalScore and modelfit.io cover GPUs.
 ### 4. Small models (sub-1B to 3B) — *partly done 2026-12-22*
 
 Added: Qwen3-0.6B, Gemma 3 270M, SmolLM2-360M, SmolLM3-3B. 34 → 38 models.
+
+**Second pass, 2026-12-22, chosen by what people actually download rather than
+by size alone — 38 → 42 models.** Three of the four are narrow-purpose, which
+was the point: a 270M model that only emits tool calls is a real deployment,
+and the fit engine should be able to price it.
+
+| Added | Params | What it is for | Why it was picked |
+|---|---|---|---|
+| `openbmb/MiniCPM5-2B` | 2.52B | on-device assistant, tool use, 128k context | 1.3M downloads, 1.4k likes; plain Llama architecture with 2 KV heads, so the cache is tiny |
+| `Qwen/Qwen3-Coder-30B-A3B-Instruct` | 30.5B total / 3.35B active | coding agents | 1.5M downloads; the MoE asymmetry is the whole story — 18.3 GB resident, then it decodes like a 3B |
+| `google/functiongemma-270m-it` | 268M | tool calling only | 1.2k likes; the smallest useful model in the set, and gated, so it uses the same ungated-mirror path as Gemma 3 270M |
+| `WeiboAI/VibeThinker-1.5B` | 1.78B | competition maths and algorithm problems | MIT licence, 559 likes, and it claims AIME24/25 scores above the original DeepSeek-R1 at 1/400th the size — exactly the kind of claim § 5's harness exists to check |
+
+None of the four has an independent rating, so the coverage gap widened from
+26 of 38 to **30 of 42**. That is the cost of adding models and it is stated
+rather than hidden; closing it is item 2, not item 4.
+
+**Refused, and this is the finding that matters.** Three of the small models
+trending on HuggingFace this month cannot be represented at all. LFM3-1.7B is
+convolutional-hybrid, like LFM2 before it. NVIDIA's Dory2 4B is hybrid *and*
+looped. Nanbeige4.3-3B is the dangerous one: 22 plain attention layers, GQA, no
+`layer_types`, nothing unusual anywhere — except `num_loops: 2`, which means
+every layer runs twice per token. Both the KV cache and the bytes read per
+token are double what `num_hidden_layers` implies, and both errors run in the
+unsafe direction. Every existing check passed it. The parser now refuses
+looped configs, with tests against the real upstream configs; see
+`docs/LIMITATIONS.md` § 10.
 
 **Not added, and this needs architecture work first:** LFM2-350M/1.2B and the
 Granite 4.0-H family are hybrids. Only 6 of LFM2's 16 layers and 4 of Granite's
@@ -255,6 +282,9 @@ the smallest thing in our registry is 1.24B. Three pieces of work, in order:
 | 2026-12-07 | Task matching: **hard requirements decide, ratings only reorder** | Capability flags and the fit engine are reliable; ratings are sparse. A per-profile weighted score would be mostly invented. |
 | 2026-12-07 | Verdict word is **`measured`**, not `recommended` | Having been measured is not being good. The old label marked Gemma 3 27B "recommended" for coding agents on the strength of an Aider score of 4.9%. |
 | 2026-12-07 | **Learning section** as static pages, half generated from the dataset | Benchmark guidance must never drift from the data the engine uses. Separate pages, not tabs, because search is how people arrive. |
+| 2026-12-22 | Refuse **looped / recurrent-depth** architectures outright, as with hybrids | `num_loops: 2` makes the KV cache and the bytes read per token double what `num_hidden_layers` says, and the config is otherwise indistinguishable from a plain transformer. Approximating it would understate footprint and overstate speed at the same time. |
+| 2026-12-22 | Pick small models by **download and like counts**, not by vendor novelty | The tier is full of near-identical sizes; attention is the only signal available that reflects what people actually run. Narrow-purpose models qualify on the same basis as general ones. |
+| 2026-12-22 | `scripts/demo.ts` reads the **generated dataset**, not `data/models.seed.json` | Five documents send you to the demo to sanity-check a newly added model, and reading the pinned fixture meant a new model could never appear there. The fixture's job is to pin tests, not to describe the dataset. |
 | 2026-12-07 | **One roadmap file, not a separate backlog** — move pending items to GitHub Issues once the repo is pushed | A second markdown file is a second thing to keep in sync, with no gain while there is one maintainer. Issues earn their place when there is a repo, because they link to PRs and the nightly workflow can reference them; a file cannot. Decisions and rejected ideas stay here either way — those are narrative, and Issues are bad at narrative. |
 | 2026-12-07 | **Site map generated by scanning the built site**, not hand-written | A hand-kept map is wrong within two commits. Also covers the repository layout, grouped by who may edit each file. |
 | 2026-12-07 | **Effective context is a capability, not a rating** — own file, consumed by the fit engine and task matcher | It changes advice rather than being ranked. Also means absence reads as "unmeasured" rather than as a score of zero. |
