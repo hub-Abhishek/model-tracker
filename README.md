@@ -3,8 +3,9 @@
 An open database and **fit engine** for LLMs that run on local hardware.
 
 > **Live:** <https://hub-abhishek.github.io/model-tracker/>
-> 31 static pages; only the fit engine itself needs JavaScript.
+> Static pages throughout; only the fit engine itself needs JavaScript.
 > Open data at [`/data/`](https://hub-abhishek.github.io/model-tracker/data/models.json).
+> Current counts and what is weak: [docs/ROADMAP.md](docs/ROADMAP.md) § Where things stand.
 
 Not another "best local LLM" listicle. The question this answers is:
 
@@ -102,8 +103,9 @@ npm run serve       # http://localhost:8731
 npx tsx scripts/demo.ts
 ```
 
-19 models, 36 devices, 10 rating sources, 76 tests. See
-[docs/HOSTING.md](docs/HOSTING.md) for deployment.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it fits together and
+[docs/HOSTING.md](docs/HOSTING.md) for deployment. Counts live in
+[docs/ROADMAP.md](docs/ROADMAP.md) so they have one place to be wrong.
 
 ### What the pipeline caught in its first run
 

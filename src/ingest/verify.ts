@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { DEVICES, ENGINES, MODELS } from '../core/data.js';
 import { QUANTS, getQuant } from '../core/quants.js';
 import { computeFit } from '../core/fit.js';
@@ -134,6 +134,36 @@ export async function verify(): Promise<number> {
           err(`fit:${m.id}/${d.id}@${ctx}`, 'non-finite output');
         }
         if (f.speed.decodeTps < 0) err(`fit:${m.id}/${d.id}@${ctx}`, 'negative tokens/s');
+      }
+    }
+  }
+
+  // --- documentation ------------------------------------------------------
+  // Counts are stated in exactly one place — docs/ROADMAP.md § Where things
+  // stand — and checked here. Scattering them through prose produced eleven
+  // stale figures across five files before this existed; the fix was to
+  // remove them from prose, and the guard is so the one remaining copy cannot
+  // quietly rot too.
+  const roadmap = await readFile('docs/ROADMAP.md', 'utf8').catch(() => '');
+  if (roadmap) {
+    const stated = (label: string): number | undefined => {
+      const m = new RegExp(`\\|\\s*${label}\\s*\\|\\s*(\\d+)`, 'i').exec(roadmap);
+      return m?.[1] ? Number(m[1]) : undefined;
+    };
+    const pages = (await readdir('site', { recursive: true }) as string[])
+      .filter((f) => typeof f === 'string' && f.endsWith('.html')).length;
+
+    const expectations: [string, number, number | undefined][] = [
+      ['Models tracked', MODELS.length, stated('Models tracked')],
+      ['Devices', DEVICES.length, stated('Devices')],
+      ['Ratings held', ratings.length, stated('Ratings held')],
+      ['Pages published', pages, stated('Pages published')],
+    ];
+    for (const [label, actual, claimed] of expectations) {
+      if (claimed === undefined) {
+        warn('docs/ROADMAP.md', `no "${label}" row found in the status table`);
+      } else if (claimed !== actual) {
+        err('docs/ROADMAP.md', `status table says ${label} = ${claimed}, actual is ${actual}`);
       }
     }
   }

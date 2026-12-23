@@ -14,6 +14,57 @@ done from a session.
 
 ---
 
+## Start here (new session)
+
+Read this section, then § Where things stand, then § Next. `CLAUDE.md` is
+loaded automatically and carries the rules; this section carries the state.
+
+**What this is.** A fit engine: *what will actually run on my machine, at what
+quantisation, how fast, under what licence, and how good is it?* Live at
+<https://hub-abhishek.github.io/model-tracker/>. Deployed from `main` on push.
+
+**Before changing anything:**
+
+```bash
+npm ci
+npm run typecheck && npm test && npm run verify
+npm run build && npm run check:links
+```
+
+**Orientation, in order:**
+
+1. `docs/ARCHITECTURE.md` — the data flow, the three layers, the three
+   invariants. Read it before touching `src/`.
+2. This file, § Where things stand and § Next.
+3. `docs/LIMITATIONS.md` — nine places the numbers are knowingly wrong. Check
+   it before "fixing" something that is a documented trade-off.
+
+**The traps, learned the hard way.** Each of these produced a confidently
+wrong number that looked fine:
+
+- A config's `sliding_window` means different things per family. Qwen sets it
+  with `use_sliding_window: false`; Gemma states it with no pattern; hybrids
+  (`mamba`, `full_attn_idxs`) only cache on some layers and are refused
+  outright. Never infer a layout — read the config.
+- An alias must name one exact model. `mistral:7b` matched EvalPlus's *base*
+  `Mistral-7B` and attributed its score to the instruct tune.
+- Read a source's footnotes. RULER marks vendor-reported rows with an
+  asterisk, and every row we can match is one.
+- Speed below roughly 1-2B parameters is extrapolation, flagged
+  `beyondValidatedRange`. Do not "fix" it by capping to an invented floor.
+- Check output, not just exit codes. Several silent failures in this repo were
+  found only by reading a table and noticing a number was absurd.
+
+**Counts live only in § Where things stand**, and `npm run verify` checks that
+table against the data. Do not restate them in prose.
+
+**A good first task if you want one:** § Next item 1 is a visual review the
+owner has to do, so start at item 2 or 3. Item 5 (the quantised-quality
+harness) is designed but unbuilt and is the highest-value work available —
+`docs/EVAL-HARNESS.md` has the design and the risks.
+
+---
+
 ## Where things stand
 
 | | |
@@ -23,8 +74,8 @@ done from a session.
 | Ratings held | 58, across 12 models (8 with independent scores) — **22 of 34 have none** |
 | Effective-context measurements | 7; 5 vendor-reported, 2 independent |
 | Rating sources registered | 11; **3 automated**, 6 need an agent, 1 cannot be automated |
-| Pages published | 46 |
-| Tests | 127, plus `verify` over 3672 fit cells |
+| Pages published | 50 |
+| Tests | 127, plus `verify` over the whole fit matrix |
 | Speed figures | all modelled, **none measured**; below ~1-2B the model does not hold and says so |
 | Smallest model tracked | 268M (Gemma 3 270M) |
 
@@ -58,7 +109,7 @@ whether they say anything about locally runnable models. 10 task profiles with
 checkable requirements and pitfalls. Five explainers plus two generated
 references.
 
-**Site.** 31 pages: the fit engine, 19 model pages plus an index, the learning
+**Site.** The fit engine, a page per model plus an index, the learning
 section, a generated site map, a 404. Canonical and Open Graph tags, automatic
 internal-link checking, shared page shell.
 

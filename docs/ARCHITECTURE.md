@@ -6,6 +6,11 @@ rules keep it honest on the way.
 If you read one thing here, read **[The three invariants](#the-three-invariants)**.
 Everything else is in service of those.
 
+**Counts** (models, devices, pages, tests) live in one place only —
+`docs/ROADMAP.md` § Where things stand — and `npm run verify` checks that
+table against the data. They are deliberately absent from prose here so there
+is nothing to drift.
+
 ---
 
 ## The premise
@@ -52,7 +57,7 @@ flowchart TD
     CTX["context.json"]
   end
 
-  subgraph core["src/core — pure, no I/O, 116 tests"]
+  subgraph core["src/core — pure, no I/O, fully tested"]
     MEM["memory.ts"]
     SPEED["speed.ts"]
     FIT["fit.ts"]
@@ -60,7 +65,7 @@ flowchart TD
     PROF["profiles.ts"]
   end
 
-  subgraph out["site/ — 46 static pages"]
+  subgraph out["site/ — static pages"]
     APP["index.html + bundle.js<br/>the fit engine"]
     PAGES["models/ · learn/ · map"]
   end
@@ -105,6 +110,7 @@ Two things to notice:
 |---|---|---|
 | `src/core` | nothing but itself and `data/*.json` | `src/__tests__/architecture.test.ts` |
 | `src/ingest` | `src/core` | — |
+| `src/eval` | `src/core` | — (design only; see `docs/EVAL-HARNESS.md`) |
 | `src/web`, `scripts` | `src/core` | the same test |
 
 Dependencies point inward only. The rules are **tested, not just written
@@ -121,8 +127,8 @@ Three payoffs, all load-bearing:
 1. **It bundles into a browser.** `esbuild` turns it into `site/bundle.js`, so
    the page recomputes a fit live as you drag the context slider. A single
    `node:` import would break that.
-2. **It is testable without a network.** 116 tests run in half a second, which
-   is why the maths gets changed with confidence.
+2. **It is testable without a network.** The whole suite runs in well under a
+   second, which is why the maths gets changed with confidence.
 3. **Same inputs, same answer.** Everything arrives as an argument, so a figure
    on the site can always be reproduced.
 
@@ -195,6 +201,8 @@ explaining why; please keep them.
 | `core/memory.ts` | The KV cache is what makes "does it fit?" depend on context length. Sliding-window layers cap their own contribution at the window, which is why Gemma 3 27B needs 2.9 GB at 32k and not 15.5 GB. |
 | `core/quants.ts` | Q4_K_M is **4.83** bits per weight, not 4.0. Using the nominal figure is a 20% error that wrongly promises an 8 GB card room. |
 | `core/speed.ts` | Decode is bandwidth-bound and uses **active** parameters; memory uses **total**. That asymmetry is the whole story of MoE. Partial offload combines bandwidth **harmonically**, which reproduces the observed cliff — an arithmetic average would predict a gentle slope. |
+| `core/speed.ts` (validity) | Decode is bandwidth-bound only from a few billion parameters up. Below that the per-token floor dominates and is not modelled, so estimates past `validatedCeilingTps` are flagged rather than capped — capping would mean inventing a floor nobody has measured. |
+| `ingest/arch.ts` | Hybrid architectures are refused, not guessed. Granite 4.0-H is `{mamba: 28, attention: 4}`; counting "not sliding" as "full attention" overstated its KV cache eightfold. |
 | `core/ratings.ts` | A relative placing needs a real sample. Min-max over two models awards exactly 0 and 100, which once gave Llama 3.1 8B a coding score of zero for being the lower of two. |
 
 ---
@@ -218,12 +226,12 @@ explaining why; please keep them.
 Four nets, in the order they fire:
 
 1. **`npm run typecheck`** — the data files parse into the declared types.
-2. **`npm test`** — 116 tests, including decode estimates pinned against
-   reported real-world tokens/s bands, and the layering rules.
+2. **`npm test`** — the compute core, including decode estimates pinned
+   against reported real-world tokens/s bands, and the layering rules.
 3. **`npm run verify`** — structure, internal consistency
    (`activeParams <= params`, attention layers summing to the layer count,
    ratings carrying provenance), plausibility, and a sweep of the whole
-   model × device × context matrix for impossible output. 3672 cells.
+   model × device × context matrix for impossible output.
 4. **`npm run check:links`** — every internal link, plus the canonical URL in
    the hand-written `index.html` matching `scripts/site-config.ts`. Catches
    the failure a generated multi-page site is most prone to: a relative path
@@ -263,4 +271,5 @@ Recorded so they are not mistaken for oversights. Full list with reasoning in
 | `docs/ROADMAP.md` | decisions and their reasons, what is next, what was rejected |
 | `docs/LIMITATIONS.md` | every place the numbers are knowingly wrong |
 | `docs/HOSTING.md` | deployment, the automation split, keeping it private |
+| `docs/EVAL-HARNESS.md` | the proposed quantised-quality harness, and its risks |
 | `CONTRIBUTING.md` | which files you may edit, and the one rule |
