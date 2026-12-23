@@ -97,8 +97,8 @@ tracked models have no ratings, so helping someone choose means naming facts
 | Ratings held | 58, across 12 models (8 with independent scores) — **30 of 42 have none** |
 | Effective-context measurements | 7; 5 vendor-reported, 2 independent |
 | Rating sources registered | 11; **3 automated**, 6 need an agent, 1 cannot be automated |
-| Pages published | 57 |
-| Tests | 130, plus `verify` over the whole fit matrix |
+| Pages published | 58 |
+| Tests | 137, plus `verify` over the whole fit matrix |
 | Speed figures | all modelled, **none measured**; below ~1-2B the model does not hold and says so |
 | Smallest model tracked | 268M (Gemma 3 270M, FunctionGemma 270M) |
 
@@ -127,13 +127,18 @@ The map and 404 are excluded as link sources on purpose: the map points at
 everything, so counting it would put the whole site two clicks out and hide
 the only signal worth having.
 
-**Learning section.** Eight hand-written explainers plus two references
-generated from the dataset, arranged as a four-stage path (get oriented · work
-out what fits · judge quality honestly · choose for your job) with
-`learn/start-here.html` as the entry point, linked from the engine's own header
-and the global nav. The stage listings and reading order are generated from
-each article's frontmatter; `build:learn` refuses an article that declares no
-stage, because an orphan page has no broken link for `check:links` to find.
+**Navigation.** A collapsible sidebar on every page, and a slide-out menu on
+phones: Find a model, Models, Guide. Its markup comes only from
+`scripts/shell.ts`; `scripts/build-nav.ts` writes it into the hand-written front
+page, and `check:links` fails if that copy is stale. It remembers the visitor's
+machine in the browser. Without JavaScript every link is still there.
+
+**The Guide.** Eight hand-written explainers plus two references generated from
+the dataset, in five sections: the basics, what fits, how good is it, build your
+own, reference. `scripts/guide.ts` reads the sections and order from each
+article's frontmatter and feeds both the Guide's front page and the sidebar. It
+refuses an article that declares no known stage, because an orphan page has no
+broken link for `check:links` to find. The old Start here address redirects.
 
 **Ratings.** 11 sources registered with `independent` and
 `contaminationResistant` as first-class fields. EvalPlus, Aider Polyglot and
@@ -175,9 +180,10 @@ and independently measured rather than vendor-reported.
 
 ### 0. Site redesign *(agreed with the owner, 2026-12-23)*
 
-Sidebar, merged Guide, and a rebuilt model page. Design, mockups, build order
-and what must be solved first: `docs/SITE-REDESIGN.md`. It replaces the layout
-that item 1 would have reviewed.
+**Built:** the sidebar and the merged Guide. **Next:** the model page (place
+chooser, tabs, commands from templates), then architecture visuals, then the
+home page short list. Design, mockups and what must be solved first:
+`docs/SITE-REDESIGN.md`. It replaces the layout that item 1 would have reviewed.
 
 ### 1. Visual review *(owner)*
 
@@ -307,9 +313,7 @@ the smallest thing in our registry is 1.24B. Three pieces of work, in order:
 3. **Enable the weekly agent workflow?** Costs money per run and needs
    `ANTHROPIC_API_KEY` in repository secrets. The nightly refresh is free and
    independent of it.
-4. **Should Train your own move to the Guide?** Only its config numbers change
-   between models. See `docs/SITE-REDESIGN.md` § What belongs here.
-5. **Should the learning section accept outside contributions?** It is prose,
+4. **Should the learning section accept outside contributions?** It is prose,
    so it needs an editorial line if others write it.
 
 ---
@@ -318,6 +322,7 @@ the smallest thing in our registry is 1.24B. Three pieces of work, in order:
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-23 | **Training a tiny model lives in the Guide**, not on model pages. Supersedes the staged path of 2026-12-22: the Guide has five named sections and no separate Start here | Content that would be the same for every model belongs in the Guide. Start here and Learn introduced the same path twice. Order still comes from frontmatter. |
 | 2026-12-23 | **Three sections in a collapsible sidebar**: Find a model, Models, Guide; see `docs/SITE-REDESIGN.md` | The top bar mixed a tool, a list, an instruction and a maintenance page, and Start here and Learn introduced the same path twice. |
 | 2026-12-23 | **The model page asks where you want to run it**, then splits into Use it and Build with it | Local, cloud and Raspberry Pi need different figures and code. Most visitors only want to run the model, so fine-tuning and training get their own tab. |
 | 2026-12-23 | **Architecture visuals are swappable pieces** that receive only architecture data | The owner wants to replace them with better ones later. Mixture-of-experts and sliding-window models need different pictures anyway. |

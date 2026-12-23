@@ -217,7 +217,9 @@ explaining why; please keep them.
 | A rating source | `data/sources.json`, plus an adapter in `src/ingest/ratings.ts` if it is machine-readable | `npm run refresh:ratings` |
 | A benchmark description | `data/benchmarks.json` | `npm run build:learn` — the glossary page regenerates |
 | A task profile | `data/profiles.json` | `npm run build` |
-| An article | `content/learn/*.md` with frontmatter, including `stage:` | `npm run build:learn` — it refuses an article with no known stage |
+| An article | `content/learn/*.md` with frontmatter, including `stage:` | `npm run build` — the sidebar on every Guide page lists it. An article with no known stage is refused |
+| The navigation | `scripts/shell.ts`, `site/shell.css`, `src/web/nav.ts` | `npm run build` — it also rewrites the sidebar inside `site/index.html` |
+| A Guide section | `scripts/guide.ts` | `npm run build` |
 | A page type | a generator in `scripts/`, using `scripts/shell.ts` | add it to the `build` script |
 
 ---
@@ -271,7 +273,7 @@ Recorded so they are not mistaken for oversights. Full list with reasoning in
 | `CLAUDE.md` | the contract for the agent that maintains this |
 | `docs/ROADMAP.md` | decisions and their reasons, what is next, what was rejected |
 | `docs/LIMITATIONS.md` | every place the numbers are knowingly wrong |
-| `docs/SITE-REDESIGN.md` | the agreed new layout, not built yet |
+| `docs/SITE-REDESIGN.md` | the agreed new layout, and which parts are built |
 | `docs/HOSTING.md` | deployment, the automation split, keeping it private |
 | `docs/EVAL-HARNESS.md` | the proposed quantised-quality harness, and its risks |
 | `CONTRIBUTING.md` | which files you may edit, and the one rule |

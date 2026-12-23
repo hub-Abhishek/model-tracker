@@ -3,6 +3,7 @@ title: Running your first model
 summary: What to install, which model to start with, and how to tell whether it is working.
 order: 20
 stage: orient
+nav: Running your first model
 ---
 
 This is the shortest useful version. It deliberately contains no commands that
@@ -74,7 +75,8 @@ squeezed to Q2.
 
 **It worked, then got slow or failed partway through a long conversation.**
 The KV cache growing. You chose a context length at load time and the cost of
-it is paid as you fill it. Stage 2 covers this.
+it is paid as you fill it. [Why context length costs
+memory](context-costs-memory.html) covers this.
 
 **It ignores your formatting instructions.** Partly the model being small,
 partly the chat template. Each model expects its prompt wrapped a particular
@@ -83,11 +85,13 @@ like stupidity rather than misconfiguration.
 
 **It is worse than you expected.** Calibrate before concluding. A 7B model is
 not a hosted frontier model and will not become one; the question is whether it
-is good enough for the specific job, which stage 3 is about judging and stage 4
-about matching.
+is good enough for the specific job. [How to read a benchmark
+score](reading-a-benchmark-score.html) is about judging that, and [Matching a
+model to a job](tasks.html) is about the job.
 
 ## Next
 
-Once something is running, the two pieces in stage 2 are the ones that pay for
-themselves immediately: they are the difference between choosing a build by
+Once something is running, the pages on [quantisation](quantisation.html) and
+[context](context-costs-memory.html) are the ones that pay for themselves
+immediately: they are the difference between choosing a build by
 guesswork and choosing it by arithmetic.

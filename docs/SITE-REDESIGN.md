@@ -1,7 +1,7 @@
 # Site redesign
 
-**Status: agreed in outline, not built.** The live site still has the old
-top-bar layout. This records what was decided on 2026-12-23, so the build does
+**Status: step 1 of the build order is built** (sidebar, menu, merged Guide).
+The model page and the home page still have their old content. This records what was decided on 2026-12-23, so the build does
 not have to work it out again.
 
 Mockups are in `docs/mockups/`, one image per page. The files in
@@ -17,7 +17,7 @@ Who it is for: `docs/ROADMAP.md` § Who this is for.
 |---|---|---|
 | **Find a model** (home) | What should I run? | Machine and job first. Short list, then the full table. Engine and KV cache move under Advanced. |
 | **Models** | Tell me about this one | Searchable list, then a page per model |
-| **Guide** | Explain this to me | The basics · What fits · How good is it · Reference |
+| **Guide** | Explain this to me | The basics · What fits · How good is it · Build your own · Reference |
 
 - **Navigation is a collapsible sidebar**, and a slide-out menu on phones. The
   Guide's articles are listed in it only while the reader is in the Guide.
@@ -39,7 +39,7 @@ both.
 | Tab | Contents |
 |---|---|
 | **Use it** | Run it · How good is it? · How it's built · Versions and machines · Watch |
-| **Build with it** | Fine-tune it · Train your own · Watch or read |
+| **Build with it** | Fine-tune it · a link to the Guide's training article · Watch or read |
 
 Each tab needs its own address, so it can be linked to. Both tabs' content must
 be in the HTML, so search engines and readers without JavaScript get it.
@@ -50,9 +50,8 @@ be in the HTML, so search engines and readers without JavaScript get it.
 > The model page carries only what changes with the model.
 
 So the model page has the filled-in command, and the Guide explains what LoRA
-is. By this test **Train your own is the weakest section**: only the config
-numbers change between models. Whether it moves to the Guide is an open question
-for the owner.
+is. Training a tiny model failed this test, because only the config numbers
+change between models, so the owner moved it to the Guide on 2026-12-23.
 
 ## Architecture visuals are swappable
 
@@ -104,7 +103,7 @@ attention need a different attention picture.
 
 ## Build order
 
-1. Sidebar, menu and Guide merge.
+1. Sidebar, menu and Guide merge. *Built 2026-12-23.*
 2. Model page: place chooser, tabs and commands from templates.
 3. Architecture visuals.
 4. Home page short list. The rules for it are not settled: on a 16GB M4 they

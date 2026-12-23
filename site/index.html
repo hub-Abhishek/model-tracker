@@ -17,6 +17,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- The marked regions in this file are written by scripts/build-nav.ts. Edit scripts/shell.ts instead. -->
+<!-- head:start -->
+<link rel="stylesheet" href="./shell.css">
+<script>(function(c){c.add('js');try{if(localStorage.getItem('model-tracker:sidebar')==='collapsed')c.add('nav-collapsed')}catch(e){}})(document.documentElement.classList)</script>
+<!-- head:end -->
 <style>
 /* Layout idea: a sticky instrument panel over a dense ranked table, with a
    footprint-vs-context plot beneath. Subject is hardware, so the type pairs
@@ -32,6 +37,7 @@
   --rule: #e3e8ef;             /* hairline */
   --rule-strong: #c4ccd8;      /* baseline / axis */
   --accent: #257de0;
+  --link: #1a66be;             /* accent as text: --accent is under 4.5:1 on light */
 
   /* categorical series, validated all-pairs light (slots 1-3) */
   --series-weights: #257de0;
@@ -67,6 +73,7 @@
     --rule: #262c36;
     --rule-strong: #3d4552;
     --accent: #338ced;
+    --link: #5aa5f2;
     --series-weights: #338ced;
     --series-kv: #e76624;
     --series-overhead: #00a888;
@@ -87,6 +94,7 @@
   --rule: #262c36;
   --rule-strong: #3d4552;
   --accent: #338ced;
+  --link: #5aa5f2;
   --series-weights: #338ced;
   --series-kv: #e76624;
   --series-overhead: #00a888;
@@ -108,10 +116,11 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 72px; }
+/* The page column itself is in shell.css; this page only needs it wider. */
+.wrap { max-width: 1292px; }
 
 /* ---------- header ---------- */
-header { padding: 40px 0 24px; }
+header { padding: 0 0 24px; }
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -132,11 +141,8 @@ h1 {
 .lede { margin: 0; max-width: 62ch; color: var(--ink-2); font-size: 16px; }
 /* Pointer for someone who has not run a model before. The engine's own output
    is unreadable without the vocabulary, so the path has to be visible here. */
-.newcomer {
-  margin: 14px 0 0; font-size: 14.5px; color: var(--ink-2);
-  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
-}
-.newcomer a { color: var(--accent); font-weight: 600; }
+.newcomer { margin: 14px 0 0; font-size: 14.5px; color: var(--ink-2); }
+.newcomer a { color: var(--link); font-weight: 600; }
 
 /* ---------- controls ---------- */
 .panel {
@@ -152,7 +158,8 @@ h1 {
   align-items: end;
   margin-bottom: 18px;
 }
-@media (max-width: 1040px) { .panel { grid-template-columns: 1fr 1fr; position: static; } }
+/* These widths are the window's, and the sidebar takes 248px of it. */
+@media (max-width: 1260px) { .panel { grid-template-columns: 1fr 1fr; position: static; } }
 @media (max-width: 480px) { .panel { grid-template-columns: 1fr; } }
 
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -200,7 +207,7 @@ input[type="range"]::-moz-range-thumb {
 
 /* ---------- summary tiles ---------- */
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
-@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1000px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
 .tile {
   background: var(--surface-1);
   border: 1px solid var(--rule);
@@ -245,7 +252,7 @@ h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
   display: none; font-size: 12px; color: var(--ink-3); margin: 7px 0 0;
   font-family: var(--font-mono); letter-spacing: .04em;
 }
-@media (max-width: 1100px) { .scroll-hint { display: block; } }
+@media (max-width: 1290px) { .scroll-hint { display: block; } }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 thead th {
   text-align: left; padding: 9px 12px;
@@ -342,8 +349,8 @@ thead th:first-child { background: var(--surface-1); z-index: 3; }
 
 /* ---------- detail ---------- */
 .detail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
-@media (max-width: 1040px) { .detail { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 700px) { .detail { grid-template-columns: 1fr; } }
+@media (max-width: 1260px) { .detail { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 940px) { .detail { grid-template-columns: 1fr; } }
 .detail .card { padding: 16px; }
 .detail h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
 .detail .who { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); margin: 0 0 14px; }
@@ -361,15 +368,6 @@ thead th:first-child { background: var(--surface-1); z-index: 3; }
 }
 .notes li.warn { border-left-color: var(--warning); }
 .notes li.bad { border-left-color: var(--critical); }
-
-/* ---------- top nav ---------- */
-.topnav {
-  display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap;
-  padding: 18px 0 0; font-size: 13px;
-}
-.topnav .home { font-weight: 600; color: var(--ink); }
-.topnav a { color: var(--ink-2); text-decoration: none; }
-.topnav a:hover { color: var(--accent); text-decoration: underline; }
 
 /* ---------- task note ---------- */
 .profile-note {
@@ -493,17 +491,33 @@ footer a { color: var(--accent); }
 </style>
 </head>
 <body>
-<div class="wrap">
-
-<nav class="topnav">
-  <span class="home">Local LLM Fit Engine</span>
-  <a href="./models/index.html">Models</a>
-  <a href="./learn/start-here.html">Start here</a>
-  <a href="./learn/index.html">Learn</a>
-  <a href="./learn/benchmarks.html">Benchmark guide</a>
-  <a href="./learn/tasks.html">Tasks</a>
-  <a href="./map.html">Site map</a>
+<!-- nav:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="topbar">
+  <button type="button" class="nav-button" id="nav-open" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="wordmark" href="./index.html">Model Tracker</a>
+</div>
+<div class="nav-backdrop" id="nav-backdrop"></div>
+<nav class="sidebar" id="sidebar" aria-label="Main">
+  <div class="nav-head">
+    <a class="wordmark" href="./index.html">Model Tracker</a>
+    <button type="button" class="nav-button" id="nav-collapse" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg></button>
+    <button type="button" class="nav-button" id="nav-close" aria-label="Close menu"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <ul class="nav-list">
+    <li><a class="nav-link" href="./index.html" aria-current="page"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="nav-text">Find a model</span></a></li>
+    <li><a class="nav-link" href="./models/index.html"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="nav-text">Models</span></a></li>
+    <li><a class="nav-link" href="./learn/index.html"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span class="nav-text">Guide</span></a></li>
+  </ul>
+  <div class="nav-machine">
+    <span class="nav-machine-label">Your machine</span>
+    <span class="nav-machine-name" id="nav-machine-name">Not chosen yet</span>
+    <a class="nav-machine-link" id="nav-machine-link" href="./index.html#device"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg><span class="nav-text"><span id="nav-machine-action">Choose</span><span class="visually-hidden"> your machine</span></span></a>
+  </div>
 </nav>
+<!-- nav:end -->
+<div class="wrap">
+<main id="main" tabindex="-1">
 
 <header>
   <p class="eyebrow">Local LLM fit engine</p>
@@ -514,9 +528,8 @@ footer a { color: var(--accent); }
     context length you need.
   </p>
   <p class="newcomer">
-    <span>New to this?</span>
-    <a href="./learn/start-here.html">Start here</a>
-    <span>— a four-stage path from "what is a local model" to choosing one, in under an hour.</span>
+    New to this? The <a href="./learn/index.html">Guide</a> explains what running a model
+    locally means, and how to read the numbers below.
   </p>
 </header>
 
@@ -610,15 +623,15 @@ footer a { color: var(--accent); }
   </div>
 </div>
 
+</main>
 <footer>
   <div class="disclaim">
     <span class="dot"></span>
     <p id="disclaim-text">
       Every speed figure here is <strong>modelled, not measured</strong>: decode
       speed is derived from your device's theoretical peak bandwidth, so it runs
-      optimistic on large dies. Memory figures are exact arithmetic, with one
-      known exception — sliding-window attention is not yet modelled, so KV
-      cache is overstated for Gemma 3, Mistral and gpt-oss.
+      optimistic on large dies. Memory figures are calculated from each model's
+      architecture, plus an estimated allowance for the engine's own overhead.
     </p>
   </div>
   <p>
@@ -635,15 +648,18 @@ footer a { color: var(--accent); }
     was measured on full-precision weights rather than the quantised build you
     would run.
   </p>
-  <p>
-    <a href="https://github.com/hub-abhishek/model-tracker">Source on GitHub</a> ·
-    <a href="./data/models.json">open data</a> ·
-    <a href="./map.html">site map</a> ·
-    code Apache-2.0, data CC BY 4.0
-  </p>
+  <p>Code Apache-2.0, data CC BY 4.0.</p>
+  <!-- links:start -->
+<p class="site-links">
+  <a href="./map.html">Site map</a>
+  <a href="./data/models.json">Open data</a>
+  <a href="https://github.com/hub-abhishek/model-tracker">GitHub</a>
+</p>
+<!-- links:end -->
 </footer>
 
 </div>
-<script src="./bundle.js"></script>
+<!-- Includes src/web/nav.ts, so this page does not load nav.js as well. -->
+<script src="./bundle.js" onerror="document.documentElement.classList.remove('js','nav-collapsed')"></script>
 </body>
 </html>

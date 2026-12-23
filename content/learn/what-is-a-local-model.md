@@ -3,6 +3,7 @@ title: What running a model locally actually means
 summary: What you gain, what you give up, and the three numbers that decide everything.
 order: 10
 stage: orient
+nav: What running locally means
 ---
 
 Running a model locally means a file of numbers sits on your disk and a program
@@ -75,7 +76,8 @@ Everything on this site reduces to an interaction between three figures:
 
 The first two are usually quoted. The third is usually not, and it is the one
 that turns a model that loaded fine into one that stops halfway through a long
-document. Hence the two pieces in stage 2.
+document. Hence the two pages on [what the quantisation labels
+mean](quantisation.html) and [why context costs memory](context-costs-memory.html).
 
 ## What "it runs" has to mean
 

@@ -1,5 +1,5 @@
 /**
- * Build the learning section.
+ * Build the Guide.
  *
  * Two kinds of page, deliberately:
  *  - hand-written articles in content/learn/*.md, for prose and judgement;
@@ -9,130 +9,111 @@
  * That split is the project's governing principle applied to content: compute
  * what can be computed, write only what needs a person.
  *
+ * Which pages exist, their sections and their order come from guide.ts, which
+ * the sidebar reads too, so the two cannot disagree.
+ *
  * Plain static HTML, no framework. Separate pages rather than tabs because
  * being findable by search is how anyone arrives at a project like this.
  */
-import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { marked } from 'marked';
-import { esc, shell } from './shell.js';
+import { frontmatter, loadGuide, type GuidePage, type GuideSection } from './guide.js';
+import { esc, shell, type ShellOptions } from './shell.js';
+import { BASE_URL } from './site-config.js';
 import { BENCHMARKS, PROFILES } from '../src/core/data.js';
 import { DIMENSION_LABELS } from '../src/core/types.js';
 
-interface Article {
-  slug: string;
-  title: string;
-  summary: string;
-  order: number;
-  /** Which stage of the journey this belongs to; absent for the spine. */
-  stage?: string;
-  /** True for the one article that *is* the path rather than a step on it. */
-  spine: boolean;
-  readingMinutes: number;
-  body: string;
+/** A page together with its section and its neighbours in reading order. */
+interface Placed {
+  page: GuidePage;
+  section: GuideSection;
+  prev: GuidePage | undefined;
+  next: GuidePage | undefined;
 }
 
 /**
- * The journey, as stages. A newcomer's problem is not missing information, it
- * is ordering: the vocabulary usually arrives before the reason for it. The
- * stage an article belongs to is declared in its own frontmatter, and the path
- * below is generated from that, so the reading order shown on the index and on
- * the Start here page cannot drift from the articles that exist.
+ * The Guide flattened into one reading order. Previous and next cross section
+ * boundaries on purpose: a reader working through it should not hit a dead end
+ * at the foot of each section.
  */
-const STAGES: { id: string; title: string; blurb: string }[] = [
-  {
-    id: 'orient',
-    title: 'Get oriented',
-    blurb: 'What a local model is, what it is not, and getting one running. Enough on its own to be useful.',
-  },
-  {
-    id: 'fit',
-    title: 'Work out what fits',
-    blurb: 'The arithmetic that decides whether a model runs on your machine. The two most commonly skipped pieces, and the two that save the most wasted time.',
-  },
-  {
-    id: 'judge',
-    title: 'Judge quality honestly',
-    blurb: 'How to read a published score, and which scores say anything at all about a model this size.',
-  },
-  {
-    id: 'choose',
-    title: 'Choose for your job',
-    blurb: 'Going from "it runs" to "it is the right one for this", and where to look next.',
-  },
-];
+function readingOrder(sections: GuideSection[]): Placed[] {
+  const flat = sections.flatMap((section) => section.pages.map((page) => ({ page, section })));
+  return flat.map((x, i) => ({ ...x, prev: flat[i - 1]?.page, next: flat[i + 1]?.page }));
+}
+
+function prevNext({ prev, next }: Placed): string {
+  const link = (p: GuidePage, rel: 'prev' | 'next', label: string) =>
+    `<a class="pn-${rel}" rel="${rel}" href="${esc(p.slug)}.html"><span>${label}</span> ${esc(p.title)}</a>`;
+  return `<nav class="prev-next" aria-label="Previous and next in the Guide">
+${prev ? link(prev, 'prev', 'Previous') : ''}
+${next ? link(next, 'next', 'Next') : ''}
+</nav>`;
+}
+
+/** One page inside the Guide, with its breadcrumb and previous/next links. */
+function guidePage(at: Placed, o: Pick<ShellOptions, 'search' | 'lede' | 'body'>): string {
+  return shell({
+    ...o,
+    title: at.page.title,
+    path: `learn/${at.page.slug}.html`,
+    description: at.page.summary,
+    depth: 1,
+    section: 'guide',
+    crumbs: [{ label: 'Guide', href: 'index.html' }, { label: at.section.title }],
+    body: `${o.body}\n${prevNext(at)}`,
+  });
+}
 
 /**
- * Steps in the path that are not articles: generated references and the engine
- * itself. `order` is shared with the articles' frontmatter numbering, which is
- * spaced in tens so these can sit between them.
+ * Tables are wrapped so that a wide one scrolls inside its own card. Making
+ * the table itself the scroller needs `display: block`, which stops its
+ * columns filling the width.
  */
-interface Step { href: string; title: string; summary: string; meta: string; order: number }
-
-const EXTRA_STEPS: Record<string, Step[]> = {
-  fit: [{
-    href: '../index.html',
-    title: 'The fit engine',
-    summary: 'Your machine, your context length, every model we track: what fits, at which quantisation, and how fast.',
-    meta: 'Tool',
-    order: 50,
-  }],
-  judge: [{
-    href: 'benchmarks.html',
-    title: 'Which benchmark means what',
-    summary: 'Every benchmark we track, grouped by whether it tells you anything about a model you can actually run.',
-    meta: 'Reference',
-    order: 80,
-  }],
-  choose: [{
-    href: 'tasks.html',
-    title: 'Matching a model to a job',
-    summary: 'Common tasks, the hard requirements each implies, and what usually goes wrong.',
-    meta: 'Reference',
-    order: 90,
-  }],
-};
-
-/** One card. Used by both the index and the generated path. */
-function card(href: string, title: string, summary: string, meta: string): string {
-  return `<li><a href="${esc(href)}"><span class="ct">${esc(title)}</span>
-      <span class="cs">${esc(summary)}</span>
-      <span class="cm">${esc(meta)}</span></a></li>`;
+async function articleHtml(markdown: string): Promise<string> {
+  const html = await marked.parse(markdown);
+  return html
+    .replaceAll('<table>', '<div class="table-wrap"><table>')
+    .replaceAll('</table>', '</table></div>');
 }
 
-/** The staged path, generated from frontmatter so it cannot go stale. */
-function journey(articles: Article[], opts: { headingLevel: 2 | 3 }): string {
-  const h = `h${opts.headingLevel}`;
-  return STAGES.map((stage, i) => {
-    const steps = [
-      ...articles
-        .filter((a) => a.stage === stage.id)
-        .map((a) => ({
-          href: `${a.slug}.html`, title: a.title, summary: a.summary,
-          meta: `${a.readingMinutes} min read`, order: a.order,
-        })),
-      ...(EXTRA_STEPS[stage.id] ?? []),
-    ]
-      .sort((a, b) => a.order - b.order)
-      .map((x) => card(x.href, x.title, x.summary, x.meta));
-    if (!steps.length) return '';
-    return `<section class="stage">
-  <${h} class="stage-h"><span class="stage-n">Stage ${i + 1}</span> ${esc(stage.title)}</${h}>
-  <p class="group-why">${esc(stage.blurb)}</p>
-  <ul class="cards">${steps.join('\n')}</ul>
-</section>`;
-  }).filter(Boolean).join('\n');
+function frontPage(sections: GuideSection[]): string {
+  const rows = sections
+    .filter((s) => s.pages.length)
+    .map((s) => `<section class="guide-section">
+  <div><h2>${esc(s.title)}</h2><p>${esc(s.blurb)}</p></div>
+  <ul>
+${s.pages.map((p) => `    <li><a href="${esc(p.slug)}.html">${esc(p.title)}</a><p>${esc(p.summary)}</p></li>`).join('\n')}
+  </ul>
+</section>`);
+  return `<div class="guide-intro">
+<p>Everything you need to choose a model for your own machine. Read it in order if this is new to you, or open the page you need.</p>
+<p>By the end you can work out whether a model will run on your machine, which version of it to download, what its scores do and do not tell you, and which one suits your job.</p>
+<p>A model you can run at home is not a frontier model. It is free to run, private and available offline, and for many real jobs it is enough.</p>
+</div>
+${rows.join('\n')}`;
 }
 
-/** Minimal frontmatter reader: `key: value` lines between --- fences. */
-function frontmatter(text: string): { meta: Record<string, string>; body: string } {
-  const m = /^---\n([\s\S]*?)\n---\n?/.exec(text);
-  if (!m) return { meta: {}, body: text };
-  const meta: Record<string, string> = {};
-  for (const line of m[1]!.split('\n')) {
-    const i = line.indexOf(':');
-    if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-  }
-  return { meta, body: text.slice(m[0].length) };
+/**
+ * "Start here" was a page of its own until it merged into the Guide's front
+ * page. Its address was public, so it still has to lead somewhere. The site
+ * map recognises redirects by this exact http-equiv attribute.
+ */
+function redirectToGuide(): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This page has moved to the Guide</title>
+<meta http-equiv="refresh" content="0; url=index.html">
+<link rel="canonical" href="${esc(BASE_URL)}/learn/index.html">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<p>This page is now part of the <a href="index.html">Guide</a>.</p>
+</body>
+</html>
+`;
 }
 
 /** The benchmark glossary, generated from the registry. */
@@ -220,108 +201,55 @@ function profilesPage(): string {
 async function main() {
   await mkdir('site/learn', { recursive: true });
 
-  const files = (await readdir('content/learn')).filter((f) => f.endsWith('.md'));
-  const articles: Article[] = [];
+  const sections = loadGuide();
+  const placed = readingOrder(sections);
 
-  for (const f of files) {
-    const raw = await readFile(`content/learn/${f}`, 'utf8');
-    const { meta, body } = frontmatter(raw);
-    const words = body.split(/\s+/).length;
-    articles.push({
-      slug: f.replace(/\.md$/, ''),
-      title: meta['title'] ?? f,
-      summary: meta['summary'] ?? '',
-      order: Number(meta['order'] ?? 99),
-      ...(meta['stage'] ? { stage: meta['stage'] } : {}),
-      spine: meta['spine'] === 'true',
-      readingMinutes: Math.max(1, Math.round(words / 220)),
-      body: await marked.parse(body),
-    });
-  }
-  articles.sort((a, b) => a.order - b.order);
-
-  // An article with no stage would still be built but would appear in no list,
-  // so nothing would link to it and nobody would find it. check:links cannot
-  // catch that — an orphan has no broken link, it has no link at all — so the
-  // build refuses instead.
-  const orphans = articles.filter((a) => !a.spine && !STAGES.some((s) => s.id === a.stage));
-  if (orphans.length) {
-    const ids = STAGES.map((s) => s.id).join(', ');
-    throw new Error(
-      `these articles declare no known stage, so nothing would link to them: ` +
-        `${orphans.map((a) => `${a.slug} (stage: ${a.stage ?? 'absent'})`).join(', ')}. ` +
-        `Add "stage: <${ids}>" to the frontmatter, or "spine: true" for the path itself.`,
-    );
-  }
-
-  for (const a of articles) {
-    // The spine describes the path; the path itself is generated beneath it
-    // from the other articles' frontmatter. Writing the reading order by hand
-    // in prose would be a second copy of it, free to rot.
-    const body = a.spine
-      ? `${a.body}\n<h2>The path</h2>\n${journey(articles, { headingLevel: 3 })}`
-      : a.body;
-    await writeFile(
-      `site/learn/${a.slug}.html`,
-      shell({
-        title: a.title,
-        path: `learn/${a.slug}.html`,
-        description: a.summary,
-        search: `${a.summary} An explainer from model-tracker, an open database of language models that run on local hardware. Covers how to read benchmark scores for small open-weight models.`,
-        depth: 1,
-        eyebrow: a.spine ? 'Learn · the path' : `Learn · ${a.readingMinutes} min read`,
-        body,
-      }),
-    );
-  }
-
-  await writeFile(
-    'site/learn/benchmarks.html',
-    shell({
-      title: 'Which benchmark means what',
-      path: 'learn/benchmarks.html',
+  // Generated pages, keyed by the slug guide.ts lists them under.
+  const generated: Record<string, Pick<ShellOptions, 'search' | 'lede' | 'body'>> = {
+    benchmarks: {
       search: 'A reference to LLM benchmarks grouped by how much they tell you about models you can run on your own machine. For each test: what it measures, what it does not measure, contamination risk, and the specific trap in reading its score. Covers MMLU, MMLU-Pro, GPQA, AIME, HumanEval+, SWE-bench, Aider Polyglot, BFCL, IFEval, RULER, Arena Elo and others.',
-      depth: 1,
-      eyebrow: 'Reference · generated from the dataset',
       lede: 'Grouped by whether the score tells you anything useful about a model small enough to run at home. Every entry says what the test does <em>not</em> measure, because that is usually the more informative half.',
       body: glossary(),
-    }),
-  );
-
-  await writeFile(
-    'site/learn/tasks.html',
-    shell({
-      title: 'Matching a model to a job',
-      path: 'learn/tasks.html',
+    },
+    tasks: {
       search: 'A reference of common tasks for locally run language models — coding agents, inline completion, document question answering, structured extraction, long summarisation, creative writing, vision, multilingual work — with the hard requirements each one implies, which benchmarks predict success, and the practical failure mode for each.',
-      depth: 1,
-      eyebrow: 'Reference · generated from the dataset',
       lede: 'What each kind of work actually demands, split into requirements that can be checked and qualities that can only be estimated.',
       body: profilesPage(),
-    }),
-  );
+    },
+  };
 
-  const spine = articles.find((a) => a.spine);
+  for (const at of placed) {
+    const { slug, summary } = at.page;
+    let content = generated[slug];
+    if (at.page.generated !== (content !== undefined)) {
+      throw new Error(`guide.ts and build-learn.ts disagree about whether "${slug}" is a generated page`);
+    }
+    if (!content) {
+      const { body } = frontmatter(await readFile(`content/learn/${slug}.md`, 'utf8'));
+      content = {
+        search: `${summary} An explainer from model-tracker, an open database of language models that run on local hardware.`,
+        body: await articleHtml(body),
+      };
+    }
+    await writeFile(`site/learn/${slug}.html`, guidePage(at, content));
+  }
 
   await writeFile(
     'site/learn/index.html',
     shell({
-      title: 'Learn',
+      title: 'Guide',
       path: 'learn/index.html',
-      search: 'A guided path for people new to running language models on their own hardware, in four stages: what a local model is and how to run one, the arithmetic that decides what fits, how to read a benchmark score sceptically, and how to match a model to a task. Plus a curated list of free external resources.',
+      search: 'A guide to choosing and running language models on your own hardware: what a local model is and how to run one, the arithmetic that decides what fits, how to read a benchmark score sceptically, and how to train a tiny model yourself. Plus references for benchmarks and tasks, and a list of free external resources.',
       depth: 1,
-      eyebrow: 'model-tracker',
-      lede: 'A path rather than a pile: four stages, ordered so that nothing uses a term it has not already explained. Start at the top if this is new to you, or jump to the stage you need. No sign-up, no newsletter.',
-      body: `${spine ? `<ul class="cards cards-lead">${card(`${spine.slug}.html`, spine.title, spine.summary, 'Read this first')}</ul>` : ''}
-${journey(articles, { headingLevel: 2 })}
-<section class="stage">
-  <h2 class="stage-h">Elsewhere on this site</h2>
-  <ul class="cards">${card('../models/index.html', 'Every model we track', 'One page per model: architecture, what it fits on, licence, and whatever quality data exists.', 'Database')}</ul>
-</section>`,
+      section: 'guide',
+      wide: true,
+      body: frontPage(sections),
     }),
   );
+  await writeFile('site/learn/start-here.html', redirectToGuide());
 
-  console.log(`built ${articles.length} articles + 2 generated references + index`);
+  const nGenerated = Object.keys(generated).length;
+  console.log(`built ${placed.length - nGenerated} articles + ${nGenerated} generated references + index + 1 redirect`);
 }
 
 main().catch((e) => {

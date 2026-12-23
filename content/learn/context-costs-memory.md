@@ -3,6 +3,7 @@ title: Why context length costs memory
 summary: The KV cache is what makes "does it fit?" depend on how long your conversation is.
 order: 40
 stage: fit
+nav: Context and memory
 ---
 
 "Qwen3-8B runs in 6GB" is true at a short context and badly false at a long

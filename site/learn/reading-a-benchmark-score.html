@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to read a benchmark score</title>
-<meta name="claude:search" content="Five questions to ask before you believe any number on a leaderboard. An explainer from model-tracker, an open database of language models that run on local hardware. Covers how to read benchmark scores for small open-weight models.">
+<meta name="claude:search" content="Five questions to ask before you believe any number on a leaderboard. An explainer from model-tracker, an open database of language models that run on local hardware.">
 <link rel="canonical" href="https://hub-abhishek.github.io/model-tracker/learn/reading-a-benchmark-score.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="model-tracker">
@@ -17,20 +17,67 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../learn.css">
-
+<link rel="stylesheet" href="../shell.css">
+<script>(function(c){c.add('js');try{if(localStorage.getItem('model-tracker:sidebar')==='collapsed')c.add('nav-collapsed')}catch(e){}})(document.documentElement.classList)</script>
 
 </head>
 <body>
-<div class="wrap">
-<nav class="topnav">
-  <a class="home" href="../index.html">Local LLM Fit Engine</a>
-  <a href="../models/index.html">Models</a>
-  <a href="../learn/start-here.html">Start here</a>
-  <a href="../learn/index.html">Learn</a>
-  <a href="../map.html">Site map</a>
+<!-- nav:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="topbar">
+  <button type="button" class="nav-button" id="nav-open" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="wordmark" href="../index.html">Model Tracker</a>
+</div>
+<div class="nav-backdrop" id="nav-backdrop"></div>
+<nav class="sidebar" id="sidebar" aria-label="Main">
+  <div class="nav-head">
+    <a class="wordmark" href="../index.html">Model Tracker</a>
+    <button type="button" class="nav-button" id="nav-collapse" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg></button>
+    <button type="button" class="nav-button" id="nav-close" aria-label="Close menu"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <ul class="nav-list">
+    <li><a class="nav-link" href="../index.html"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="nav-text">Find a model</span></a></li>
+    <li><a class="nav-link" href="../models/index.html"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="nav-text">Models</span></a></li>
+    <li><a class="nav-link" href="../learn/index.html" aria-current="true"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span class="nav-text">Guide</span></a>
+      <div class="nav-tree">
+        <p class="nav-group" id="nav-orient">The basics</p>
+        <ul aria-labelledby="nav-orient">
+          <li><a href="../learn/what-is-a-local-model.html">What running locally means</a></li>
+          <li><a href="../learn/your-first-model.html">Running your first model</a></li>
+        </ul>
+        <p class="nav-group" id="nav-fit">What fits</p>
+        <ul aria-labelledby="nav-fit">
+          <li><a href="../learn/quantisation.html">Quantisation labels</a></li>
+          <li><a href="../learn/context-costs-memory.html">Context and memory</a></li>
+        </ul>
+        <p class="nav-group" id="nav-judge">How good is it</p>
+        <ul aria-labelledby="nav-judge">
+          <li><a href="../learn/reading-a-benchmark-score.html" aria-current="page">Reading a benchmark score</a></li>
+          <li><a href="../learn/which-benchmarks-matter-locally.html">Which benchmarks matter</a></li>
+        </ul>
+        <p class="nav-group" id="nav-build">Build your own</p>
+        <ul aria-labelledby="nav-build">
+          <li><a href="../learn/train-your-own.html">Train a tiny model</a></li>
+        </ul>
+        <p class="nav-group" id="nav-reference">Reference</p>
+        <ul aria-labelledby="nav-reference">
+          <li><a href="../learn/benchmarks.html">Benchmarks</a></li>
+          <li><a href="../learn/tasks.html">Tasks</a></li>
+          <li><a href="../learn/free-resources.html">Free resources</a></li>
+        </ul>
+      </div></li>
+  </ul>
+  <div class="nav-machine">
+    <span class="nav-machine-label">Your machine</span>
+    <span class="nav-machine-name" id="nav-machine-name">Not chosen yet</span>
+    <a class="nav-machine-link" id="nav-machine-link" href="../index.html#device"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg><span class="nav-text"><span id="nav-machine-action">Choose</span><span class="visually-hidden"> your machine</span></span></a>
+  </div>
 </nav>
+<!-- nav:end -->
+<div class="wrap">
+<main id="main" tabindex="-1">
 <article>
-<p class="eyebrow">Learn · 3 min read</p>
+<p class="crumb"><a href="index.html">Guide</a> / How good is it</p>
 <h1>How to read a benchmark score</h1>
 
 <p>Leaderboards present scores as though they were measurements of a single thing
@@ -89,16 +136,25 @@ believing a ranking, prefer the fresher benchmark, ignore gaps smaller than a
 couple of items, and treat any single number with the suspicion you would
 give a single customer review.</p>
 
+<nav class="prev-next" aria-label="Previous and next in the Guide">
+<a class="pn-prev" rel="prev" href="context-costs-memory.html"><span>Previous</span> Why context length costs memory</a>
+<a class="pn-next" rel="next" href="which-benchmarks-matter-locally.html"><span>Next</span> Which benchmarks matter for local models</a>
+</nav>
 </article>
+</main>
 <footer>
   <p>Part of <a href="../index.html">model-tracker</a>, an open database of
   locally runnable language models. Memory figures are computed from each
   model's architecture; speed is modelled from device bandwidth and is not
   measured.</p>
-  <p><a href="https://github.com/hub-abhishek/model-tracker">Source on GitHub</a> ·
-  <a href="https://hub-abhishek.github.io/model-tracker/data/models.json">open data</a> ·
-  code Apache-2.0, data CC BY 4.0</p>
+  <p>Code Apache-2.0, data CC BY 4.0.</p>
+  <p class="site-links">
+  <a href="../map.html">Site map</a>
+  <a href="../data/models.json">Open data</a>
+  <a href="https://github.com/hub-abhishek/model-tracker">GitHub</a>
+</p>
 </footer>
 </div>
+<script src="../nav.js" onerror="document.documentElement.classList.remove('js','nav-collapsed')"></script>
 </body>
 </html>

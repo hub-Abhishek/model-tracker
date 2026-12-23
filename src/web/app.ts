@@ -35,6 +35,7 @@ import {
   type Quant,
   type TrackedModel,
 } from '../core/types.js';
+import { onMachineChanged, rememberMachine, rememberedMachine } from './nav.js';
 
 const CONTEXTS = [2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144];
 
@@ -155,7 +156,22 @@ function renderDeviceSelect() {
       return `<optgroup label="${VENDOR_LABEL[v] ?? v}">${opts}</optgroup>`;
     })
     .join('');
-  sel.value = state.deviceId;
+  // Until someone chooses, the results are for an example machine and say so.
+  // Preselecting the real entry meant its owner could never choose it: picking
+  // the option already selected fires no change event.
+  if (!rememberedMachine()) {
+    sel.insertAdjacentHTML(
+      'afterbegin',
+      `<option value="">Example: ${getDevice(state.deviceId).name}</option>`,
+    );
+  }
+  showDevice();
+}
+
+/** Point the picker at the current machine, or at the example entry if it is still there. */
+function showDevice() {
+  const sel = $<HTMLSelectElement>('device');
+  sel.value = sel.options[0]?.value === '' ? '' : state.deviceId;
 }
 
 function renderEngineSelect(device: Device) {
@@ -638,7 +654,7 @@ function render() {
   const engine = getEngine(state.engineId);
   const ctx = context();
 
-  $<HTMLSelectElement>('device').value = state.deviceId;
+  showDevice();
   $<HTMLSelectElement>('engine').value = state.engineId;
   $<HTMLSelectElement>('kv').value = state.kv;
   $('ctx-val').textContent = `${formatContext(ctx)} tokens`;
@@ -683,13 +699,42 @@ function renderProfileSelect() {
   sel.value = state.profileId;
 }
 
+/**
+ * Start from the machine chosen last time, if it is still one we track. A
+ * stored id can outlive its device, and getDevice throws on an unknown one, so
+ * a stale id is forgotten rather than trusted.
+ */
+function restoreDevice() {
+  const saved = rememberedMachine();
+  if (!saved) return;
+  const device = DEVICES.find((d) => d.id === saved.id);
+  if (device) state.deviceId = device.id;
+  // Written back even when it matches, in case the device has been renamed.
+  rememberMachine(device ?? null);
+}
+
 function init() {
+  restoreDevice();
   renderDeviceSelect();
   renderProfileSelect();
   renderEngineSelect(getDevice(state.deviceId));
 
   $('device').addEventListener('change', (e) => {
-    state.deviceId = (e.target as HTMLSelectElement).value;
+    const sel = e.target as HTMLSelectElement;
+    if (!sel.value) return;
+    state.deviceId = sel.value;
+    if (sel.options[0]?.value === '') sel.remove(0);
+    renderEngineSelect(getDevice(state.deviceId));
+    rememberMachine(getDevice(state.deviceId));
+    render();
+  });
+  // Changed in another tab, or on a later page before coming Back to this one.
+  // Without this the sidebar would name one machine and the picker another.
+  onMachineChanged(() => {
+    const saved = rememberedMachine();
+    if (!saved || saved.id === state.deviceId || !DEVICES.some((d) => d.id === saved.id)) return;
+    state.deviceId = saved.id;
+    renderDeviceSelect();
     renderEngineSelect(getDevice(state.deviceId));
     render();
   });

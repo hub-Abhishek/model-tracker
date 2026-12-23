@@ -1,0 +1,179 @@
+/* The frame around every page: sidebar, phone top bar, page column.
+   Loaded after the page's own tokens and uses only variables that both
+   index.html and learn.css define, so it follows their light and dark themes.
+
+   The phone layout starts below 800px. Under `.js` the sidebar is a drawer
+   there; without JavaScript it is an ordinary block at the top of the page,
+   because a drawer nobody can open would hide every link. */
+
+:root {
+  --nav-w: 248px;
+  --nav-active: color-mix(in srgb, var(--accent) 11%, var(--surface-1));
+}
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 60;
+  padding: 11px 16px; border-radius: 8px;
+  background: var(--surface-1); color: var(--link);
+  border: 1px solid var(--rule-strong); font-size: 15px; font-weight: 600;
+}
+.skip-link:not(:focus) { transform: translateY(-80px); }
+#main:focus { outline: none; }
+
+/* ---------- page column ---------- */
+.wrap { max-width: 832px; margin: 0; padding: 40px clamp(20px, 4vw, 56px) 72px; }
+.wrap.wide { max-width: 1112px; }
+.site-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.site-links a {
+  display: inline-flex; align-items: center; min-height: 32px;
+  font-size: 14px; color: var(--ink-2); text-underline-offset: 2px;
+}
+.site-links a:hover { color: var(--link); }
+footer .site-links { margin-top: 8px; }
+
+/* ---------- sidebar ---------- */
+.sidebar {
+  background: var(--surface-1); color: var(--ink);
+  border-right: 1px solid var(--rule);
+  padding: 14px 10px; font-size: 15px; line-height: 1.4;
+}
+.sidebar ul { list-style: none; margin: 0; padding: 0; }
+.sidebar a:focus-visible, .topbar a:focus-visible, .nav-button:focus-visible {
+  outline: 2px solid var(--link); outline-offset: -2px;
+}
+.nav-head {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 44px; margin-bottom: 10px;
+}
+.wordmark {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+  font-size: 17px; font-weight: 700; color: var(--ink); text-decoration: none;
+  border-radius: 8px;
+}
+.nav-icon { flex: none; display: block; }
+.nav-list { display: grid; gap: 4px; }
+.nav-link {
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px;
+  border-radius: 8px; color: var(--ink); text-decoration: none;
+}
+.nav-link:hover { background: color-mix(in srgb, var(--ink) 5%, var(--surface-1)); }
+.nav-link[aria-current] { background: var(--nav-active); color: var(--link); font-weight: 600; }
+
+.nav-tree { margin: 4px 0 0 21px; padding-left: 10px; border-left: 1px solid var(--rule); }
+.nav-group { margin: 0; padding: 12px 12px 2px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.nav-tree a {
+  display: flex; align-items: center; min-height: 32px; padding: 4px 0 4px 12px;
+  border-radius: 6px; font-size: 14px; color: var(--ink); text-decoration: none;
+}
+.nav-tree a:hover { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+.nav-tree a[aria-current] { color: var(--link); font-weight: 600; }
+
+.nav-machine {
+  display: flex; flex-direction: column; gap: 2px;
+  margin-top: 18px; padding: 14px 12px 4px; border-top: 1px solid var(--rule);
+}
+.nav-machine-label { font-size: 13px; color: var(--ink-2); }
+.nav-machine-name { font-weight: 600; overflow-wrap: anywhere; }
+.nav-machine-link {
+  display: inline-flex; align-items: center; align-self: flex-start; min-height: 32px;
+  font-size: 14px; color: var(--link); text-underline-offset: 2px; border-radius: 6px;
+}
+.nav-machine-link .nav-icon { display: none; }
+
+.nav-button {
+  display: none; align-items: center; justify-content: center; flex: none;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px;
+  background: transparent; color: var(--ink-2); cursor: pointer;
+}
+.nav-button:hover { background: color-mix(in srgb, var(--ink) 5%, var(--surface-1)); }
+.topbar, .nav-backdrop { display: none; }
+/* The picker it points to is drawn by JavaScript, so without it this block
+   would offer a choice that cannot be made. */
+html:not(.js) .nav-machine { display: none; }
+
+/* ---------- desktop ---------- */
+@media (min-width: 800px) {
+  body { padding-left: var(--nav-w); }
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 30; width: var(--nav-w);
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  }
+  .js #nav-collapse { display: inline-flex; }
+
+  /* The icon rail. Text is hidden visually, not removed, so every link keeps
+     the same accessible name it has when the sidebar is open. */
+  .nav-collapsed { --nav-w: 64px; }
+  .nav-collapsed .sidebar { overflow-x: hidden; }
+  .nav-collapsed .nav-head .wordmark, .nav-collapsed .nav-tree { display: none; }
+  .nav-collapsed .nav-text,
+  .nav-collapsed .nav-machine-label,
+  .nav-collapsed .nav-machine-name {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .nav-collapsed .nav-link { padding: 0; justify-content: center; }
+  .nav-collapsed .nav-machine { padding: 14px 0 0; }
+  .nav-collapsed .nav-machine-link {
+    align-self: stretch; justify-content: center; min-height: 44px; color: var(--ink-2);
+  }
+  .nav-collapsed .nav-machine-link .nav-icon { display: block; }
+}
+
+/* learn.css stacks these by window width, but the sidebar now takes up to
+   248px of it, so between the two the page itself would scroll sideways. */
+@media (min-width: 760px) and (max-width: 1080px) {
+  table.map { display: block; overflow-x: auto; }
+  .two-col { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .guide-section { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 799.98px) {
+  .wrap { padding-top: 24px; }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .nav-link { min-height: 48px; font-size: 16px; }
+  .nav-tree a { min-height: 44px; font-size: 15px; }
+  .nav-machine-link, .site-links a { min-height: 44px; }
+
+  .js { scroll-padding-top: 68px; }
+  /* Its label sits above it, and has to clear the bar as well. */
+  #device { scroll-margin-top: 28px; }
+  .js .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; min-height: 56px; padding: 0 8px;
+    background: var(--surface-1); border-bottom: 1px solid var(--rule);
+  }
+  .js .topbar .wordmark { padding: 0 8px; }
+  .js #nav-open, .js #nav-close { display: inline-flex; color: var(--ink); }
+
+  .js .sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 50;
+    width: min(300px, 85vw); border-bottom: 0; padding: 6px 10px 20px;
+    display: flex; flex-direction: column;
+    overflow-y: auto; overscroll-behavior: contain;
+    /* visibility, not just the transform: an off-screen link can still be
+       reached with Tab. The delay lets it slide out before it goes. */
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform .2s ease, visibility 0s .2s;
+  }
+  .js.nav-open .sidebar { transform: none; visibility: visible; transition: transform .2s ease, visibility 0s; }
+  .js .nav-list { margin-bottom: 18px; }
+  .js .nav-machine { margin-top: auto; }
+  .js.nav-open .nav-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 40; background: rgba(8, 10, 14, .5);
+  }
+  .js.nav-open, .js.nav-open body { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .sidebar, .js.nav-open .sidebar { transition: none; }
+}
+
+@media print {
+  .sidebar, .topbar, .nav-backdrop, .skip-link { display: none !important; }
+  body { padding-left: 0; }
+}

@@ -10,6 +10,7 @@
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { relative, join, normalize, posix } from 'node:path';
+import { injectShell } from './build-nav.js';
 import { BASE_URL } from './site-config.js';
 
 const ROOT = 'site';
@@ -52,10 +53,18 @@ async function main(): Promise<number> {
   const expected = `${BASE_URL}/`;
   const canonicalOk = stated === expected;
 
+  // The same page carries an injected copy of the sidebar. Every other page is
+  // rebuilt whole, so this is the one place an old navigation could survive.
+  const sidebarOk = injectShell(indexHtml) === indexHtml;
+
   console.log(`Checked internal links in ${pages.length} pages (${present.size} files)`);
   if (!canonicalOk) {
     console.log(`  BROKEN  site/index.html canonical is "${stated}", expected "${expected}"`);
     console.log('          update it, or set SITE_URL to match.');
+  }
+  if (!sidebarOk) {
+    console.log('  STALE   site/index.html does not carry the current sidebar from scripts/shell.ts');
+    console.log('          run `npm run build:nav`.');
   }
   // data/ is staged by the deploy job and absent in a local build, so a link
   // to it is expected to be missing here and must not fail the check.
@@ -67,8 +76,8 @@ async function main(): Promise<number> {
   }
   if (staged) console.log(`  ${staged} link(s) into data/, which the deploy job stages. Not checked here.`);
 
-  if (real.length || !canonicalOk) {
-    console.log(`\n${real.length} broken link(s)${canonicalOk ? '' : ' and a stale canonical URL'}.`);
+  if (real.length || !canonicalOk || !sidebarOk) {
+    console.log(`\n${real.length} broken link(s)${canonicalOk ? '' : ' and a stale canonical URL'}${sidebarOk ? '' : ' and a stale sidebar'}.`);
     return 1;
   }
   console.log('All internal links resolve.');

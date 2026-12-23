@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train a tiny model of your own</title>
+<meta name="claude:search" content="The same design as a real model, small enough to train yourself. An explainer from model-tracker, an open database of language models that run on local hardware.">
+<link rel="canonical" href="https://hub-abhishek.github.io/model-tracker/learn/train-your-own.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="model-tracker">
+<meta property="og:title" content="Train a tiny model of your own">
+<meta property="og:description" content="The same design as a real model, small enough to train yourself.">
+<meta property="og:url" content="https://hub-abhishek.github.io/model-tracker/learn/train-your-own.html">
+<meta name="twitter:card" content="summary">
+<meta name="description" content="The same design as a real model, small enough to train yourself.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+<link rel="stylesheet" href="../shell.css">
+<script>(function(c){c.add('js');try{if(localStorage.getItem('model-tracker:sidebar')==='collapsed')c.add('nav-collapsed')}catch(e){}})(document.documentElement.classList)</script>
+
+</head>
+<body>
+<!-- nav:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="topbar">
+  <button type="button" class="nav-button" id="nav-open" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="wordmark" href="../index.html">Model Tracker</a>
+</div>
+<div class="nav-backdrop" id="nav-backdrop"></div>
+<nav class="sidebar" id="sidebar" aria-label="Main">
+  <div class="nav-head">
+    <a class="wordmark" href="../index.html">Model Tracker</a>
+    <button type="button" class="nav-button" id="nav-collapse" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg></button>
+    <button type="button" class="nav-button" id="nav-close" aria-label="Close menu"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <ul class="nav-list">
+    <li><a class="nav-link" href="../index.html"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="nav-text">Find a model</span></a></li>
+    <li><a class="nav-link" href="../models/index.html"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="nav-text">Models</span></a></li>
+    <li><a class="nav-link" href="../learn/index.html" aria-current="true"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span class="nav-text">Guide</span></a>
+      <div class="nav-tree">
+        <p class="nav-group" id="nav-orient">The basics</p>
+        <ul aria-labelledby="nav-orient">
+          <li><a href="../learn/what-is-a-local-model.html">What running locally means</a></li>
+          <li><a href="../learn/your-first-model.html">Running your first model</a></li>
+        </ul>
+        <p class="nav-group" id="nav-fit">What fits</p>
+        <ul aria-labelledby="nav-fit">
+          <li><a href="../learn/quantisation.html">Quantisation labels</a></li>
+          <li><a href="../learn/context-costs-memory.html">Context and memory</a></li>
+        </ul>
+        <p class="nav-group" id="nav-judge">How good is it</p>
+        <ul aria-labelledby="nav-judge">
+          <li><a href="../learn/reading-a-benchmark-score.html">Reading a benchmark score</a></li>
+          <li><a href="../learn/which-benchmarks-matter-locally.html">Which benchmarks matter</a></li>
+        </ul>
+        <p class="nav-group" id="nav-build">Build your own</p>
+        <ul aria-labelledby="nav-build">
+          <li><a href="../learn/train-your-own.html" aria-current="page">Train a tiny model</a></li>
+        </ul>
+        <p class="nav-group" id="nav-reference">Reference</p>
+        <ul aria-labelledby="nav-reference">
+          <li><a href="../learn/benchmarks.html">Benchmarks</a></li>
+          <li><a href="../learn/tasks.html">Tasks</a></li>
+          <li><a href="../learn/free-resources.html">Free resources</a></li>
+        </ul>
+      </div></li>
+  </ul>
+  <div class="nav-machine">
+    <span class="nav-machine-label">Your machine</span>
+    <span class="nav-machine-name" id="nav-machine-name">Not chosen yet</span>
+    <a class="nav-machine-link" id="nav-machine-link" href="../index.html#device"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg><span class="nav-text"><span id="nav-machine-action">Choose</span><span class="visually-hidden"> your machine</span></span></a>
+  </div>
+</nav>
+<!-- nav:end -->
+<div class="wrap">
+<main id="main" tabindex="-1">
+<article>
+<p class="crumb"><a href="index.html">Guide</a> / Build your own</p>
+<h1>Train a tiny model of your own</h1>
+
+<p>You cannot train an 8B model from nothing at home. You can train a very small
+model with the same design, and that is a good way to see how a real one works.
+This page does it with a shrunken Qwen3. You need to be comfortable with a
+little Python.</p>
+<p><strong>We have not run this code ourselves yet.</strong> We checked each call against the
+source of the libraries it uses, on 23 December 2026. If something fails,
+<a href="https://github.com/hub-abhishek/model-tracker/issues">tell us</a>.</p>
+<h2>Why not the full size</h2>
+<p>Two things put it out of reach.</p>
+<p><strong>Memory.</strong> Running a model needs one copy of the weights. Training needs more.
+The usual method keeps four numbers for every weight: the weight, the
+correction to apply to it, and two running averages of past corrections. At 4
+bytes each, that is about 131GB for Qwen3 8B, before any working memory.</p>
+<p><strong>Text.</strong> The Qwen team
+<a href="https://arxiv.org/abs/2505.09388">reports</a> training Qwen3 on 36 trillion
+tokens. That takes a data centre.</p>
+<p>Changing a model that already exists is a different and much smaller job,
+called fine-tuning. This page is about starting from nothing.</p>
+<h2>The code</h2>
+<p>Install the two libraries. TRL brings Transformers and PyTorch with it, and
+currently needs Python 3.11 or newer.</p>
+<pre><code>pip install trl datasets
+</code></pre>
+<p>Then save this as a file and run it:</p>
+<pre><code class="language-python">from datasets import load_dataset
+from transformers import AutoTokenizer, Qwen3Config, Qwen3ForCausalLM
+from trl import SFTConfig, SFTTrainer
+
+# The same design as Qwen3 8B, shrunk to about 82M parameters
+config = Qwen3Config(
+    vocab_size=151936,         # unchanged
+    hidden_size=256,           # 4096 in the real model
+    intermediate_size=1024,    # 12288
+    num_hidden_layers=4,       # 36
+    num_attention_heads=4,     # 32
+    num_key_value_heads=2,     # 8
+    head_dim=64,               # 128
+)
+
+trainer = SFTTrainer(
+    model=Qwen3ForCausalLM(config),   # starts from random weights
+    processing_class=AutoTokenizer.from_pretrained(&quot;Qwen/Qwen3-8B&quot;),
+    train_dataset=load_dataset(&quot;roneneldan/TinyStories&quot;, split=&quot;train[:1%]&quot;),
+    args=SFTConfig(
+        output_dir=&quot;tiny-qwen3&quot;,
+        max_length=512,
+        learning_rate=6e-4,    # TRL&#39;s own default suits fine-tuning
+        save_strategy=&quot;no&quot;,    # no checkpoints along the way
+    ),
+)
+trainer.train()
+trainer.save_model()           # writes the result to tiny-qwen3
+</code></pre>
+<p>Three things to know before you start it:</p>
+<ul>
+<li><strong>It downloads about 1GB of stories.</strong> The code trains on 1% of
+<a href="https://huggingface.co/datasets/roneneldan/TinyStories">TinyStories</a>, about
+21,000 short stories, but the whole set is fetched first. From Qwen3 8B it
+takes only the tokenizer, which splits text into tokens. It does not download
+the 8B weights.</li>
+<li><strong>It wants a recent GPU.</strong> TRL uses a number format called bf16 by default.
+NVIDIA cards from the RTX 30 series onwards support it directly. Older cards,
+and M1 and M2 Macs, may imitate it in software without telling you, which can
+be slow. If training crawls or stops with a bf16 error, add <code>bf16=False</code> to
+<code>SFTConfig</code>. With no GPU at all, add <code>use_cpu=True</code>, and expect it to be slow.</li>
+<li><strong>Try a short run first.</strong> Add <code>max_steps=100</code> to <code>SFTConfig</code> to check that
+everything works before you commit to the full run.</li>
+</ul>
+<h2>What each number means</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Real</th>
+<th>Tiny</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>vocab_size</code></td>
+<td>151,936</td>
+<td>151,936</td>
+<td>How many different tokens the model knows</td>
+</tr>
+<tr>
+<td><code>hidden_size</code></td>
+<td>4,096</td>
+<td>256</td>
+<td>How many numbers represent each token inside the model</td>
+</tr>
+<tr>
+<td><code>intermediate_size</code></td>
+<td>12,288</td>
+<td>1,024</td>
+<td>How wide each token is stretched for processing in each layer</td>
+</tr>
+<tr>
+<td><code>num_hidden_layers</code></td>
+<td>36</td>
+<td>4</td>
+<td>How many times the same block is stacked</td>
+</tr>
+<tr>
+<td><code>num_attention_heads</code></td>
+<td>32</td>
+<td>4</td>
+<td>How many separate ways each layer looks back at earlier tokens</td>
+</tr>
+<tr>
+<td><code>num_key_value_heads</code></td>
+<td>8</td>
+<td>2</td>
+<td>How many sets of stored notes those heads share</td>
+</tr>
+<tr>
+<td><code>head_dim</code></td>
+<td>128</td>
+<td>64</td>
+<td>How many numbers each head works with</td>
+</tr>
+</tbody></table></div>
+<p>The key-value heads are the ones to notice if you run models locally. What they
+store is the KV cache. In the real model four heads share each set, and here
+two do. Sharing is what keeps <a href="context-costs-memory.html">the memory cost of a long
+context</a> down.</p>
+<p><code>max_length=512</code> is not part of the design. It cuts any story longer than 512
+tokens, to limit the memory that training needs.</p>
+<p>Nor is <code>learning_rate</code>, which sets how big a step each correction takes. TRL
+defaults to 2e-5, a small step meant for adjusting a model that already works.
+Starting from random weights needs bigger ones. We borrowed 6e-4 from
+<a href="https://github.com/karpathy/nanoGPT/blob/master/train.py">nanoGPT</a>, a
+well-known project for training small models. We have not tuned it for this one.</p>
+<h2>Where the parameters are</h2>
+<p>The formula for this design gives 8,190,735,360 parameters for the real
+settings, which matches the published count for Qwen3 8B exactly. For the tiny
+settings it gives <strong>81,726,208</strong>, about a hundredth of the size.</p>
+<p>The surprise is where they sit:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Real</th>
+<th>Tiny</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Vocabulary tables</td>
+<td>1,244,659,712 (15%)</td>
+<td>77,791,232 (95%)</td>
+</tr>
+<tr>
+<td>All the layers</td>
+<td>6,946,071,552 (85%)</td>
+<td>3,934,720 (5%)</td>
+</tr>
+</tbody></table></div>
+<p>A final 4,096 or 256 parameters belong to neither row.</p>
+<p>The model has two vocabulary tables. One turns each token into numbers on the
+way in. The other scores every token on the way out. Each needs a row for all
+151,936 tokens, however small the rest of the model is. We shrank the layers
+and kept Qwen&#39;s tokenizer, so nearly everything left is vocabulary. The part
+that does the thinking is under 4 million parameters.</p>
+<p>If you want to go smaller, fewer layers will barely help. Use a tokenizer with
+a smaller vocabulary, and set <code>vocab_size</code> to match.</p>
+<p>These counts say how many numbers there are, not how big the file is. That
+depends on how many bits store each one, which is what <a href="quantisation.html">the quantisation
+labels</a> describe.</p>
+<h2>What to expect</h2>
+<p>While it trains, it prints a figure called <strong>loss</strong> every ten steps. Loss
+measures how surprised the model is by the next token, so lower is better. A
+model that thought every token equally likely would score about 11.9, the
+natural logarithm of 151,936. Yours starts from random weights, so expect it to
+begin near there and fall. If it does not fall, something is wrong.</p>
+<p>Then ask it to continue a story:</p>
+<pre><code class="language-python">from transformers import pipeline
+
+generator = pipeline(&quot;text-generation&quot;, model=&quot;tiny-qwen3&quot;)
+print(generator(&quot;Once upon a time&quot;, max_new_tokens=100)[0][&quot;generated_text&quot;])
+</code></pre>
+<p>Do not expect a chat assistant. It has only seen children&#39;s stories, so it can
+only try to continue one. It will not answer questions or follow instructions.
+How good the stories are depends on how long you train and on how much of the
+data, and we have no result of our own to show you.</p>
+<p>Useful things to try: change one number, train again, and compare the loss and
+the stories. Doubling the layers and doubling <code>hidden_size</code> are good first
+experiments, because they change the parameter count in very different ways.</p>
+<h2>Going further</h2>
+<ul>
+<li><strong><a href="https://sebastianraschka.com/llms-from-scratch/ch05/11_qwen3/">Qwen3 from scratch</a></strong>
+by Sebastian Raschka builds the design itself in PyTorch, where this page
+lets a library do it.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=Jaj_SQsF-BI">LLM from Scratch Tutorial – Code &amp; Train Qwen 3</a></strong>
+is a video from freeCodeCamp.org. We have not watched it.</li>
+</ul>
+
+<nav class="prev-next" aria-label="Previous and next in the Guide">
+<a class="pn-prev" rel="prev" href="which-benchmarks-matter-locally.html"><span>Previous</span> Which benchmarks matter for local models</a>
+<a class="pn-next" rel="next" href="benchmarks.html"><span>Next</span> Which benchmark means what</a>
+</nav>
+</article>
+</main>
+<footer>
+  <p>Part of <a href="../index.html">model-tracker</a>, an open database of
+  locally runnable language models. Memory figures are computed from each
+  model's architecture; speed is modelled from device bandwidth and is not
+  measured.</p>
+  <p>Code Apache-2.0, data CC BY 4.0.</p>
+  <p class="site-links">
+  <a href="../map.html">Site map</a>
+  <a href="../data/models.json">Open data</a>
+  <a href="https://github.com/hub-abhishek/model-tracker">GitHub</a>
+</p>
+</footer>
+</div>
+<script src="../nav.js" onerror="document.documentElement.classList.remove('js','nav-collapsed')"></script>
+</body>
+</html>

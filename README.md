@@ -136,23 +136,23 @@ Qwen3 8B                  Q5_K_M   7.0 GB   comfortable       12  sluggish
 Qwen3 32B                 Q4_K_M   21.0 GB  wont run           —
 ```
 
-## Learning section
+## The Guide
 
 Benchmark literacy is most of what someone needs to use this data well, so it
-ships with the data. Half the section is generated from the dataset, so the
+ships with the data. Part of the Guide is generated from the dataset, so the
 guidance cannot drift from what the engine uses.
 
-It is arranged as a **path rather than a pile**, in four stages — get oriented,
-work out what fits, judge quality honestly, choose for your job — because a
-newcomer's problem is not missing information but ordering: the vocabulary
-normally arrives before the reason for it. Each article declares its stage in
-frontmatter and the reading order is generated from that, so the path on
-[Start here](site/learn/start-here.html) and on the index cannot drift from the
-articles that exist. An article declaring no stage fails the build rather than
+It has five sections — the basics, what fits, how good is it, build your own,
+and reference — and can be read in order or dipped into. The order matters
+because a newcomer's problem is not missing information: the vocabulary
+normally arrives before the reason for it. Each article declares its section in
+frontmatter (`stage:`), and the front page, the sidebar and the previous and
+next links are all generated from that, so they cannot drift from the articles
+that exist. An article declaring no known section fails the build rather than
 becoming an orphan page nothing links to.
 
-- **[Start here](site/learn/start-here.html)** — the path, for someone who has
-  not run a model locally before.
+- **[The Guide's front page](site/learn/index.html)** — every page, in reading
+  order.
 - **[Which benchmark means what](site/learn/benchmarks.html)** — generated from
   `data/benchmarks.json`. Every benchmark we track, grouped by whether it tells
   you anything about a model you can actually run, each with what it does *not*
@@ -161,8 +161,8 @@ becoming an orphan page nothing links to.
   `data/profiles.json`.
 - Eight hand-written explainers: what running a model locally means, running
   your first one, what the quantisation labels mean, why context costs memory,
-  reading a benchmark score, which benchmarks matter locally, and a curated
-  list of free resources.
+  reading a benchmark score, which benchmarks matter locally, training a tiny
+  model of your own, and a curated list of free resources.
 
 The opinionated claim, in one line: **the famous benchmarks are useless for
 picking a local model** — MMLU and HumanEval are saturated, AIME and SWE-bench

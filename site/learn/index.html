@@ -3,101 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learn</title>
-<meta name="claude:search" content="A guided path for people new to running language models on their own hardware, in four stages: what a local model is and how to run one, the arithmetic that decides what fits, how to read a benchmark score sceptically, and how to match a model to a task. Plus a curated list of free external resources.">
+<title>Guide</title>
+<meta name="claude:search" content="A guide to choosing and running language models on your own hardware: what a local model is and how to run one, the arithmetic that decides what fits, how to read a benchmark score sceptically, and how to train a tiny model yourself. Plus references for benchmarks and tasks, and a list of free external resources.">
 <link rel="canonical" href="https://hub-abhishek.github.io/model-tracker/learn/index.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="model-tracker">
-<meta property="og:title" content="Learn">
-<meta property="og:description" content="A guided path for people new to running language models on their own hardware, in four stages: what a local model is and how to run one, the arithmetic that decides what fits, how to read a benchmark score sceptically, and how to match a model to a task.">
+<meta property="og:title" content="Guide">
+<meta property="og:description" content="A guide to choosing and running language models on your own hardware: what a local model is and how to run one, the arithmetic that decides what fits, how to read a benchmark score sceptically, and how to train a tiny model yourself.">
 <meta property="og:url" content="https://hub-abhishek.github.io/model-tracker/learn/index.html">
 <meta name="twitter:card" content="summary">
-<meta name="description" content="A guided path for people new to running language models on their own hardware, in four stages: what a local model is and how to run one, the arithmetic that decides what fits, how to read a benchmark score sceptically, and how to match a model to a task.">
+<meta name="description" content="A guide to choosing and running language models on your own hardware: what a local model is and how to run one, the arithmetic that decides what fits, how to read a benchmark score sceptically, and how to train a tiny model yourself.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../learn.css">
-
+<link rel="stylesheet" href="../shell.css">
+<script>(function(c){c.add('js');try{if(localStorage.getItem('model-tracker:sidebar')==='collapsed')c.add('nav-collapsed')}catch(e){}})(document.documentElement.classList)</script>
 
 </head>
 <body>
-<div class="wrap">
-<nav class="topnav">
-  <a class="home" href="../index.html">Local LLM Fit Engine</a>
-  <a href="../models/index.html">Models</a>
-  <a href="../learn/start-here.html">Start here</a>
-  <a href="../learn/index.html">Learn</a>
-  <a href="../map.html">Site map</a>
+<!-- nav:start -->
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="topbar">
+  <button type="button" class="nav-button" id="nav-open" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="wordmark" href="../index.html">Model Tracker</a>
+</div>
+<div class="nav-backdrop" id="nav-backdrop"></div>
+<nav class="sidebar" id="sidebar" aria-label="Main">
+  <div class="nav-head">
+    <a class="wordmark" href="../index.html">Model Tracker</a>
+    <button type="button" class="nav-button" id="nav-collapse" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg></button>
+    <button type="button" class="nav-button" id="nav-close" aria-label="Close menu"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <ul class="nav-list">
+    <li><a class="nav-link" href="../index.html"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="nav-text">Find a model</span></a></li>
+    <li><a class="nav-link" href="../models/index.html"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="nav-text">Models</span></a></li>
+    <li><a class="nav-link" href="../learn/index.html" aria-current="page"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span class="nav-text">Guide</span></a>
+      <div class="nav-tree">
+        <p class="nav-group" id="nav-orient">The basics</p>
+        <ul aria-labelledby="nav-orient">
+          <li><a href="../learn/what-is-a-local-model.html">What running locally means</a></li>
+          <li><a href="../learn/your-first-model.html">Running your first model</a></li>
+        </ul>
+        <p class="nav-group" id="nav-fit">What fits</p>
+        <ul aria-labelledby="nav-fit">
+          <li><a href="../learn/quantisation.html">Quantisation labels</a></li>
+          <li><a href="../learn/context-costs-memory.html">Context and memory</a></li>
+        </ul>
+        <p class="nav-group" id="nav-judge">How good is it</p>
+        <ul aria-labelledby="nav-judge">
+          <li><a href="../learn/reading-a-benchmark-score.html">Reading a benchmark score</a></li>
+          <li><a href="../learn/which-benchmarks-matter-locally.html">Which benchmarks matter</a></li>
+        </ul>
+        <p class="nav-group" id="nav-build">Build your own</p>
+        <ul aria-labelledby="nav-build">
+          <li><a href="../learn/train-your-own.html">Train a tiny model</a></li>
+        </ul>
+        <p class="nav-group" id="nav-reference">Reference</p>
+        <ul aria-labelledby="nav-reference">
+          <li><a href="../learn/benchmarks.html">Benchmarks</a></li>
+          <li><a href="../learn/tasks.html">Tasks</a></li>
+          <li><a href="../learn/free-resources.html">Free resources</a></li>
+        </ul>
+      </div></li>
+  </ul>
+  <div class="nav-machine">
+    <span class="nav-machine-label">Your machine</span>
+    <span class="nav-machine-name" id="nav-machine-name">Not chosen yet</span>
+    <a class="nav-machine-link" id="nav-machine-link" href="../index.html#device"><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg><span class="nav-text"><span id="nav-machine-action">Choose</span><span class="visually-hidden"> your machine</span></span></a>
+  </div>
 </nav>
+<!-- nav:end -->
+<div class="wrap wide">
+<main id="main" tabindex="-1">
 <article>
-<p class="eyebrow">model-tracker</p>
-<h1>Learn</h1>
-<p class="lede">A path rather than a pile: four stages, ordered so that nothing uses a term it has not already explained. Start at the top if this is new to you, or jump to the stage you need. No sign-up, no newsletter.</p>
-<ul class="cards cards-lead"><li><a href="start-here.html"><span class="ct">Start here</span>
-      <span class="cs">A path through this, in order, for someone who has not run a model on their own machine before.</span>
-      <span class="cm">Read this first</span></a></li></ul>
-<section class="stage">
-  <h2 class="stage-h"><span class="stage-n">Stage 1</span> Get oriented</h2>
-  <p class="group-why">What a local model is, what it is not, and getting one running. Enough on its own to be useful.</p>
-  <ul class="cards"><li><a href="what-is-a-local-model.html"><span class="ct">What running a model locally actually means</span>
-      <span class="cs">What you gain, what you give up, and the three numbers that decide everything.</span>
-      <span class="cm">3 min read</span></a></li>
-<li><a href="your-first-model.html"><span class="ct">Running your first model</span>
-      <span class="cs">What to install, which model to start with, and how to tell whether it is working.</span>
-      <span class="cm">3 min read</span></a></li></ul>
+
+<h1>Guide</h1>
+
+<div class="guide-intro">
+<p>Everything you need to choose a model for your own machine. Read it in order if this is new to you, or open the page you need.</p>
+<p>By the end you can work out whether a model will run on your machine, which version of it to download, what its scores do and do not tell you, and which one suits your job.</p>
+<p>A model you can run at home is not a frontier model. It is free to run, private and available offline, and for many real jobs it is enough.</p>
+</div>
+<section class="guide-section">
+  <div><h2>The basics</h2><p>Enough on its own to get a model running.</p></div>
+  <ul>
+    <li><a href="what-is-a-local-model.html">What running a model locally actually means</a><p>What you gain, what you give up, and the three numbers that decide everything.</p></li>
+    <li><a href="your-first-model.html">Running your first model</a><p>What to install, which model to start with, and how to tell whether it is working.</p></li>
+  </ul>
 </section>
-<section class="stage">
-  <h2 class="stage-h"><span class="stage-n">Stage 2</span> Work out what fits</h2>
-  <p class="group-why">The arithmetic that decides whether a model runs on your machine. The two most commonly skipped pieces, and the two that save the most wasted time.</p>
-  <ul class="cards"><li><a href="quantisation.html"><span class="ct">What the quantisation labels actually mean</span>
-      <span class="cs">Why Q4_K_M is not 4 bits, which levels are safe, and what degrades first.</span>
-      <span class="cm">3 min read</span></a></li>
-<li><a href="context-costs-memory.html"><span class="ct">Why context length costs memory</span>
-      <span class="cs">The KV cache is what makes &quot;does it fit?&quot; depend on how long your conversation is.</span>
-      <span class="cm">3 min read</span></a></li>
-<li><a href="../index.html"><span class="ct">The fit engine</span>
-      <span class="cs">Your machine, your context length, every model we track: what fits, at which quantisation, and how fast.</span>
-      <span class="cm">Tool</span></a></li></ul>
+<section class="guide-section">
+  <div><h2>What fits</h2><p>The arithmetic that decides whether a model runs on your machine.</p></div>
+  <ul>
+    <li><a href="quantisation.html">What the quantisation labels actually mean</a><p>Why Q4_K_M is not 4 bits, which levels are safe, and what degrades first.</p></li>
+    <li><a href="context-costs-memory.html">Why context length costs memory</a><p>The KV cache is what makes &quot;does it fit?&quot; depend on how long your conversation is.</p></li>
+  </ul>
 </section>
-<section class="stage">
-  <h2 class="stage-h"><span class="stage-n">Stage 3</span> Judge quality honestly</h2>
-  <p class="group-why">How to read a published score, and which scores say anything at all about a model this size.</p>
-  <ul class="cards"><li><a href="reading-a-benchmark-score.html"><span class="ct">How to read a benchmark score</span>
-      <span class="cs">Five questions to ask before you believe any number on a leaderboard.</span>
-      <span class="cm">3 min read</span></a></li>
-<li><a href="which-benchmarks-matter-locally.html"><span class="ct">Which benchmarks matter for local models</span>
-      <span class="cs">The famous ones mostly do not. Here is what actually predicts whether a small model will work for you.</span>
-      <span class="cm">3 min read</span></a></li>
-<li><a href="benchmarks.html"><span class="ct">Which benchmark means what</span>
-      <span class="cs">Every benchmark we track, grouped by whether it tells you anything about a model you can actually run.</span>
-      <span class="cm">Reference</span></a></li></ul>
+<section class="guide-section">
+  <div><h2>How good is it</h2><p>What published scores say, and do not say, about models this size.</p></div>
+  <ul>
+    <li><a href="reading-a-benchmark-score.html">How to read a benchmark score</a><p>Five questions to ask before you believe any number on a leaderboard.</p></li>
+    <li><a href="which-benchmarks-matter-locally.html">Which benchmarks matter for local models</a><p>The famous ones mostly do not. Here is what actually predicts whether a small model will work for you.</p></li>
+  </ul>
 </section>
-<section class="stage">
-  <h2 class="stage-h"><span class="stage-n">Stage 4</span> Choose for your job</h2>
-  <p class="group-why">Going from &quot;it runs&quot; to &quot;it is the right one for this&quot;, and where to look next.</p>
-  <ul class="cards"><li><a href="tasks.html"><span class="ct">Matching a model to a job</span>
-      <span class="cs">Common tasks, the hard requirements each implies, and what usually goes wrong.</span>
-      <span class="cm">Reference</span></a></li>
-<li><a href="free-resources.html"><span class="ct">Free resources worth your time</span>
-      <span class="cs">Leaderboards, tools and reading that are genuinely free and genuinely useful.</span>
-      <span class="cm">3 min read</span></a></li></ul>
+<section class="guide-section">
+  <div><h2>Build your own</h2><p>For when running a model is not enough and you want to see inside one.</p></div>
+  <ul>
+    <li><a href="train-your-own.html">Train a tiny model of your own</a><p>The same design as a real model, small enough to train yourself.</p></li>
+  </ul>
 </section>
-<section class="stage">
-  <h2 class="stage-h">Elsewhere on this site</h2>
-  <ul class="cards"><li><a href="../models/index.html"><span class="ct">Every model we track</span>
-      <span class="cs">One page per model: architecture, what it fits on, licence, and whatever quality data exists.</span>
-      <span class="cm">Database</span></a></li></ul>
+<section class="guide-section">
+  <div><h2>Reference</h2><p>Look things up here when you need them.</p></div>
+  <ul>
+    <li><a href="benchmarks.html">Which benchmark means what</a><p>Every benchmark we track, grouped by whether it tells you anything about a model you can actually run.</p></li>
+    <li><a href="tasks.html">Matching a model to a job</a><p>Common tasks, the hard requirements each implies, and what usually goes wrong.</p></li>
+    <li><a href="free-resources.html">Free resources worth your time</a><p>Leaderboards, tools and reading that are genuinely free and genuinely useful.</p></li>
+  </ul>
 </section>
 </article>
+</main>
 <footer>
   <p>Part of <a href="../index.html">model-tracker</a>, an open database of
   locally runnable language models. Memory figures are computed from each
   model's architecture; speed is modelled from device bandwidth and is not
   measured.</p>
-  <p><a href="https://github.com/hub-abhishek/model-tracker">Source on GitHub</a> ·
-  <a href="https://hub-abhishek.github.io/model-tracker/data/models.json">open data</a> ·
-  code Apache-2.0, data CC BY 4.0</p>
+  <p>Code Apache-2.0, data CC BY 4.0.</p>
+  <p class="site-links">
+  <a href="../map.html">Site map</a>
+  <a href="../data/models.json">Open data</a>
+  <a href="https://github.com/hub-abhishek/model-tracker">GitHub</a>
+</p>
 </footer>
 </div>
+<script src="../nav.js" onerror="document.documentElement.classList.remove('js','nav-collapsed')"></script>
 </body>
 </html>

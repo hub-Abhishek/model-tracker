@@ -13,8 +13,8 @@
 import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { BENCHMARKS, DEVICES, MODELS, PROFILES, RATINGS, RATING_SOURCES } from '../src/core/data.js';
-import { shell, topnav } from './shell.js';
-import { BASE_URL, PRIVATE, REPO_URL } from './site-config.js';
+import { shell } from './shell.js';
+import { BASE_URL, PRIVATE } from './site-config.js';
 
 /** Absolute base for sitemap.xml. Crawlers require absolute URLs. */
 const SITE_URL = BASE_URL;
@@ -42,6 +42,9 @@ const decode = (s: string) =>
 
 const tag = (html: string, re: RegExp): string => decode(re.exec(html)?.[1]?.trim() ?? '');
 
+/** A page that only forwards an old address. It is not a destination either. */
+const isRedirect = (html: string): boolean => /<meta http-equiv="refresh"/i.test(html);
+
 async function scan(dir: string, prefix = ''): Promise<Page[]> {
   const out: Page[] = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -55,6 +58,7 @@ async function scan(dir: string, prefix = ''): Promise<Page[]> {
     if (entry.name === '404.html') continue; // not a destination
 
     const html = await readFile(`${dir}/${entry.name}`, 'utf8');
+    if (isRedirect(html)) continue;
     const { size } = await stat(`${dir}/${entry.name}`);
     const desc = tag(html, /<meta name="claude:search" content="([^"]*)"/);
     out.push({
@@ -116,11 +120,25 @@ const REPO = [
     ],
   },
   {
+    group: 'The site',
+    note: 'The generators write static pages. JavaScript runs the fit engine and the sidebar buttons; everything else works without it.',
+    items: [
+      ['scripts/shell.ts', 'The frame every page shares, including the only definition of the sidebar'],
+      ['scripts/build-nav.ts', 'Writes that sidebar into the hand-written front page'],
+      ['scripts/guide.ts', "The Guide's sections and reading order, used by the Guide and by the sidebar"],
+      ['scripts/build-learn.ts', 'Generates the Guide from content/learn/ and the dataset'],
+      ['scripts/build-models.ts', 'Generates a page per model'],
+      ['scripts/build-map.ts', 'Generates this map, the 404 page, sitemap.xml and robots.txt'],
+      ['src/web/app.ts', 'The fit engine page'],
+      ['src/web/nav.ts', 'Sidebar collapse, the phone menu, and the remembered machine'],
+      ['site/shell.css', 'Sidebar and page column, on every page. site/learn.css styles the generated pages'],
+    ],
+  },
+  {
     group: 'Documentation',
     note: 'Read ROADMAP first in a new session.',
     items: [
       ['docs/ROADMAP.md', 'Decisions with their reasons, what shipped, what is pending, open questions'],
-    ['scripts/build-models.ts', 'Generates a page per model; scripts/build-learn.ts and build-map.ts do the rest'],
       ['docs/LIMITATIONS.md', 'Every place the numbers are knowingly wrong, and by how much'],
       ['docs/HOSTING.md', 'Deployment, and why maintenance is split in two loops'],
       ['CLAUDE.md', 'The contract for the agent that maintains this'],
@@ -149,18 +167,30 @@ const REPO = [
  */
 async function navLabels(): Promise<string[]> {
   const html = await readFile('site/models/index.html', 'utf8');
-  const nav = /<nav class="topnav">([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? '';
-  return [...nav.matchAll(/<a[^>]*>([^<]+)<\/a>/g)]
-    .map((m) => decode(m[1]!.trim()))
-    .slice(1); // the first is the wordmark, which links home rather than naming a section
+  const labels = [...html.matchAll(/<a class="nav-link"[\s\S]*?<span class="nav-text">([^<]+)<\/span>/g)]
+    .map((m) => decode(m[1]!.trim()));
+  if (!labels.length) throw new Error('no sidebar links found in the built pages, so the map cannot describe them');
+  return labels;
 }
 
-async function linkGraph(pages: Page[]): Promise<Map<string, Set<string>>> {
+/**
+ * Who links to whom. With `ownText`, the sidebar is cut out first.
+ *
+ * Both are needed. The sidebar is a real way to get about, so distances count
+ * it. But it lists every Guide page on every Guide page, so with it included
+ * an article that nothing mentions would still look well connected.
+ */
+async function linkGraph(pages: Page[], ownText = false): Promise<Map<string, Set<string>>> {
   const known = new Set(pages.map((p) => p.path));
   const graph = new Map<string, Set<string>>();
 
   for (const page of pages) {
-    const html = await readFile(`site/${page.path}`, 'utf8');
+    let html = await readFile(`site/${page.path}`, 'utf8');
+    if (ownText) {
+      const cut = html.replace(/<!-- nav:start -->[\s\S]*?<!-- nav:end -->/, '');
+      if (cut === html) throw new Error(`site/${page.path} has no marked sidebar to leave out`);
+      html = cut;
+    }
     const out = new Set<string>();
     for (const m of html.matchAll(/href="([^"]+)"/g)) {
       const url = m[1]!;
@@ -175,10 +205,10 @@ async function linkGraph(pages: Page[]): Promise<Map<string, Set<string>>> {
   return graph;
 }
 
-function routesSection(pages: Page[], graph: Map<string, Set<string>>, nav: string[]): string {
-  const ENTRY = 'index.html';
+const ENTRY = 'index.html';
 
-  // Breadth-first from the front page: the fewest clicks to each page.
+/** Breadth-first from the front page: the fewest clicks to each page. */
+function distances(graph: Map<string, Set<string>>): Map<string, number> {
   const depth = new Map<string, number>([[ENTRY, 0]]);
   let frontier = [ENTRY];
   while (frontier.length) {
@@ -193,6 +223,16 @@ function routesSection(pages: Page[], graph: Map<string, Set<string>>, nav: stri
     }
     frontier = next;
   }
+  return depth;
+}
+
+function routesSection(
+  pages: Page[],
+  graph: Map<string, Set<string>>,
+  ownText: Map<string, Set<string>>,
+  nav: string[],
+): string {
+  const depth = distances(graph);
 
   const isModel = (p: string) => p.startsWith('models/') && p !== 'models/index.html';
   const label = (paths: string[]): string => {
@@ -213,25 +253,41 @@ function routesSection(pages: Page[], graph: Map<string, Set<string>>, nav: stri
   }
 
   const unreachable = pages.map((p) => p.path).filter((p) => !depth.has(p)).sort();
+  const links = (paths: string[]) => paths.map((x) => `<a href="./${esc(x)}">${esc(x)}</a>`).join(', ');
   const orphans = unreachable.length
     ? `<p class="gn"><strong>Reachable only from this map or a search engine:</strong>
-       ${unreachable.map((x) => `<a href="./${esc(x)}">${esc(x)}</a>`).join(', ')}.
-       Nothing in the navigation or any page's text leads there.</p>`
+       ${links(unreachable)}.
+       Nothing in the sidebar or any page's text leads there.</p>`
     : `<p class="gn">Every published page is reachable from the front page without
        using this map. Checked by walking the links in the built HTML, not by
        intention — if that stops being true, this paragraph changes.</p>`;
 
+  // The sidebar lists every Guide page, so it hides an article nobody
+  // mentions. A page's own text is the harder test.
+  const mentioned = new Set([...ownText.values()].flatMap((to) => [...to]));
+  const sidebarOnly = pages
+    .map((p) => p.path)
+    .filter((p) => p !== ENTRY && depth.has(p) && !mentioned.has(p))
+    .sort();
+  const inText = sidebarOnly.length
+    ? `<p class="gn"><strong>Linked from the sidebar only:</strong> ${links(sidebarOnly)}.
+       Apart from this map and the 404 page, no page's own
+       text links to ${sidebarOnly.length === 1 ? 'it' : 'them'}.</p>`
+    : `<p class="gn">With the sidebar left out, every page is still linked from the
+       text of at least one other page, not counting this map.</p>`;
+
   return `<h2>How a user gets anywhere</h2>
 <p class="gn">Three ways in, in the order they matter: a search engine landing on
-any page, the front page, or a direct link. From any of them, the global
-navigation is on every page — <strong>${nav.map((n) => esc(n)).join(' · ')}</strong> —
-so no page is a dead end.</p>
+any page, the front page, or a direct link. The sidebar is on every page
+— <strong>${nav.map((n) => esc(n)).join(' · ')}</strong> — so no page is a dead
+end. Inside the Guide it also lists every Guide page.</p>
 
 <h3>Clicks from the front page</h3>
-<p class="gn">Shortest path, walking the links in the published HTML. This map
-and the 404 page are excluded as sources: the map links to everything, so
-counting it would make the whole site two clicks away and hide whether a page
-is genuinely reachable.</p>
+<p class="gn">Shortest path, walking the links in the published HTML, sidebar
+included. This map and the 404 page are excluded as sources: the map links to
+everything, so counting it would make the whole site two clicks away and hide
+whether a page is genuinely reachable. Links the fit engine draws with
+JavaScript are not counted, so some pages are closer than shown.</p>
 <table class="map">
 <thead><tr><th class="n">Distance</th><th class="n">Pages</th><th>Which</th></tr></thead>
 <tbody>
@@ -239,12 +295,14 @@ ${rows.join('\n')}
 </tbody>
 </table>
 ${orphans}
+${inText}
 
 <h3>The intended route for someone new</h3>
-<p class="gn">Front page → <a href="./learn/start-here.html">Start here</a> →
-the four stages in order → back to the engine with the vocabulary to read it.
-The engine's own header carries that link, because its output is unreadable
-without the vocabulary and the table is what a newcomer sees first.</p>`;
+<p class="gn">Front page → <a href="./learn/index.html">Guide</a> → its sections
+in order, using the next link at the foot of each page → back to Find a model
+with the vocabulary to read it. The front page links to the Guide above its
+controls, because its output is unreadable without that vocabulary and the
+table is what a newcomer sees first.</p>`;
 }
 
 function humanMap(pages: Page[], routes: string): string {
@@ -303,7 +361,7 @@ ${repo}
 <tr><td><code>npm run refresh</code></td><td>Pull architectures and machine-readable ratings, then verify</td></tr>
 <tr><td><code>npm run verify</code></td><td>Offline: structure, consistency, plausibility, and the whole fit matrix</td></tr>
 <tr><td><code>npm test</code></td><td>The compute core, with estimates pinned against reported real-world speeds</td></tr>
-<tr><td><code>npm run build</code></td><td>Bundle the page and render the learning section. Required after any refresh.</td></tr>
+<tr><td><code>npm run build</code></td><td>Bundle the scripts and generate every page. Required after any refresh.</td></tr>
 <tr><td><code>npm run serve</code></td><td>Preview at localhost:8731</td></tr>
 </tbody>
 </table>`;
@@ -311,53 +369,20 @@ ${repo}
 
 async function main() {
   const pages = await scan('site');
-  const graph = await linkGraph(pages);
-
-  const body = humanMap(pages, routesSection(pages, graph, await navLabels()));
+  const routes = routesSection(pages, await linkGraph(pages), await linkGraph(pages, true), await navLabels());
   await writeFile(
     'site/map.html',
-    `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Site map</title>
-<meta name="claude:search" content="A map of the model-tracker project: every published page with a one-line description and size, how many clicks each one is from the front page and whether anything links to it at all, then where each kind of file lives in the repository, separated into data edited by hand, data generated by the refresh pipeline, the compute core, the ingest pipeline and the documentation. Also lists the maintenance commands. Generated by scanning the built site and walking its real link graph.">
-<meta name="description" content="Every page on model-tracker, how a visitor reaches it, and where each kind of file lives in the repository.">
-<link rel="canonical" href="${BASE_URL}/map.html">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="model-tracker">
-<meta property="og:title" content="Site map">
-<meta property="og:description" content="Every page on model-tracker, how a visitor reaches it, and where each kind of file lives in the repository.">
-<meta property="og:url" content="${BASE_URL}/map.html">
-<meta name="twitter:card" content="summary">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./learn.css">
-<style>
-  .wrap { max-width: 920px; }
-</style>
-</head>
-<body>
-<div class="wrap">
-${topnav('./')}
-<article>
-<p class="eyebrow">Reference · generated</p>
-<h1>Site map</h1>
-<p class="lede">What exists, how a visitor reaches it, and where it lives in the repository. Generated by scanning the built site and walking its links, so it cannot describe a site that is not there.</p>
-${body}
-</article>
-<footer>
-  <p><a href="./index.html">model-tracker</a> — an open database of locally runnable language models.</p>
-  <p><a href="${REPO_URL}">Source on GitHub</a> ·
-  <a href="${BASE_URL}/data/models.json">open data</a> ·
-  code Apache-2.0, data CC BY 4.0</p>
-</footer>
-</div>
-</body>
-</html>
-`,
+    shell({
+      title: 'Site map',
+      path: 'map.html',
+      depth: 0,
+      wide: true,
+      description: 'Every page on model-tracker, how a visitor reaches it, and where each kind of file lives in the repository.',
+      search: 'A map of the model-tracker project: every published page with a one-line description and size, how many clicks each one is from the front page and whether anything links to it at all, then where each kind of file lives in the repository, separated into data edited by hand, data generated by the refresh pipeline, the compute core, the ingest pipeline, the site generators and the documentation. Also lists the maintenance commands. Generated by scanning the built site and walking its real link graph.',
+      eyebrow: 'Reference · generated',
+      lede: 'What exists, how a visitor reaches it, and where it lives in the repository. Generated by scanning the built site and walking its links, so it cannot describe a site that is not there.',
+      body: humanMap(pages, routes),
+    }),
   );
 
   const today = new Date().toISOString().slice(0, 10);
@@ -393,14 +418,14 @@ ${urls}
     shell({
       title: 'Page not found',
       depth: 0,
-      search: 'The page you asked for does not exist on model-tracker. Links to the fit engine, the model list, the learning section and the site map.',
+      search: 'The page you asked for does not exist on model-tracker. Links to the fit engine, the model list, the Guide and the site map.',
       eyebrow: '404',
       lede: 'That page does not exist here.',
       body: `<p>Try one of these:</p>
 <ul>
-  <li><a href="./index.html">The fit engine</a> — what runs on your machine</li>
+  <li><a href="./index.html">Find a model</a> — what runs on your machine</li>
   <li><a href="./models/index.html">All ${MODELS.length} models</a></li>
-  <li><a href="./learn/index.html">Learn</a> — reading benchmark scores, quantisation, context</li>
+  <li><a href="./learn/index.html">Guide</a> — reading benchmark scores, quantisation, context</li>
   <li><a href="./map.html">Site map</a> — everything, and where it lives</li>
 </ul>
 <p class="note">If you followed a link from this site, that is a bug worth reporting.</p>`,

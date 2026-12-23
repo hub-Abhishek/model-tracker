@@ -66,7 +66,7 @@
    "x": 2880,
    "y": 1700,
    "w": 1360,
-   "h": 2340,
+   "h": 1640,
    "title": "One model: Build with it",
    "is_interactive": true,
    "expand": "fill"
@@ -75,7 +75,7 @@
    "x": 0,
    "y": 4620,
    "w": 1360,
-   "h": 1370,
+   "h": 1500,
    "title": "Guide",
    "is_interactive": true,
    "expand": "fill"
@@ -93,7 +93,7 @@
    "x": 2880,
    "y": 4620,
    "w": 248,
-   "h": 760,
+   "h": 820,
    "title": "Sidebar on its own",
    "is_interactive": true
   },
