@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quantisation article</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#1a66be}a:hover{color:#114a8c}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0!important}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 100vh; background: #f4f6f9; color: #141820; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.55">
+<dc-import name="Sidebar" active="guide" article="quant" hint-size="248px,100%" style="display: flex; flex: 0 0 auto"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 44px clamp(16px, 4vw, 56px) 64px">
+<div style="max-width: 720px; display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; flex-direction: column; gap: 10px"><p style="margin: 0; font-size: 15px; color: #4f5968"><a href="Guide.dc.html">Guide</a> / What fits</p><h1 style="margin: 0; font-size: clamp(30px, 4vw, 42px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; text-wrap: balance">What the quantisation labels actually mean</h1></header>
+<p style="margin: 0; font-size: 17px; line-height: 1.65">Quantisation stores each weight in fewer bits so the model fits in less memory. The labels are cryptic and the arithmetic is widely got wrong, in a direction that matters: people believe a model will fit when it will not.</p>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.25; font-weight: 600">The names lie, slightly</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.65">Q4_K_M does not mean 4 bits per weight. The whole-model average lands near <strong>4.83 bits</strong>. On an 8GB card, with a KV cache to pay for as well, that difference decides whether the model loads.</p>
+<div style="background: #ffffff; border: 1px solid #dde3eb; border-radius: 10px; box-sizing: border-box; overflow-x: auto"><table class="t" style="width: 100%; min-width: 520px; border-collapse: separate; border-spacing: 0; font-size: 15px"><thead><tr><th scope="col" style="text-align: left; padding: 10px 14px; font-size: 14px; font-weight: 500; color: #4f5968; border-bottom: 1px solid #c4ccd8; width: 24%">Label</th><th scope="col" style="text-align: left; padding: 10px 14px; font-size: 14px; font-weight: 500; color: #4f5968; border-bottom: 1px solid #c4ccd8; width: 28%">Real bits per weight</th><th scope="col" style="text-align: left; padding: 10px 14px; font-size: 14px; font-weight: 500; color: #4f5968; border-bottom: 1px solid #c4ccd8; width: 48%">Quality</th></tr></thead><tbody><tr><th scope="row" style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle; text-align: left; font-weight: 500">Q8_0</th><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">8.5</td><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">Indistinguishable from full precision</td></tr><tr><th scope="row" style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle; text-align: left; font-weight: 500">Q6_K</th><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">6.56</td><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">Indistinguishable in practice</td></tr><tr><th scope="row" style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle; text-align: left; font-weight: 500">Q5_K_M</th><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">5.67</td><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">Very close; a good default</td></tr><tr><th scope="row" style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle; text-align: left; font-weight: 500">Q4_K_M</th><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">4.83</td><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">The standard choice; small, consistent losses</td></tr><tr><th scope="row" style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle; text-align: left; font-weight: 500">IQ4_XS</th><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">4.25</td><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">Similar to Q4 with better compression</td></tr><tr><th scope="row" style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle; text-align: left; font-weight: 500">Q3_K_M</th><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">3.89</td><td style="padding: 12px 14px; border-bottom: 1px solid #dde3eb; vertical-align: middle">Noticeably worse</td></tr></tbody></table></div>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.25; font-weight: 600">Where the sweet spot is</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.65">Quality is flat from full precision down to about Q5, degrades gently to Q4, and falls off below that. A smaller model at Q4 usually beats a larger one at Q2.</p>
+<nav aria-label="Next and previous" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; border-top: 1px solid #c4ccd8; padding-top: 22px; margin-top: 12px"><a href="Guide.dc.html" style="min-height: 44px"><span style="display: block; font-size: 14px; color: #4f5968">Previous</span>Running your first model</a><a href="Guide.dc.html" style="min-height: 44px"><span style="display: block; font-size: 14px; color: #4f5968">Next</span>Why context length costs memory</a></nav></div>
+<footer style="max-width: 1060px; margin-top: 48px; padding-top: 16px; border-top: 1px solid #dde3eb; display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 14px"><a href="https://hub-abhishek.github.io/model-tracker/map.html" style="color: #4f5968">Site map</a><a href="https://hub-abhishek.github.io/model-tracker/data/models.json" style="color: #4f5968">Open data</a><a href="https://github.com/hub-abhishek/model-tracker" style="color: #4f5968">GitHub</a></footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

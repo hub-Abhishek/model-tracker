@@ -173,6 +173,12 @@ naming. Mistral Nemo turned out to be the clearest demonstration of the
 effective-context feature yet: 16k measured against 128k advertised, an 8x gap,
 and independently measured rather than vendor-reported.
 
+### 0. Site redesign *(agreed with the owner, 2026-12-23)*
+
+Sidebar, merged Guide, and a rebuilt model page. Design, mockups, build order
+and what must be solved first: `docs/SITE-REDESIGN.md`. It replaces the layout
+that item 1 would have reviewed.
+
 ### 1. Visual review *(owner)*
 
 Now one click. I cannot render a page from a session — only fetch its HTML — so
@@ -301,7 +307,9 @@ the smallest thing in our registry is 1.24B. Three pieces of work, in order:
 3. **Enable the weekly agent workflow?** Costs money per run and needs
    `ANTHROPIC_API_KEY` in repository secrets. The nightly refresh is free and
    independent of it.
-4. **Should the learning section accept outside contributions?** It is prose,
+4. **Should Train your own move to the Guide?** Only its config numbers change
+   between models. See `docs/SITE-REDESIGN.md` § What belongs here.
+5. **Should the learning section accept outside contributions?** It is prose,
    so it needs an editorial line if others write it.
 
 ---
@@ -310,6 +318,9 @@ the smallest thing in our registry is 1.24B. Three pieces of work, in order:
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-23 | **Three sections in a collapsible sidebar**: Find a model, Models, Guide; see `docs/SITE-REDESIGN.md` | The top bar mixed a tool, a list, an instruction and a maintenance page, and Start here and Learn introduced the same path twice. |
+| 2026-12-23 | **The model page asks where you want to run it**, then splits into Use it and Build with it | Local, cloud and Raspberry Pi need different figures and code. Most visitors only want to run the model, so fine-tuning and training get their own tab. |
+| 2026-12-23 | **Architecture visuals are swappable pieces** that receive only architecture data | The owner wants to replace them with better ones later. Mixture-of-experts and sliding-window models need different pictures anyway. |
 | 2026-12-23 | **The first target is someone with a machine who does not know which model to download**; see § Who this is for | The site had become a tool, a database and a course at once, with a menu listing all three and no order between them. Naming one visitor gives navigation and defaults something to be judged against. Sharpens the 2026-12-07 fit-engine positioning rather than replacing it. |
 | 2026-12-07 | Position as a **hardware fit engine**, not a leaderboard | The question people have is "what runs on *my* machine", and nobody joins quality, fit and speed. Chosen over a freshness feed, a quality-per-GB board, and crowdsourced benchmarks. |
 | 2026-12-07 | **Static site + git-tracked data** | Dataset is ~400KB changing once a day. A database would add cost and ops while removing the "fixable by pull request" property. |

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Attention visual B: looking back</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#1a66be}a:hover{color:#114a8c}
+
+</style>
+</helmet>
+<div style="width: 100%; box-sizing: border-box; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45; color: #141820"><div role="img" aria-label="Each word can look back at itself and every earlier word, but not ahead" style="display: flex; flex-direction: column; gap: 4px"><sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><div style="display: grid; grid-template-columns: 56px repeat(6, minmax(0, 1fr)); gap: 4px; align-items: center"><span>{{r.word}}</span><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6"><div style="height: 26px; border-radius: 3px; background: {{c.bg}}"></div></sc-for></div></sc-for><div style="display: grid; grid-template-columns: 56px repeat(6, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 13px"><span></span><sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><span>{{r.word}}</span></sc-for></div></div><div style="padding-top: 8px">Each row is a word. Blue marks what it can look back at.</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":460,"height":250}}'>
+class Component extends DCLogic {
+renderVals() {
+const words = ['The', 'cat', 'sat', 'on', 'the', 'mat'];
+return { rows: words.map((word, i) => ({ word, cells: words.map((_, j) => ({ bg: j < i ? '#8fb6e6' : j === i ? '#1a66be' : '#e6ebf2' })) })) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Attention visual A: shared heads</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#1a66be}a:hover{color:#114a8c}
+
+</style>
+</helmet>
+<div style="width: 100%; box-sizing: border-box; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45; color: #141820"><div role="img" aria-label="{{label}}" style="display: grid; grid-template-columns: {{cols}}; gap: 8px"><sc-for list="{{groups}}" as="g" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; gap: 3px"><sc-for list="{{g.q}}" as="x" hint-placeholder-count="4"><div style="flex: 1; height: 20px; border-radius: 3px; background: #1a66be"></div></sc-for></div><div style="height: 20px; border-radius: 3px; background: #f0a45d"></div></div></sc-for></div><div style="display: flex; flex-wrap: wrap; gap: 4px 20px; padding-top: 10px"><span style="display: flex; align-items: center; gap: 7px"><span style="width: 13px; height: 13px; border-radius: 3px; background: #1a66be"></span>{{heads}} query heads</span><span style="display: flex; align-items: center; gap: 7px"><span style="width: 13px; height: 13px; border-radius: 3px; background: #f0a45d"></span>{{kv}} shared key and value heads</span></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":460,"height":90}}'>
+class Component extends DCLogic {
+renderVals() {
+const heads = this.props.heads ?? 32, kv = this.props.kv ?? 8;
+return { heads, kv, cols: 'repeat(' + kv + ', minmax(0, 1fr))', label: heads + ' query heads sharing ' + kv + ' key and value heads', groups: Array.from({ length: kv }, () => ({ q: Array.from({ length: heads / kv }, (_, i) => i) })) };
+}
+}
+</script>
+</body>
+</html>

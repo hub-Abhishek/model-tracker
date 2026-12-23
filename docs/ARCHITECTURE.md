@@ -271,6 +271,7 @@ Recorded so they are not mistaken for oversights. Full list with reasoning in
 | `CLAUDE.md` | the contract for the agent that maintains this |
 | `docs/ROADMAP.md` | decisions and their reasons, what is next, what was rejected |
 | `docs/LIMITATIONS.md` | every place the numbers are knowingly wrong |
+| `docs/SITE-REDESIGN.md` | the agreed new layout, not built yet |
 | `docs/HOSTING.md` | deployment, the automation split, keeping it private |
 | `docs/EVAL-HARNESS.md` | the proposed quantised-quality harness, and its risks |
 | `CONTRIBUTING.md` | which files you may edit, and the one rule |

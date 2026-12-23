@@ -1,0 +1,142 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T21:09:11Z"
+ },
+ "title": "Model tracker sidebar mockups",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1360,
+   "h": 1500,
+   "title": "Find a model (home)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "HomeCollapsed.dc.html": {
+   "x": 1440,
+   "y": 0,
+   "w": 1360,
+   "h": 1500,
+   "title": "Home, sidebar collapsed",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Phone.dc.html": {
+   "x": 2880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Home on a phone",
+   "is_interactive": true
+  },
+  "PhoneMenu.dc.html": {
+   "x": 3350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Phone, menu open",
+   "is_interactive": true
+  },
+  "Models.dc.html": {
+   "x": 0,
+   "y": 1700,
+   "w": 1360,
+   "h": 1998,
+   "title": "Models",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Model.dc.html": {
+   "x": 1440,
+   "y": 1700,
+   "w": 1360,
+   "h": 2720,
+   "title": "One model: Use it",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ModelBuild.dc.html": {
+   "x": 2880,
+   "y": 1700,
+   "w": 1360,
+   "h": 2340,
+   "title": "One model: Build with it",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Guide.dc.html": {
+   "x": 0,
+   "y": 4620,
+   "w": 1360,
+   "h": 1370,
+   "title": "Guide",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Article.dc.html": {
+   "x": 1440,
+   "y": 4620,
+   "w": 1360,
+   "h": 1180,
+   "title": "Guide article",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Sidebar.dc.html": {
+   "x": 2880,
+   "y": 4620,
+   "w": 248,
+   "h": 760,
+   "title": "Sidebar on its own",
+   "is_interactive": true
+  },
+  "VisHeads.dc.html": {
+   "x": 3208,
+   "y": 4620,
+   "w": 460,
+   "h": 90,
+   "title": "Attention visual A: shared heads",
+   "is_interactive": true
+  },
+  "VisLookback.dc.html": {
+   "x": 3208,
+   "y": 4790,
+   "w": 460,
+   "h": 250,
+   "title": "Attention visual B: looking back",
+   "is_interactive": true
+  },
+  "VisWiden.dc.html": {
+   "x": 3208,
+   "y": 5120,
+   "w": 460,
+   "h": 150,
+   "title": "Feed-forward visual",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "HomeCollapsed.dc.html",
+  "Phone.dc.html",
+  "PhoneMenu.dc.html",
+  "Models.dc.html",
+  "Model.dc.html",
+  "ModelBuild.dc.html",
+  "Guide.dc.html",
+  "Article.dc.html",
+  "Sidebar.dc.html",
+  "VisHeads.dc.html",
+  "VisLookback.dc.html",
+  "VisWiden.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
