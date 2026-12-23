@@ -46,10 +46,24 @@ export function attentionFrom(
   maxContext?: number,
   /** Known global-layer interval from the registry, when the config omits it. */
   patternOverride?: number,
-): { layout?: AttentionLayout; warnings: string[] } {
+): { layout?: AttentionLayout; warnings: string[]; unmodellable?: boolean } {
   const warnings: string[] = [];
   const t = textConfig(cfg);
   const window = num(t['sliding_window']);
+
+  // LFM2 names its attention layers positionally in `full_attn_idxs` and
+  // makes the rest short convolutions with a fixed `conv_L_cache`. Same
+  // problem as `layer_types: mamba`, different spelling.
+  if (Array.isArray(t['full_attn_idxs']) || num(t['conv_L_cache']) !== undefined) {
+    return {
+      warnings: [
+        'config declares convolutional layers (full_attn_idxs / conv_L_cache). Only a subset ' +
+          'of layers holds a KV cache and the rest carry a fixed convolution state, which the ' +
+          'memory model does not represent. Skipped.',
+      ],
+      unmodellable: true,
+    };
+  }
 
   // Qwen2.5 and Qwen3 declare `sliding_window` but switch it off with
   // `use_sliding_window: false`. Reading the window alone marked all 64 of
@@ -73,6 +87,28 @@ export function attentionFrom(
 
   const types = t['layer_types'];
   if (Array.isArray(types) && types.length) {
+    // Hybrid architectures list layer kinds we do not model. Granite 4.0-H is
+    // `{mamba: 28, attention: 4}` and only the 4 attention layers hold a KV
+    // cache; the mamba layers carry a fixed recurrent state independent of
+    // context. Counting "not sliding" as "full attention" would have reported
+    // 32 cache-bearing layers instead of 4 — an eightfold overstatement, and
+    // precisely the architecture such a model is chosen for.
+    //
+    // Refuse rather than guess. The memory model has no concept of a
+    // context-independent state, so any answer here would be fiction.
+    const KNOWN = /^(full_attention|sliding_attention|chunked_attention)$/;
+    const unknown = [...new Set(types.map(String))].filter((x) => !KNOWN.test(x));
+    if (unknown.length) {
+      return {
+        warnings: [
+          `layer_types contains kinds this project does not model (${unknown.join(', ')}). ` +
+            'Hybrid state-space and convolutional layers hold a fixed-size state rather than a ' +
+            'KV cache that grows with context, so the memory model does not apply. Skipped.',
+        ],
+        unmodellable: true,
+      };
+    }
+
     const swaLayers = types.filter((x) => String(x).includes('sliding')).length;
     const fullLayers = types.length - swaLayers;
     if (types.length !== layers) {
@@ -184,8 +220,15 @@ export function archFromConfig(
   const headDim = stated ?? hiddenSize! / attnHeads!;
   if (stated === undefined) warnings.push('head_dim absent; derived as hidden_size / num_attention_heads');
 
-  const { layout, warnings: attnWarn } = attentionFrom(cfg, layers!, maxContext!, slidingWindowPattern);
+  const { layout, warnings: attnWarn, unmodellable } = attentionFrom(
+    cfg, layers!, maxContext!, slidingWindowPattern,
+  );
   warnings.push(...attnWarn);
+  if (unmodellable) {
+    // A refusal, not a gap: publishing a footprint for an architecture the
+    // model cannot represent would be inventing a number.
+    return { missing: ['a representable attention layout'], warnings };
+  }
 
   const { active, isMoe, warnings: moeWarn } = activeParamsFrom(
     cfg, totalParams!, layers!, hiddenSize!,

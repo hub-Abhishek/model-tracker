@@ -18,15 +18,15 @@ done from a session.
 
 | | |
 |---|---|
-| Models tracked | 34 |
+| Models tracked | 38 |
 | Devices | 36 |
 | Ratings held | 58, across 12 models (8 with independent scores) — **22 of 34 have none** |
 | Effective-context measurements | 7; 5 vendor-reported, 2 independent |
 | Rating sources registered | 11; **3 automated**, 6 need an agent, 1 cannot be automated |
 | Pages published | 46 |
-| Tests | 116, plus `verify` over 3672 fit cells |
+| Tests | 127, plus `verify` over 3672 fit cells |
 | Speed figures | all modelled, **none measured**; below ~1-2B the model does not hold and says so |
-| Smallest model tracked | 1.24B — the sub-1B tier is absent |
+| Smallest model tracked | 268M (Gemma 3 270M) |
 
 The two honest weak points: **most models have no quality data**, and **no
 speed figure has been checked against a real machine**.
@@ -111,7 +111,31 @@ there is a real per-token overhead term — and that needs measurements.
 The cheapest unblock is one run on the owner's M4 Pro 24GB (see § Open
 questions). LocalScore and modelfit.io cover GPUs.
 
-### 4. Small models (sub-1B to 3B) — *proposed, not started*
+### 4. Small models (sub-1B to 3B) — *partly done 2026-12-22*
+
+Added: Qwen3-0.6B, Gemma 3 270M, SmolLM2-360M, SmolLM3-3B. 34 → 38 models.
+
+**Not added, and this needs architecture work first:** LFM2-350M/1.2B and the
+Granite 4.0-H family are hybrids. Only 6 of LFM2's 16 layers and 4 of Granite's
+32 hold a KV cache; the rest carry a fixed state independent of context. The
+parser would have counted every layer, overstating Granite's cache eightfold.
+It now refuses them outright. Representing them needs a third category —
+`statefulLayers` — in `AttentionLayout`, plus a memory term for a
+context-independent state. Hybrids are a growing share of the small tier, so
+this will matter more over time.
+
+### 5. Measure what nobody measures — quantised quality *(design written)*
+
+`docs/EVAL-HARNESS.md`. Every published score is full-precision; everyone runs
+Q4; the gap is unmeasured everywhere. The feasible first slice is IFEval (541
+prompts, verified programmatically, no judge model) across five quantisations
+of one model — about three hours on the owner's M4 Pro, and it yields tokens/s
+as a by-product, which calibrates the speed model from the same compute.
+
+The key realisation that makes it tractable: our numbers do not have to be
+comparable to Google's, only to each other.
+
+### 6. Everything else below was renumbered
 
 Qwen3-0.6B has over 10 million downloads, more than most models we track, and
 the smallest thing in our registry is 1.24B. Three pieces of work, in order:
