@@ -6,7 +6,7 @@
     "capability flags) come from data/registry.json: edit that instead.",
     "Last refreshed 2026-12-23."
   ],
-  "generatedAt": "2026-12-23T04:35:40.206Z",
+  "generatedAt": "2026-12-23T11:26:39.871Z",
   "models": [
     {
       "id": "llama-3.2-1b",
@@ -97,7 +97,9 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit",
+        "mlx-8bit"
       ],
       "scores": [],
       "capabilities": {
