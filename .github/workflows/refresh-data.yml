@@ -1,13 +1,12 @@
 name: Refresh data
 
 # The deterministic half of maintenance: fetch, parse, compute, verify.
-# No LLM, no cost, no judgement. Runs nightly and opens a pull request so a
-# human or an agent reviews the diff before it reaches the site — an
-# architecture change silently alters every memory figure, so auto-committing
-# straight to main would be the wrong trade.
+# Manual only. It ran nightly until 2026-12-23, when the owner turned it off:
+# little changes from day to day, and data is now refreshed when someone wants
+# it, with /refresh-ratings or /add-model. The workflow is also disabled in the
+# repository's Actions settings, and opening the pull request needs "Allow
+# GitHub Actions to create and approve pull requests" turned on there.
 on:
-  schedule:
-    - cron: '17 4 * * *'   # 04:17 UTC daily, off the hour to avoid API peaks
   workflow_dispatch:
     inputs:
       autocommit:

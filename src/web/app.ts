@@ -21,7 +21,8 @@ import {
 import { rollup, summarise } from '../core/ratings.js';
 import { EFFECTIVE_CONTEXT, PROFILES, getEffectiveContext, getProfile } from '../core/data.js';
 import { matchProfile, uncoveredPriorities, type MatchResult } from '../core/profiles.js';
-import { DEFAULT_QUANT_ID, QUANTS, getQuant } from '../core/quants.js';
+import { DEFAULT_QUANT_ID, getQuant } from '../core/quants.js';
+import { quantsFor } from '../core/builds.js';
 import { formatBytes } from '../core/memory.js';
 import { bestQuantFor, computeFit, formatContext, usableMemory, usabilityBand } from '../core/fit.js';
 import {
@@ -114,7 +115,7 @@ function buildRows(device: Device, engine: Engine, ctx: number): Row[] {
     // a footprint for a context the model cannot accept is just a wrong number.
     const c = Math.min(ctx, model.arch.maxContext);
     const eff = CONTEXT.get(model.id)?.effectiveTokens;
-    const rec = bestQuantFor(model.arch, QUANTS, device, engine, c, state.kv);
+    const rec = bestQuantFor(model.arch, quantsFor(model), device, engine, c, state.kv);
     if (rec) return { model, quant: rec.quant, fit: rec.fit, recommended: true, ctx: c };
     const quant = getQuant('q4_k_m');
     return {

@@ -60,7 +60,7 @@ Free, and genuinely private. Nothing is served to anyone.
 2. **Repo → Settings → Pages → Source: None.** Belt and braces, and it stops
    the deploy workflow trying.
 3. Optionally disable the workflow: **Actions → Deploy site → ⋯ → Disable
-   workflow.** The nightly data refresh is separate and keeps working.
+   workflow.**
 4. Work locally: `npm run build && npm run serve` → <http://localhost:8731>.
 
 You lose nothing but the public URL. Every page is static, so a local preview
@@ -127,51 +127,39 @@ the page showing yesterday's numbers while the repo looks current — the most
 likely mistake in this workflow, which is why the deploy job rebuilds rather
 than trusting the committed bundle.
 
-## The automation, and why it is split
+## Updating the data
 
-Maintenance is deliberately two loops with different costs and cadences.
+**Nothing needs a schedule.** The owner turned the nightly refresh off on
+2026-12-23: little changes from day to day, and it had never been able to open
+its pull request. Update when you want to, from your own machine:
 
-### Nightly, free, deterministic — `refresh-data.yml`
+- `/refresh-ratings` refreshes the scores.
+- `/add-model <repo>` adds a model.
 
-Fetches architectures from HuggingFace and scores from the machine-readable
-rating sources, recomputes everything, runs the full verification, and **opens
-a pull request**.
+Both end with a diff to review. An architecture change silently alters every
+memory figure on the site: Qwen3's context length moving from 32768 to 40960
+changes what fits on a 16GB Mac.
 
-It opens a PR rather than committing because an architecture change silently
-alters every memory figure on the site. Qwen3's context length moving from
-32768 to 40960 changes what fits on a 16GB Mac. That deserves a glance from a
-human or an agent, and the PR body carries a review checklist and the refresh
-log.
+### `refresh-data.yml`: off
 
-To let it commit straight to `main`, run it manually with `autocommit: true`.
+The script half as a workflow. It has no schedule and is disabled in the
+repository's Actions settings. To use it again, enable it there, allow GitHub
+Actions to create pull requests, and start it by hand.
 
-The job fails, and proposes nothing, if `verify` fails. Bad data never reaches
-a PR, let alone the site.
+### `agent-review.yml`: scheduled weekly, but fails
 
-### Weekly, paid, judgement — `agent-review.yml`
-
-Runs Claude Code for the work a script cannot do: reading LiveBench, LMArena,
-BFCL and Artificial Analysis, which publish on pages with no data endpoint;
-finding newly released models worth tracking; recalibrating the speed model
-against community measurements.
-
-Scoped to one task and at most two sources per run, both to control cost and
-because a narrow diff is reviewable. Delete the file to turn it off — the
-nightly refresh does not depend on it.
+Runs Claude Code for the sources a script cannot read. It is still scheduled
+for Mondays and fails each time, because the repository has no
+`ANTHROPIC_API_KEY`. Disable it, or add the key and pay per run.
 
 ### Doing it from your machine instead
 
-You do not need either workflow. The same maintenance runs locally:
+You do not need either workflow. This is the normal way:
 
 ```bash
-npm run refresh && npm run build:site     # the nightly job
-claude "/refresh-ratings"                 # the weekly agent pass
+npm run refresh && npm run build          # everything a script can read
+claude "/refresh-ratings"                 # the sources that need judgement
 ```
-
-This is a reasonable way to start: run it by hand for a few weeks, see which
-parts actually need attention, then enable the schedules. The workflows exist
-so the project survives you losing interest for a month, not because the
-automation must be on from day one.
 
 ## What the deploy publishes
 

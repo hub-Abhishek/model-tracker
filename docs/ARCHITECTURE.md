@@ -219,6 +219,8 @@ explaining why; please keep them.
 | A task profile | `data/profiles.json` | `npm run build` |
 | An article | `content/learn/*.md` with frontmatter, including `stage:` | `npm run build` — the sidebar on every Guide page lists it. An article with no known stage is refused |
 | The navigation | `scripts/shell.ts`, `site/shell.css`, `src/web/nav.ts` | `npm run build` — it also rewrites the sidebar inside `site/index.html` |
+| An architecture picture | a file in `scripts/visuals/` and its line in `scripts/visuals/index.ts` | `npm run build` |
+| A command or code sample | `src/web/commands.ts` | `npm run build` — it changes on every model page |
 | A Guide section | `scripts/guide.ts` | `npm run build` |
 | A page type | a generator in `scripts/`, using `scripts/shell.ts` | add it to the `build` script |
 
@@ -240,7 +242,7 @@ Four nets, in the order they fire:
    the failure a generated multi-page site is most prone to: a relative path
    right from one directory depth and wrong from another.
 
-CI runs all four before deploying, and the nightly refresh runs them before
+CI runs all four before deploying, and the refresh workflow runs them before
 opening its pull request.
 
 **What none of them catch: layout.** No automated check here renders a page.

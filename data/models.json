@@ -4,9 +4,9 @@
     "Architecture and parameter counts come from the HuggingFace API and each",
     "model's config.json. Curated fields (id, aliases, licence meaning,",
     "capability flags) come from data/registry.json: edit that instead.",
-    "Last refreshed 2026-12-23."
+    "Last refreshed 2026-12-24."
   ],
-  "generatedAt": "2026-12-23T04:35:40.206Z",
+  "generatedAt": "2026-12-24T04:11:01.199Z",
   "models": [
     {
       "id": "llama-3.2-1b",
@@ -28,7 +28,9 @@
         "kvHeads": 8,
         "headDim": 64,
         "vocabSize": 128256,
-        "maxContext": 131072
+        "maxContext": 131072,
+        "ffnSize": 8192,
+        "tiedEmbeddings": true
       },
       "isMoe": false,
       "releasedAt": "2024-09-18",
@@ -40,8 +42,6 @@
       "availableQuants": [
         "bf16",
         "f16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -51,15 +51,92 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 2479595360,
+          "parts": 1
+        },
+        {
+          "quant": "bf16",
+          "repo": "unsloth/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 2479595264,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 1321083008,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 1021800576,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 911503488,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 892563584,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 807694464,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 775647360,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 743141504,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 690843680,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 641691680,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/Llama-3.2-1B-Instruct-GGUF",
+          "bytes": 580874272,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Llama-3.2-1B-Instruct-4bit",
+      "gated": true,
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "llama-3.2-3b",
@@ -80,7 +157,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 128256,
-        "maxContext": 131072
+        "maxContext": 131072,
+        "ffnSize": 8192,
+        "tiedEmbeddings": true
       },
       "isMoe": false,
       "releasedAt": "2024-09-18",
@@ -97,15 +176,69 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit",
+        "mlx-8bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+          "bytes": 6433687840,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+          "bytes": 3421899296,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+          "bytes": 2643853856,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+          "bytes": 2322154016,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+          "bytes": 2269512224,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+          "bytes": 2019377696,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+          "bytes": 1928200736,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+          "bytes": 1829110304,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Llama-3.2-3B-Instruct-4bit",
+      "gated": true,
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "llama-3.1-8b",
@@ -127,7 +260,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 128256,
-        "maxContext": 131072
+        "maxContext": 131072,
+        "ffnSize": 14336,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-07-18",
@@ -149,15 +284,98 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 16068895872,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Xylolabs/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 8536712512,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 6596011392,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 5732992384,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 5599298944,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 4920739200,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 4692673920,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 4464084352,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 4018922880,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 3664504192,
+          "parts": 1
+        },
+        {
+          "quant": "iq3_xxs",
+          "repo": "Xylolabs/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 3274917184,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 3179136384,
+          "parts": 1
+        },
+        {
+          "quant": "iq2_xxs",
+          "repo": "Xylolabs/Llama-3.1-8B-Instruct-GGUF",
+          "bytes": 2399216960,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Llama-3.1-8B-Instruct-4bit",
+      "gated": true,
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "mistral-7b-v0.3",
@@ -178,7 +396,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 32768,
-        "maxContext": 32768
+        "maxContext": 32768,
+        "ffnSize": 14336,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-05-22",
@@ -198,15 +418,91 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "q8_0",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 7702565088,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 5947248864,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 5136175328,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 5002481888,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 4372812000,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 4144746720,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 3911962848,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 3522941152,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 3168522464,
+          "parts": 1
+        },
+        {
+          "quant": "iq3_xxs",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 2830880992,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 2722877664,
+          "parts": 1
+        },
+        {
+          "quant": "iq2_xxs",
+          "repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+          "bytes": 1994903776,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Mistral-7B-Instruct-v0.3-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "mistral-small-3-24b",
@@ -228,7 +524,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 131072,
-        "maxContext": 32768
+        "maxContext": 32768,
+        "ffnSize": 32768,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2025-01-28",
@@ -251,13 +549,82 @@
         "mlx-4bit",
         "mlx-8bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/Mistral-Small-24B-Instruct-2501-GGUF",
+          "bytes": 47153518272,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "MaziyarPanahi/Mistral-Small-24B-Instruct-2501-GGUF",
+          "bytes": 25054778816,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "MaziyarPanahi/Mistral-Small-24B-Instruct-2501-GGUF",
+          "bytes": 19345937856,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "MaziyarPanahi/Mistral-Small-24B-Instruct-2501-GGUF",
+          "bytes": 16763983296,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "MaziyarPanahi/Mistral-Small-24B-Instruct-2501-GGUF",
+          "bytes": 16304412096,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "MaziyarPanahi/Mistral-Small-24B-Instruct-2501-GGUF",
+          "bytes": 14333908416,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "MaziyarPanahi/Mistral-Small-24B-Instruct-2501-GGUF",
+          "bytes": 13549278656,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Mistral-Small-24B-Instruct-2501-GGUF",
+          "bytes": 12758914752,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "MaziyarPanahi/Mistral-Small-24B-Instruct-2501-GGUF",
+          "bytes": 11474081216,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "MaziyarPanahi/Mistral-Small-24B-Instruct-2501-GGUF",
+          "bytes": 10400273856,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "MaziyarPanahi/Mistral-Small-24B-Instruct-2501-GGUF",
+          "bytes": 8890324416,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Mistral-Small-24B-Instruct-2501-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "phi-4-14b",
@@ -278,7 +645,9 @@
         "kvHeads": 10,
         "headDim": 128,
         "vocabSize": 100352,
-        "maxContext": 16384
+        "maxContext": 16384,
+        "ffnSize": 17920,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-12-11",
@@ -287,7 +656,9 @@
         "commercialUse": "yes"
       },
       "availableQuants": [
-        "f16",
+        "bf16",
+        "iq3_xxs",
+        "iq4_xs",
         "q2_k",
         "q3_k_m",
         "q3_k_s",
@@ -296,15 +667,91 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "microsoft/phi-4-gguf",
+          "bytes": 29323399360,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "microsoft/phi-4-gguf",
+          "bytes": 15580500160,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "microsoft/phi-4-gguf",
+          "bytes": 12030251200,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "MaziyarPanahi/phi-4-GGUF",
+          "bytes": 10604187744,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "microsoft/phi-4-gguf",
+          "bytes": 10151579840,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "MaziyarPanahi/phi-4-GGUF",
+          "bytes": 9053114464,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "microsoft/phi-4-gguf",
+          "bytes": 8440762560,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "microsoft/phi-4-gguf",
+          "bytes": 8013058240,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "MaziyarPanahi/phi-4-GGUF",
+          "bytes": 7363268704,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "microsoft/phi-4-gguf",
+          "bytes": 6504747200,
+          "parts": 1
+        },
+        {
+          "quant": "iq3_xxs",
+          "repo": "microsoft/phi-4-gguf",
+          "bytes": 6079643840,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "microsoft/phi-4-gguf",
+          "bytes": 5547348160,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/phi-4-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": false,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "gemma-3-4b",
@@ -330,7 +777,8 @@
           "fullLayers": 5,
           "swaLayers": 29,
           "window": 1024
-        }
+        },
+        "ffnSize": 10240
       },
       "isMoe": false,
       "releasedAt": "2025-02-20",
@@ -342,8 +790,6 @@
       "availableQuants": [
         "bf16",
         "f16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -353,15 +799,92 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/gemma-3-4b-it-GGUF",
+          "bytes": 7767803520,
+          "parts": 1
+        },
+        {
+          "quant": "f16",
+          "repo": "ggml-org/gemma-3-4b-it-GGUF",
+          "bytes": 7767474336,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "unsloth/gemma-3-4b-it-GGUF",
+          "bytes": 4130402176,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/gemma-3-4b-it-GGUF",
+          "bytes": 3190740096,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/gemma-3-4b-it-GGUF",
+          "bytes": 2829698176,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/gemma-3-4b-it-GGUF",
+          "bytes": 2764592256,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/gemma-3-4b-it-GGUF",
+          "bytes": 2489894016,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/gemma-3-4b-it-GGUF",
+          "bytes": 2377929856,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/gemma-3-4b-it-GGUF",
+          "bytes": 2263241856,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/gemma-3-4b-it-GGUF",
+          "bytes": 2098459776,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/gemma-3-4b-it-GGUF",
+          "bytes": 1937364096,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/gemma-3-4b-it-GGUF",
+          "bytes": 1729164416,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/gemma-3-4b-it-4bit",
+      "gated": true,
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": true
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "gemma-3-12b",
@@ -387,7 +910,8 @@
           "fullLayers": 8,
           "swaLayers": 40,
           "window": 1024
-        }
+        },
+        "ffnSize": 15360
       },
       "isMoe": false,
       "releasedAt": "2025-03-01",
@@ -398,9 +922,6 @@
       },
       "availableQuants": [
         "bf16",
-        "f16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -410,15 +931,86 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/gemma-3-12b-it-GGUF",
+          "bytes": 23540151520,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "unsloth/gemma-3-12b-it-GGUF",
+          "bytes": 12510212576,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/gemma-3-12b-it-GGUF",
+          "bytes": 9660811616,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/gemma-3-12b-it-GGUF",
+          "bytes": 8445036896,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/gemma-3-12b-it-GGUF",
+          "bytes": 8231962976,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/gemma-3-12b-it-GGUF",
+          "bytes": 7300778336,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/gemma-3-12b-it-GGUF",
+          "bytes": 6935333216,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/gemma-3-12b-it-GGUF",
+          "bytes": 6550964576,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/gemma-3-12b-it-GGUF",
+          "bytes": 6008818016,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/gemma-3-12b-it-GGUF",
+          "bytes": 5458315616,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/gemma-3-12b-it-GGUF",
+          "bytes": 4768221536,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/gemma-3-12b-it-4bit",
+      "gated": true,
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": true
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "gemma-3-27b",
@@ -444,7 +1036,8 @@
           "fullLayers": 10,
           "swaLayers": 52,
           "window": 1024
-        }
+        },
+        "ffnSize": 21504
       },
       "isMoe": false,
       "releasedAt": "2025-03-01",
@@ -455,9 +1048,6 @@
       },
       "availableQuants": [
         "bf16",
-        "f16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -471,13 +1061,83 @@
         "mlx-4bit",
         "mlx-8bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/gemma-3-27b-it-GGUF",
+          "bytes": 54027964448,
+          "parts": 2
+        },
+        {
+          "quant": "q8_0",
+          "repo": "unsloth/gemma-3-27b-it-GGUF",
+          "bytes": 28707972192,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/gemma-3-27b-it-GGUF",
+          "bytes": 22166974176,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/gemma-3-27b-it-GGUF",
+          "bytes": 19271675616,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/gemma-3-27b-it-GGUF",
+          "bytes": 18767191776,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/gemma-3-27b-it-GGUF",
+          "bytes": 16546688736,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/gemma-3-27b-it-GGUF",
+          "bytes": 15674056416,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/gemma-3-27b-it-GGUF",
+          "bytes": 14767447776,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/gemma-3-27b-it-GGUF",
+          "bytes": 13437640416,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/gemma-3-27b-it-GGUF",
+          "bytes": 12167614176,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/gemma-3-27b-it-GGUF",
+          "bytes": 10503720672,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/gemma-3-27b-it-4bit",
+      "gated": true,
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": true
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen3-4b",
@@ -498,7 +1158,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 151936,
-        "maxContext": 40960
+        "maxContext": 40960,
+        "ffnSize": 9728,
+        "tiedEmbeddings": true
       },
       "isMoe": false,
       "releasedAt": "2025-04-27",
@@ -508,8 +1170,6 @@
       },
       "availableQuants": [
         "bf16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -519,15 +1179,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/Qwen3-4B-GGUF",
+          "bytes": 8051285536,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen3-4B-GGUF",
+          "bytes": 4280404704,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen3-4B-GGUF",
+          "bytes": 3306260704,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen3-4B-GGUF",
+          "bytes": 2889513184,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/Qwen3-4B-GGUF",
+          "bytes": 2823712032,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen3-4B-GGUF",
+          "bytes": 2497280256,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/Qwen3-4B-GGUF",
+          "bytes": 2383310112,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/Qwen3-4B-GGUF",
+          "bytes": 2270752032,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/Qwen3-4B-GGUF",
+          "bytes": 2075618592,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/Qwen3-4B-GGUF",
+          "bytes": 1886997792,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/Qwen3-4B-GGUF",
+          "bytes": 1669500192,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen3-4B-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen3-8b",
@@ -548,7 +1278,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 151936,
-        "maxContext": 40960
+        "maxContext": 40960,
+        "ffnSize": 12288,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2025-04-27",
@@ -558,8 +1290,6 @@
       },
       "availableQuants": [
         "bf16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -569,7 +1299,121 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
+      ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/Qwen3-8B-GGUF",
+          "bytes": 16388044384,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen3-8B-GGUF",
+          "bytes": 8709518112,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen3-8B-GGUF",
+          "bytes": 6725899040,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen3-8B-GGUF",
+          "bytes": 5851112224,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/Qwen3-8B-GGUF",
+          "bytes": 5720762176,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen3-8B-GGUF",
+          "bytes": 5027783488,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/Qwen3-8B-GGUF",
+          "bytes": 4802012992,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/Qwen3-8B-GGUF",
+          "bytes": 4581287744,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/Qwen3-8B-GGUF",
+          "bytes": 4124161856,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/Qwen3-8B-GGUF",
+          "bytes": 3769612096,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/Qwen3-8B-GGUF",
+          "bytes": 3281733440,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen3-8B-4bit",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/QwenLM/Qwen3"
+        },
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2505.09388"
+        },
+        {
+          "label": "Docs",
+          "url": "https://qwen.readthedocs.io/en/latest/"
+        }
+      ],
+      "videos": [
+        {
+          "title": "The Only LLM Visualisation You'll Need In 2026 (Qwen3 Architecture)",
+          "channel": "Inductive Bias",
+          "url": "https://www.youtube.com/watch?v=nviSz3p8EVE",
+          "about": "How the architecture works",
+          "tab": "use"
+        },
+        {
+          "title": "Running LLM on Raspberry Pi 5 | Ollama | Qwen3 | CPU | No AI HAT",
+          "channel": "Mayeenul Islam",
+          "url": "https://www.youtube.com/watch?v=qV-nF-7tWUY",
+          "about": "Run it on a Raspberry Pi",
+          "tab": "use"
+        },
+        {
+          "title": "How to Fine-Tune Qwen3 Locally with Unsloth Using LoRA — Step-by-Step Tutorial",
+          "channel": "Advaith Labs",
+          "url": "https://www.youtube.com/watch?v=NJuSw233cio",
+          "about": "Fine-tune it",
+          "tab": "build"
+        },
+        {
+          "title": "LLM from Scratch Tutorial – Code & Train Qwen 3",
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=Jaj_SQsF-BI",
+          "about": "Build and train it in code",
+          "tab": "build"
+        }
       ],
       "scores": [],
       "capabilities": {
@@ -577,7 +1421,7 @@
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen3-14b",
@@ -598,7 +1442,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 151936,
-        "maxContext": 40960
+        "maxContext": 40960,
+        "ffnSize": 17408,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2025-04-27",
@@ -608,8 +1454,6 @@
       },
       "availableQuants": [
         "bf16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -619,15 +1463,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/Qwen3-14B-GGUF",
+          "bytes": 29543424160,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen3-14B-GGUF",
+          "bytes": 15698533728,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen3-14B-GGUF",
+          "bytes": 12121937248,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen3-14B-GGUF",
+          "bytes": 10514569568,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/Qwen3-14B-GGUF",
+          "bytes": 10263895424,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen3-14B-GGUF",
+          "bytes": 9001752960,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/Qwen3-14B-GGUF",
+          "bytes": 8573476224,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/Qwen3-14B-GGUF",
+          "bytes": 8135040384,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/Qwen3-14B-GGUF",
+          "bytes": 7321313664,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/Qwen3-14B-GGUF",
+          "bytes": 6657106304,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/Qwen3-14B-GGUF",
+          "bytes": 5753984384,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen3-14B-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen3-32b",
@@ -648,7 +1562,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 151936,
-        "maxContext": 40960
+        "maxContext": 40960,
+        "ffnSize": 25600,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2025-04-27",
@@ -658,8 +1574,6 @@
       },
       "availableQuants": [
         "bf16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -669,15 +1583,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/Qwen3-32B-GGUF",
+          "bytes": 65531575936,
+          "parts": 2
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen3-32B-GGUF",
+          "bytes": 34817718912,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen3-32B-GGUF",
+          "bytes": 26883306112,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen3-32B-GGUF",
+          "bytes": 23214831232,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/Qwen3-32B-GGUF",
+          "bytes": 22635494048,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen3-32B-GGUF",
+          "bytes": 19762149024,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/Qwen3-32B-GGUF",
+          "bytes": 18771245728,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/Qwen3-32B-GGUF",
+          "bytes": 17714805408,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/Qwen3-32B-GGUF",
+          "bytes": 15971778208,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/Qwen3-32B-GGUF",
+          "bytes": 14389739168,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/Qwen3-32B-GGUF",
+          "bytes": 12344652448,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen3-32B-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen3-30b-a3b",
@@ -698,7 +1682,13 @@
         "kvHeads": 4,
         "headDim": 128,
         "vocabSize": 151936,
-        "maxContext": 40960
+        "maxContext": 40960,
+        "moe": {
+          "experts": 128,
+          "active": 8,
+          "expertSize": 768
+        },
+        "tiedEmbeddings": false
       },
       "isMoe": true,
       "releasedAt": "2025-04-27",
@@ -708,8 +1698,6 @@
       },
       "availableQuants": [
         "bf16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -719,15 +1707,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+          "bytes": 61095803424,
+          "parts": 2
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen3-30B-A3B-GGUF",
+          "bytes": 32483931648,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen3-30B-A3B-GGUF",
+          "bytes": 25092531712,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen3-30B-A3B-GGUF",
+          "bytes": 21725580800,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+          "bytes": 21080511040,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen3-30B-A3B-GGUF",
+          "bytes": 18556685824,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+          "bytes": 17456009792,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+          "bytes": 16378073664,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+          "bytes": 14711847488,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+          "bytes": 13292468800,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/Qwen3-30B-A3B-GGUF",
+          "bytes": 11258610240,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen3-30B-A3B-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "gpt-oss-20b",
@@ -753,7 +1811,13 @@
           "fullLayers": 12,
           "swaLayers": 12,
           "window": 128
-        }
+        },
+        "moe": {
+          "experts": 32,
+          "active": 4,
+          "expertSize": 2880
+        },
+        "tiedEmbeddings": false
       },
       "isMoe": true,
       "releasedAt": "2025-08-04",
@@ -762,7 +1826,6 @@
         "commercialUse": "yes"
       },
       "availableQuants": [
-        "bf16",
         "f16",
         "mxfp4",
         "q2_k",
@@ -775,13 +1838,82 @@
         "q6_k",
         "q8_0"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "unsloth/gpt-oss-20b-GGUF",
+          "bytes": 13792639168,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "unsloth/gpt-oss-20b-GGUF",
+          "bytes": 12109567168,
+          "parts": 1
+        },
+        {
+          "quant": "mxfp4",
+          "repo": "ggml-org/gpt-oss-20b-GGUF",
+          "bytes": 12109566624,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/gpt-oss-20b-GGUF",
+          "bytes": 12041000128,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/gpt-oss-20b-GGUF",
+          "bytes": 11717357248,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/gpt-oss-20b-GGUF",
+          "bytes": 11711827648,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/gpt-oss-20b-GGUF",
+          "bytes": 11624759488,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/gpt-oss-20b-GGUF",
+          "bytes": 11618492608,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/gpt-oss-20b-GGUF",
+          "bytes": 11506103488,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/gpt-oss-20b-GGUF",
+          "bytes": 11468317888,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/gpt-oss-20b-GGUF",
+          "bytes": 11463894208,
+          "parts": 1
+        }
+      ],
+      "nativeQuant": "mxfp4",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "gpt-oss-120b",
@@ -807,7 +1939,13 @@
           "fullLayers": 18,
           "swaLayers": 18,
           "window": 128
-        }
+        },
+        "moe": {
+          "experts": 128,
+          "active": 4,
+          "expertSize": 2880
+        },
+        "tiedEmbeddings": false
       },
       "isMoe": true,
       "releasedAt": "2025-08-04",
@@ -816,7 +1954,6 @@
         "commercialUse": "yes"
       },
       "availableQuants": [
-        "bf16",
         "f16",
         "mxfp4",
         "q2_k",
@@ -827,15 +1964,86 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "unsloth/gpt-oss-120b-GGUF",
+          "bytes": 65369017728,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "unsloth/gpt-oss-120b-GGUF",
+          "bytes": 63387347520,
+          "parts": 2
+        },
+        {
+          "quant": "mxfp4",
+          "repo": "ggml-org/gpt-oss-120b-GGUF",
+          "bytes": 63387346208,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/gpt-oss-120b-GGUF",
+          "bytes": 63284496960,
+          "parts": 2
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/gpt-oss-120b-GGUF",
+          "bytes": 62889522272,
+          "parts": 2
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/gpt-oss-120b-GGUF",
+          "bytes": 62881227872,
+          "parts": 2
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/gpt-oss-120b-GGUF",
+          "bytes": 62768723552,
+          "parts": 2
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/gpt-oss-120b-GGUF",
+          "bytes": 62759138912,
+          "parts": 2
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/gpt-oss-120b-GGUF",
+          "bytes": 62626843232,
+          "parts": 2
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/gpt-oss-120b-GGUF",
+          "bytes": 62570256992,
+          "parts": 2
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/gpt-oss-120b-GGUF",
+          "bytes": 62563621472,
+          "parts": 2
+        }
+      ],
+      "mlxRepo": "mlx-community/gpt-oss-120b-4bit",
+      "nativeQuant": "mxfp4",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "deepseek-r1-distill-qwen-32b",
@@ -856,7 +2064,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 152064,
-        "maxContext": 131072
+        "maxContext": 131072,
+        "ffnSize": 27648,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2025-01-20",
@@ -877,15 +2087,97 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "unsloth/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 65535969376,
+          "parts": 2
+        },
+        {
+          "quant": "bf16",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 65535969344,
+          "parts": 2
+        },
+        {
+          "quant": "q8_0",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 34820884352,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 26886154400,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 23262156960,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 22638254240,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 19851335840,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 18784409760,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 17693153440,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 15935047840,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 14392330400,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 12313098400,
+          "parts": 1
+        },
+        {
+          "quant": "iq2_xxs",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+          "bytes": 9028249760,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/DeepSeek-R1-Distill-Qwen-32B-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": false,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen2.5-coder-7b",
@@ -905,7 +2197,9 @@
         "kvHeads": 4,
         "headDim": 128,
         "vocabSize": 152064,
-        "maxContext": 32768
+        "maxContext": 32768,
+        "ffnSize": 18944,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-09-17",
@@ -928,13 +2222,82 @@
         "mlx-4bit",
         "mlx-8bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
+          "bytes": 15237853696,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+          "bytes": 8098525184,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+          "bytes": 6254198784,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+          "bytes": 5444831232,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
+          "bytes": 5315177248,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+          "bytes": 4683073536,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
+          "bytes": 4457769760,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
+          "bytes": 4218473248,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+          "bytes": 3808391104,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
+          "bytes": 3492369184,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+          "bytes": 3015940032,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen2.5-coder-32b",
@@ -955,7 +2318,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 152064,
-        "maxContext": 32768
+        "maxContext": 32768,
+        "ffnSize": 27648,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-11-06",
@@ -979,13 +2344,88 @@
         "mlx-4bit",
         "mlx-8bit"
       ],
+      "downloads": [
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 34820884672,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 26886154432,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 23262156992,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 22638255072,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 19851335872,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 18784410592,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 17693154272,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "Qwen/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 15935047872,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 14392331232,
+          "parts": 1
+        },
+        {
+          "quant": "iq3_xxs",
+          "repo": "bartowski/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 12839271392,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "Qwen/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 12313098432,
+          "parts": 1
+        },
+        {
+          "quant": "iq2_xxs",
+          "repo": "bartowski/Qwen2.5-Coder-32B-Instruct-GGUF",
+          "bytes": 9028250592,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen2.5-Coder-32B-Instruct-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen2.5-3b",
@@ -1004,7 +2444,9 @@
         "kvHeads": 2,
         "headDim": 128,
         "vocabSize": 151936,
-        "maxContext": 32768
+        "maxContext": 32768,
+        "ffnSize": 11008,
+        "tiedEmbeddings": true
       },
       "isMoe": false,
       "releasedAt": "2024-09-17",
@@ -1024,15 +2466,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/Qwen2.5-3B-Instruct-GGUF",
+          "bytes": 6178317216,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+          "bytes": 3616088480,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+          "bytes": 2793410976,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+          "bytes": 2438740384,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Qwen2.5-3B-Instruct-GGUF",
+          "bytes": 2169666720,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+          "bytes": 2104932768,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Qwen2.5-3B-Instruct-GGUF",
+          "bytes": 1834384544,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Qwen2.5-3B-Instruct-GGUF",
+          "bytes": 1739095200,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+          "bytes": 1724178848,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/Qwen2.5-3B-Instruct-GGUF",
+          "bytes": 1454357664,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+          "bytes": 1376856480,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen2.5-3B-Instruct-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen2.5-7b",
@@ -1051,7 +2563,9 @@
         "kvHeads": 4,
         "headDim": 128,
         "vocabSize": 152064,
-        "maxContext": 32768
+        "maxContext": 32768,
+        "ffnSize": 18944,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-09-16",
@@ -1070,15 +2584,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/Qwen2.5-7B-Instruct-GGUF",
+          "bytes": 15237853600,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+          "bytes": 8098525408,
+          "parts": 3
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+          "bytes": 6254198880,
+          "parts": 2
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+          "bytes": 5444831360,
+          "parts": 2
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Qwen2.5-7B-Instruct-GGUF",
+          "bytes": 5315177152,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+          "bytes": 4683073632,
+          "parts": 2
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Qwen2.5-7B-Instruct-GGUF",
+          "bytes": 4457769664,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Qwen2.5-7B-Instruct-GGUF",
+          "bytes": 4218473152,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+          "bytes": 3808391072,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/Qwen2.5-7B-Instruct-GGUF",
+          "bytes": 3492369088,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "Qwen/Qwen2.5-7B-Instruct-GGUF",
+          "bytes": 3015940000,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen2.5-7B-Instruct-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen2.5-14b",
@@ -1097,7 +2681,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 152064,
-        "maxContext": 32768
+        "maxContext": 32768,
+        "ffnSize": 13824,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-09-16",
@@ -1116,15 +2702,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/Qwen2.5-14B-Instruct-GGUF",
+          "bytes": 29547716448,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen2.5-14B-Instruct-GGUF",
+          "bytes": 15701597984,
+          "parts": 4
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen2.5-14B-Instruct-GGUF",
+          "bytes": 12124684064,
+          "parts": 4
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen2.5-14B-Instruct-GGUF",
+          "bytes": 10508873376,
+          "parts": 3
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Qwen2.5-14B-Instruct-GGUF",
+          "bytes": 10266554496,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen2.5-14B-Instruct-GGUF",
+          "bytes": 8988110496,
+          "parts": 3
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Qwen2.5-14B-Instruct-GGUF",
+          "bytes": 8573431936,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Qwen2.5-14B-Instruct-GGUF",
+          "bytes": 8119840896,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "Qwen/Qwen2.5-14B-Instruct-GGUF",
+          "bytes": 7339204160,
+          "parts": 2
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/Qwen2.5-14B-Instruct-GGUF",
+          "bytes": 6659596416,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "Qwen/Qwen2.5-14B-Instruct-GGUF",
+          "bytes": 5770497600,
+          "parts": 2
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen2.5-14B-Instruct-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen2.5-32b",
@@ -1143,7 +2799,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 152064,
-        "maxContext": 32768
+        "maxContext": 32768,
+        "ffnSize": 27648,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-09-17",
@@ -1163,15 +2821,91 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 65535970112,
+          "parts": 2
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 34820885632,
+          "parts": 9
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 26886155104,
+          "parts": 7
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 23262157568,
+          "parts": 6
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 22638254976,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 19851336384,
+          "parts": 5
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 18784410496,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 17693154176,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "Qwen/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 15935048320,
+          "parts": 5
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 14392331136,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "Qwen/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 12313098784,
+          "parts": 4
+        },
+        {
+          "quant": "iq2_xxs",
+          "repo": "bartowski/Qwen2.5-32B-Instruct-GGUF",
+          "bytes": 9028250496,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen2.5-32B-Instruct-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen2.5-coder-14b",
@@ -1190,7 +2924,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 152064,
-        "maxContext": 32768
+        "maxContext": 32768,
+        "ffnSize": 13824,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-11-06",
@@ -1213,13 +2949,82 @@
         "mlx-4bit",
         "mlx-8bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/Qwen2.5-Coder-14B-Instruct-GGUF",
+          "bytes": 29547716544,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen2.5-Coder-14B-Instruct-GGUF",
+          "bytes": 15701597632,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/Qwen2.5-Coder-14B-Instruct-GGUF",
+          "bytes": 12124683712,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/Qwen2.5-Coder-14B-Instruct-GGUF",
+          "bytes": 10508873152,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Qwen2.5-Coder-14B-Instruct-GGUF",
+          "bytes": 10266554592,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/Qwen2.5-Coder-14B-Instruct-GGUF",
+          "bytes": 8988110272,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Qwen2.5-Coder-14B-Instruct-GGUF",
+          "bytes": 8573432032,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Qwen2.5-Coder-14B-Instruct-GGUF",
+          "bytes": 8119840992,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "Qwen/Qwen2.5-Coder-14B-Instruct-GGUF",
+          "bytes": 7339203968,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/Qwen2.5-Coder-14B-Instruct-GGUF",
+          "bytes": 6659596512,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "Qwen/Qwen2.5-Coder-14B-Instruct-GGUF",
+          "bytes": 5770497408,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen2.5-Coder-14B-Instruct-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen3-1.7b",
@@ -1238,7 +3043,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 151936,
-        "maxContext": 40960
+        "maxContext": 40960,
+        "ffnSize": 6144,
+        "tiedEmbeddings": true
       },
       "isMoe": false,
       "releasedAt": "2025-04-27",
@@ -1248,8 +3055,6 @@
       },
       "availableQuants": [
         "bf16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -1259,15 +3064,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/Qwen3-1.7B-GGUF",
+          "bytes": 3447349568,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen3-1.7B-GGUF",
+          "bytes": 1834426016,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/Qwen3-1.7B-GGUF",
+          "bytes": 1417755200,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/Qwen3-1.7B-GGUF",
+          "bytes": 1257880128,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/Qwen3-1.7B-GGUF",
+          "bytes": 1230584384,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/Qwen3-1.7B-GGUF",
+          "bytes": 1107409472,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/Qwen3-1.7B-GGUF",
+          "bytes": 1060190784,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/Qwen3-1.7B-GGUF",
+          "bytes": 1010383424,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/Qwen3-1.7B-GGUF",
+          "bytes": 939539008,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/Qwen3-1.7B-GGUF",
+          "bytes": 867252800,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/Qwen3-1.7B-GGUF",
+          "bytes": 777796160,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen3-1.7B-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "smollm2-1.7b",
@@ -1286,7 +3161,9 @@
         "kvHeads": 32,
         "headDim": 64,
         "vocabSize": 49152,
-        "maxContext": 8192
+        "maxContext": 8192,
+        "ffnSize": 8192,
+        "tiedEmbeddings": true
       },
       "isMoe": false,
       "releasedAt": "2024-10-31",
@@ -1309,13 +3186,81 @@
         "mlx-4bit",
         "mlx-8bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
+          "bytes": 3424735936,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
+          "bytes": 1820414944,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
+          "bytes": 1405965280,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
+          "bytes": 1225479136,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
+          "bytes": 1192055776,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF",
+          "bytes": 1055609536,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
+          "bytes": 999117792,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
+          "bytes": 940397536,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
+          "bytes": 860181472,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
+          "bytes": 776819680,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
+          "bytes": 674583520,
+          "parts": 1
+        }
+      ],
       "scores": [],
       "capabilities": {
         "toolCalling": false,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "phi-4-mini",
@@ -1334,7 +3279,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 200064,
-        "maxContext": 131072
+        "maxContext": 131072,
+        "ffnSize": 8192,
+        "tiedEmbeddings": true
       },
       "isMoe": false,
       "releasedAt": "2025-02-19",
@@ -1352,15 +3299,79 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+          "bytes": 7680694240,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+          "bytes": 4084611040,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+          "bytes": 3155622880,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+          "bytes": 2848127968,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "MaziyarPanahi/Phi-4-mini-instruct-GGUF",
+          "bytes": 2727804224,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+          "bytes": 2491874272,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "MaziyarPanahi/Phi-4-mini-instruct-GGUF",
+          "bytes": 2337733952,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+          "bytes": 2117532640,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "MaziyarPanahi/Phi-4-mini-instruct-GGUF",
+          "bytes": 1897332032,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+          "bytes": 1682635744,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Phi-4-mini-instruct-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwq-32b",
@@ -1379,7 +3390,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 152064,
-        "maxContext": 40960
+        "maxContext": 40960,
+        "ffnSize": 27648,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2025-03-05",
@@ -1396,15 +3409,73 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/QwQ-32B-GGUF",
+          "bytes": 34820884640,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "Qwen/QwQ-32B-GGUF",
+          "bytes": 26886154400,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Qwen/QwQ-32B-GGUF",
+          "bytes": 23262156960,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "MaziyarPanahi/QwQ-32B-GGUF",
+          "bytes": 22638863392,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Qwen/QwQ-32B-GGUF",
+          "bytes": 19851335840,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "MaziyarPanahi/QwQ-32B-GGUF",
+          "bytes": 18785018912,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "MaziyarPanahi/QwQ-32B-GGUF",
+          "bytes": 15935656992,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "MaziyarPanahi/QwQ-32B-GGUF",
+          "bytes": 14392939552,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "MaziyarPanahi/QwQ-32B-GGUF",
+          "bytes": 12313707552,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/QwQ-32B-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "deepseek-r1-distill-qwen-14b",
@@ -1423,7 +3494,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 152064,
-        "maxContext": 131072
+        "maxContext": 131072,
+        "ffnSize": 13824,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2025-01-20",
@@ -1442,15 +3515,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF",
+          "bytes": 29547715744,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF",
+          "bytes": 15701597344,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF",
+          "bytes": 12124683424,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF",
+          "bytes": 10508872864,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-14B-GGUF",
+          "bytes": 10266553760,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF",
+          "bytes": 8988109984,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-14B-GGUF",
+          "bytes": 8573431200,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-14B-GGUF",
+          "bytes": 8119840160,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF",
+          "bytes": 7339203744,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/DeepSeek-R1-Distill-Qwen-14B-GGUF",
+          "bytes": 6659595680,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF",
+          "bytes": 5770497184,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/DeepSeek-R1-Distill-Qwen-14B-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": false,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "mistral-nemo-12b",
@@ -1470,7 +3613,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 131072,
-        "maxContext": 131072
+        "maxContext": 131072,
+        "ffnSize": 14336,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-07-17",
@@ -1489,15 +3634,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+          "bytes": 24504279872,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+          "bytes": 13022372992,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+          "bytes": 10056213632,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+          "bytes": 8727635072,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+          "bytes": 8518739072,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+          "bytes": 7477208192,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+          "bytes": 7120200832,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+          "bytes": 6742713472,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+          "bytes": 6083093632,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+          "bytes": 5534229632,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+          "bytes": 4791051392,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Mistral-Nemo-Instruct-2407-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "mixtral-8x7b",
@@ -1516,7 +3731,13 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 32000,
-        "maxContext": 32768
+        "maxContext": 32768,
+        "moe": {
+          "experts": 8,
+          "active": 2,
+          "expertSize": 14336
+        },
+        "tiedEmbeddings": false
       },
       "isMoe": true,
       "releasedAt": "2023-12-10",
@@ -1534,15 +3755,79 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "q8_0",
+          "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-GGUF",
+          "bytes": 49624262592,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-GGUF",
+          "bytes": 38378760128,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "mradermacher/Mixtral-8x7B-Instruct-v0.1-GGUF",
+          "bytes": 32231337376,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-GGUF",
+          "bytes": 32229279680,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "mradermacher/Mixtral-8x7B-Instruct-v0.1-GGUF",
+          "bytes": 26745580960,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-GGUF",
+          "bytes": 26441533376,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "mradermacher/Mixtral-8x7B-Instruct-v0.1-GGUF",
+          "bytes": 25374141856,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "mradermacher/Mixtral-8x7B-Instruct-v0.1-GGUF",
+          "bytes": 20432522656,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-GGUF",
+          "bytes": 20363356096,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "TheBloke/Mixtral-8x7B-Instruct-v0.1-GGUF",
+          "bytes": 15644035008,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Mixtral-8x7B-Instruct-v0.1-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": false,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "gemma-2-9b",
@@ -1566,7 +3851,8 @@
           "fullLayers": 21,
           "swaLayers": 21,
           "window": 4096
-        }
+        },
+        "ffnSize": 14336
       },
       "isMoe": false,
       "releasedAt": "2024-06-24",
@@ -1590,13 +3876,83 @@
         "mlx-4bit",
         "mlx-8bit"
       ],
+      "downloads": [
+        {
+          "quant": "q8_0",
+          "repo": "bartowski/gemma-2-9b-it-GGUF",
+          "bytes": 9827148736,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "bartowski/gemma-2-9b-it-GGUF",
+          "bytes": 7589069760,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "bartowski/gemma-2-9b-it-GGUF",
+          "bytes": 6647366592,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/gemma-2-9b-it-GGUF",
+          "bytes": 6483592128,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "bartowski/gemma-2-9b-it-GGUF",
+          "bytes": 5761057728,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/gemma-2-9b-it-GGUF",
+          "bytes": 5478925248,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/gemma-2-9b-it-GGUF",
+          "bytes": 5183030208,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "bartowski/gemma-2-9b-it-GGUF",
+          "bytes": 4761781184,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/gemma-2-9b-it-GGUF",
+          "bytes": 4337664960,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "bartowski/gemma-2-9b-it-GGUF",
+          "bytes": 3805397952,
+          "parts": 1
+        },
+        {
+          "quant": "iq3_xxs",
+          "repo": "bartowski/gemma-2-9b-it-GGUF",
+          "bytes": 3796739008,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/gemma-2-9b-it-4bit",
+      "gated": true,
       "scores": [],
       "capabilities": {
         "toolCalling": false,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "llama-3.3-70b",
@@ -1616,7 +3972,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 128256,
-        "maxContext": 131072
+        "maxContext": 131072,
+        "ffnSize": 28672,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-11-26",
@@ -1638,15 +3996,98 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 141117918624,
+          "parts": 4
+        },
+        {
+          "quant": "q8_0",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 74975055008,
+          "parts": 2
+        },
+        {
+          "quant": "q6_k",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 57888148672,
+          "parts": 2
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 49949822112,
+          "parts": 2
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 48657452000,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 42520398816,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 40347225056,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 37902666720,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 34267499488,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 30912056288,
+          "parts": 1
+        },
+        {
+          "quant": "iq3_xxs",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 27469499360,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 26375113696,
+          "parts": 1
+        },
+        {
+          "quant": "iq2_xxs",
+          "repo": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+          "bytes": 19097390048,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Llama-3.3-70B-Instruct-4bit",
+      "gated": true,
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "olmo-2-13b",
@@ -1665,7 +4106,9 @@
         "kvHeads": 40,
         "headDim": 128,
         "vocabSize": 100352,
-        "maxContext": 4096
+        "maxContext": 4096,
+        "ffnSize": 13824,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2024-12-18",
@@ -1684,15 +4127,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "allenai/OLMo-2-1124-13B-Instruct-GGUF",
+          "bytes": 27437613536,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "allenai/OLMo-2-1124-13B-Instruct-GGUF",
+          "bytes": 14579450336,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "allenai/OLMo-2-1124-13B-Instruct-GGUF",
+          "bytes": 11257758176,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "allenai/OLMo-2-1124-13B-Instruct-GGUF",
+          "bytes": 9762062816,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "allenai/OLMo-2-1124-13B-Instruct-GGUF",
+          "bytes": 9504424416,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "allenai/OLMo-2-1124-13B-Instruct-GGUF",
+          "bytes": 8354349536,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "allenai/OLMo-2-1124-13B-Instruct-GGUF",
+          "bytes": 7911571936,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/OLMo-2-1124-13B-Instruct-GGUF",
+          "bytes": 7441679168,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "allenai/OLMo-2-1124-13B-Instruct-GGUF",
+          "bytes": 6779683296,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "allenai/OLMo-2-1124-13B-Instruct-GGUF",
+          "bytes": 6100894176,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "allenai/OLMo-2-1124-13B-Instruct-GGUF",
+          "bytes": 5260640736,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/OLMo-2-1124-13B-Instruct-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": false,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen3-0.6b",
@@ -1711,7 +4224,9 @@
         "kvHeads": 8,
         "headDim": 128,
         "vocabSize": 151936,
-        "maxContext": 40960
+        "maxContext": 40960,
+        "ffnSize": 3072,
+        "tiedEmbeddings": true
       },
       "isMoe": false,
       "releasedAt": "2025-04-27",
@@ -1721,8 +4236,6 @@
       },
       "availableQuants": [
         "bf16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -1732,15 +4245,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/Qwen3-0.6B-GGUF",
+          "bytes": 1198182848,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Qwen/Qwen3-0.6B-GGUF",
+          "bytes": 639446688,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/Qwen3-0.6B-GGUF",
+          "bytes": 495107776,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/Qwen3-0.6B-GGUF",
+          "bytes": 444415680,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/Qwen3-0.6B-GGUF",
+          "bytes": 436616896,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/Qwen3-0.6B-GGUF",
+          "bytes": 396705472,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/Qwen3-0.6B-GGUF",
+          "bytes": 383270592,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/Qwen3-0.6B-GGUF",
+          "bytes": 367804096,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/Qwen3-0.6B-GGUF",
+          "bytes": 347127488,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/Qwen3-0.6B-GGUF",
+          "bytes": 323075776,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/Qwen3-0.6B-GGUF",
+          "bytes": 296238784,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen3-0.6B-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "gemma-3-270m",
@@ -1764,7 +4347,8 @@
           "fullLayers": 3,
           "swaLayers": 15,
           "window": 512
-        }
+        },
+        "ffnSize": 2048
       },
       "isMoe": false,
       "releasedAt": "2025-07-30",
@@ -1775,8 +4359,6 @@
       },
       "availableQuants": [
         "f16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -1786,15 +4368,86 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "unsloth/gemma-3-270m-it-GGUF",
+          "bytes": 542835488,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "unsloth/gemma-3-270m-it-GGUF",
+          "bytes": 291546144,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/gemma-3-270m-it-GGUF",
+          "bytes": 282975264,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/gemma-3-270m-it-GGUF",
+          "bytes": 260027424,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/gemma-3-270m-it-GGUF",
+          "bytes": 257999904,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/gemma-3-270m-it-GGUF",
+          "bytes": 253115424,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/gemma-3-270m-it-GGUF",
+          "bytes": 249889824,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/gemma-3-270m-it-GGUF",
+          "bytes": 241964064,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/gemma-3-270m-it-GGUF",
+          "bytes": 240858144,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/gemma-3-270m-it-GGUF",
+          "bytes": 237079584,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/gemma-3-270m-it-GGUF",
+          "bytes": 236710944,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/gemma-3-270m-it-4bit",
+      "gated": true,
       "scores": [],
       "capabilities": {
         "toolCalling": false,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "smollm2-360m",
@@ -1813,7 +4466,9 @@
         "kvHeads": 5,
         "headDim": 64,
         "vocabSize": 49152,
-        "maxContext": 8192
+        "maxContext": 8192,
+        "ffnSize": 2560,
+        "tiedEmbeddings": true
       },
       "isMoe": false,
       "releasedAt": "2024-10-31",
@@ -1836,13 +4491,81 @@
         "mlx-4bit",
         "mlx-8bit"
       ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+          "bytes": 725553792,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "HuggingFaceTB/SmolLM2-360M-Instruct-GGUF",
+          "bytes": 386404992,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+          "bytes": 367358880,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+          "bytes": 289944480,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+          "bytes": 283186080,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+          "bytes": 270590880,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+          "bytes": 259915680,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+          "bytes": 234686880,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+          "bytes": 226661280,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+          "bytes": 218674080,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+          "bytes": 218674080,
+          "parts": 1
+        }
+      ],
       "scores": [],
       "capabilities": {
         "toolCalling": false,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "smollm3-3b",
@@ -1861,7 +4584,9 @@
         "kvHeads": 4,
         "headDim": 128,
         "vocabSize": 128256,
-        "maxContext": 65536
+        "maxContext": 65536,
+        "ffnSize": 11008,
+        "tiedEmbeddings": true
       },
       "isMoe": false,
       "releasedAt": "2025-07-08",
@@ -1871,9 +4596,6 @@
       },
       "availableQuants": [
         "bf16",
-        "f16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -1887,13 +4609,82 @@
         "mlx-4bit",
         "mlx-8bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/SmolLM3-3B-GGUF",
+          "bytes": 6158340416,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "unsloth/SmolLM3-3B-GGUF",
+          "bytes": 3275575840,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/SmolLM3-3B-GGUF",
+          "bytes": 2530861600,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/SmolLM3-3B-GGUF",
+          "bytes": 2213757472,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/SmolLM3-3B-GGUF",
+          "bytes": 2157355552,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/SmolLM3-3B-GGUF",
+          "bytes": 1915306528,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/SmolLM3-3B-GGUF",
+          "bytes": 1817616928,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/SmolLM3-3B-GGUF",
+          "bytes": 1723834912,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/SmolLM3-3B-GGUF",
+          "bytes": 1571070496,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/SmolLM3-3B-GGUF",
+          "bytes": 1432314400,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/SmolLM3-3B-GGUF",
+          "bytes": 1253302816,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/SmolLM3-3B-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "qwen3-coder-30b-a3b",
@@ -1913,7 +4704,13 @@
         "kvHeads": 4,
         "headDim": 128,
         "vocabSize": 151936,
-        "maxContext": 262144
+        "maxContext": 262144,
+        "moe": {
+          "experts": 128,
+          "active": 8,
+          "expertSize": 768
+        },
+        "tiedEmbeddings": false
       },
       "isMoe": true,
       "releasedAt": "2025-07-31",
@@ -1923,8 +4720,6 @@
       },
       "availableQuants": [
         "bf16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -1934,15 +4729,85 @@
         "q5_k_m",
         "q5_k_s",
         "q6_k",
-        "q8_0"
+        "q8_0",
+        "mlx-4bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "bytes": 61095806048,
+          "parts": 2
+        },
+        {
+          "quant": "q8_0",
+          "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "bytes": 32483935392,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "bytes": 25092535456,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "bytes": 21725584544,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "bytes": 21080513696,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "bytes": 18556689568,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "bytes": 17456012448,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "bytes": 16378076320,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "bytes": 14711850144,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "bytes": 13292471456,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "bytes": 11258612896,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/Qwen3-Coder-30B-A3B-Instruct-4bit",
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "minicpm5-2b",
@@ -1961,7 +4826,9 @@
         "kvHeads": 2,
         "headDim": 128,
         "vocabSize": 130560,
-        "maxContext": 131072
+        "maxContext": 131072,
+        "ffnSize": 6144,
+        "tiedEmbeddings": false
       },
       "isMoe": false,
       "releasedAt": "2026-09-06",
@@ -1973,18 +4840,42 @@
         "f16",
         "iq2_xxs",
         "iq3_xxs",
-        "iq4_xs",
-        "q2_k",
-        "q3_k_m",
-        "q3_k_s",
         "q4_k_m",
-        "q4_k_s",
-        "q5_k_m",
-        "q5_k_s",
-        "q6_k",
         "q8_0",
         "mlx-4bit",
         "mlx-8bit"
+      ],
+      "downloads": [
+        {
+          "quant": "f16",
+          "repo": "openbmb/MiniCPM5-2B-GGUF",
+          "bytes": 5039006688,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "openbmb/MiniCPM5-2B-GGUF",
+          "bytes": 2679710688,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "openbmb/MiniCPM5-2B-GGUF",
+          "bytes": 1561318368,
+          "parts": 1
+        },
+        {
+          "quant": "iq3_xxs",
+          "repo": "Xylolabs/MiniCPM5-2B-GGUF",
+          "bytes": 1063050912,
+          "parts": 1
+        },
+        {
+          "quant": "iq2_xxs",
+          "repo": "Xylolabs/MiniCPM5-2B-GGUF",
+          "bytes": 799473312,
+          "parts": 1
+        }
       ],
       "scores": [],
       "capabilities": {
@@ -1992,7 +4883,7 @@
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "functiongemma-270m",
@@ -2016,7 +4907,8 @@
           "fullLayers": 3,
           "swaLayers": 15,
           "window": 512
-        }
+        },
+        "ffnSize": 2048
       },
       "isMoe": false,
       "releasedAt": "2025-10-08",
@@ -2027,8 +4919,6 @@
       },
       "availableQuants": [
         "bf16",
-        "iq2_xxs",
-        "iq3_xxs",
         "iq4_xs",
         "q2_k",
         "q3_k_m",
@@ -2042,13 +4932,83 @@
         "mlx-4bit",
         "mlx-8bit"
       ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "unsloth/functiongemma-270m-it-GGUF",
+          "bytes": 542847936,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "unsloth/functiongemma-270m-it-GGUF",
+          "bytes": 291558624,
+          "parts": 1
+        },
+        {
+          "quant": "q6_k",
+          "repo": "unsloth/functiongemma-270m-it-GGUF",
+          "bytes": 282987744,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "unsloth/functiongemma-270m-it-GGUF",
+          "bytes": 260039904,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_s",
+          "repo": "unsloth/functiongemma-270m-it-GGUF",
+          "bytes": 258012384,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "unsloth/functiongemma-270m-it-GGUF",
+          "bytes": 253127904,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "unsloth/functiongemma-270m-it-GGUF",
+          "bytes": 249902304,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "unsloth/functiongemma-270m-it-GGUF",
+          "bytes": 241976544,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "unsloth/functiongemma-270m-it-GGUF",
+          "bytes": 240870624,
+          "parts": 1
+        },
+        {
+          "quant": "q2_k",
+          "repo": "unsloth/functiongemma-270m-it-GGUF",
+          "bytes": 237092064,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "unsloth/functiongemma-270m-it-GGUF",
+          "bytes": 236723424,
+          "parts": 1
+        }
+      ],
+      "mlxRepo": "mlx-community/functiongemma-270m-it-4bit",
+      "gated": true,
       "scores": [],
       "capabilities": {
         "toolCalling": true,
         "reasoning": false,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     },
     {
       "id": "vibethinker-1.5b",
@@ -2067,7 +5027,9 @@
         "kvHeads": 2,
         "headDim": 128,
         "vocabSize": 151936,
-        "maxContext": 131072
+        "maxContext": 131072,
+        "ffnSize": 8960,
+        "tiedEmbeddings": true
       },
       "isMoe": false,
       "releasedAt": "2025-11-04",
@@ -2077,21 +5039,72 @@
       },
       "availableQuants": [
         "bf16",
-        "f16",
-        "iq2_xxs",
         "iq3_xxs",
         "iq4_xs",
-        "q2_k",
         "q3_k_m",
         "q3_k_s",
         "q4_k_m",
         "q4_k_s",
         "q5_k_m",
-        "q5_k_s",
-        "q6_k",
         "q8_0",
         "mlx-4bit",
         "mlx-8bit"
+      ],
+      "downloads": [
+        {
+          "quant": "bf16",
+          "repo": "Mungert/VibeThinker-1.5B-GGUF",
+          "bytes": 3560416768,
+          "parts": 1
+        },
+        {
+          "quant": "q8_0",
+          "repo": "Mungert/VibeThinker-1.5B-GGUF",
+          "bytes": 1894532608,
+          "parts": 1
+        },
+        {
+          "quant": "q5_k_m",
+          "repo": "Mungert/VibeThinker-1.5B-GGUF",
+          "bytes": 1431410496,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_m",
+          "repo": "Mungert/VibeThinker-1.5B-GGUF",
+          "bytes": 1281017664,
+          "parts": 1
+        },
+        {
+          "quant": "q4_k_s",
+          "repo": "Mungert/VibeThinker-1.5B-GGUF",
+          "bytes": 1138830144,
+          "parts": 1
+        },
+        {
+          "quant": "iq4_xs",
+          "repo": "Mungert/VibeThinker-1.5B-GGUF",
+          "bytes": 1087171392,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_m",
+          "repo": "Mungert/VibeThinker-1.5B-GGUF",
+          "bytes": 1012177728,
+          "parts": 1
+        },
+        {
+          "quant": "q3_k_s",
+          "repo": "Mungert/VibeThinker-1.5B-GGUF",
+          "bytes": 950187840,
+          "parts": 1
+        },
+        {
+          "quant": "iq3_xxs",
+          "repo": "Mungert/VibeThinker-1.5B-GGUF",
+          "bytes": 916454208,
+          "parts": 1
+        }
       ],
       "scores": [],
       "capabilities": {
@@ -2099,7 +5112,7 @@
         "reasoning": true,
         "vision": false
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-24"
     }
   ]
 }

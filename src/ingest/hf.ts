@@ -109,6 +109,24 @@ export async function fetchModelInfo(repo: string, opts: FetchOpts = {}): Promis
   return (await res.json()) as HfModelInfo;
 }
 
+/** Every file in a repo with its real size. The `/api/models` listing has names only. */
+export async function fetchFiles(repo: string, opts: FetchOpts = {}): Promise<{ path: string; size: number }[]> {
+  const res = await get(`${API}/models/${repo}/tree/main?recursive=true`, opts);
+  if (!res.ok) throw new Error(`HF ${res.status} for the files of ${repo}`);
+  return (await res.json()) as { path: string; size: number }[];
+}
+
+/**
+ * The 4-bit MLX conversion of a model, if there is one under its exact name.
+ * mlx-community is the namespace mlx-lm's own docs use.
+ */
+export async function findMlxRepo(modelName: string, opts: FetchOpts = {}): Promise<string | undefined> {
+  const repo = `mlx-community/${modelName}-4bit`;
+  const res = await get(`${API}/models/${repo}`, opts);
+  // The Hub redirects renamed repos, so check that this is what came back.
+  return res.ok && ((await res.json()) as HfModelInfo).id === repo ? repo : undefined;
+}
+
 /**
  * The model's `config.json`.
  *

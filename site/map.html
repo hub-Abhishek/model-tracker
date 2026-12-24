@@ -126,7 +126,7 @@
 <tr>
   <td><a href="./models/index.html">models/&lt;id&gt;.html</a></td>
   <td><strong>42 model pages</strong><br><span class="d">One per tracked model: per-device fit, memory by quantisation and context, published scores, suitable tasks. Generated.</span></td>
-  <td class="n">626 KB</td>
+  <td class="n">1784 KB</td>
 </tr>
 </tbody>
 </table>
@@ -157,9 +157,8 @@ JavaScript are not counted, so some pages are closer than shown.</p>
 <p class="gn">Every published page is reachable from the front page without
        using this map. Checked by walking the links in the built HTML, not by
        intention — if that stops being true, this paragraph changes.</p>
-<p class="gn"><strong>Linked from the sidebar only:</strong> <a href="./models/index.html">models/index.html</a>.
-       Apart from this map and the 404 page, no page's own
-       text links to it.</p>
+<p class="gn">With the sidebar left out, every page is still linked from the
+       text of at least one other page, not counting this map.</p>
 
 <h3>The intended route for someone new</h3>
 <p class="gn">Front page → <a href="./learn/index.html">Guide</a> → its sections
@@ -175,7 +174,7 @@ table is what a newcomer sees first.</p>
 <table class="map">
 <tbody>
 <tr><td><code>data/registry.json</code></td><td>Which 42 models to track: canonical ids, aliases, licence meaning, capability flags</td></tr>
-<tr><td><code>data/devices.json</code></td><td>36 GPU and Apple Silicon configurations, from vendor specifications</td></tr>
+<tr><td><code>data/devices.json</code></td><td>38 GPU and Apple Silicon configurations, from vendor specifications</td></tr>
 <tr><td><code>data/engines.json</code></td><td>Per-engine calibration factors — the only empirically tuned numbers in the project</td></tr>
 <tr><td><code>data/sources.json</code></td><td>11 rating sources and how each can actually be read</td></tr>
 <tr><td><code>data/benchmarks.json</code></td><td>20 benchmarks: what each measures, what it does not, and its traps</td></tr>
@@ -223,6 +222,9 @@ table is what a newcomer sees first.</p>
 <tr><td><code>scripts/guide.ts</code></td><td>The Guide's sections and reading order, used by the Guide and by the sidebar</td></tr>
 <tr><td><code>scripts/build-learn.ts</code></td><td>Generates the Guide from content/learn/ and the dataset</td></tr>
 <tr><td><code>scripts/build-models.ts</code></td><td>Generates a page per model</td></tr>
+<tr><td><code>scripts/visuals/</code></td><td>The pictures in the architecture diagram, one file each</td></tr>
+<tr><td><code>src/web/commands.ts</code></td><td>Every command and code sample on the model pages, as templates</td></tr>
+<tr><td><code>src/web/model.ts</code></td><td>Model pages: where to run it, the tabs, the diagram, copying</td></tr>
 <tr><td><code>scripts/build-map.ts</code></td><td>Generates this map, the 404 page, sitemap.xml and robots.txt</td></tr>
 <tr><td><code>src/web/app.ts</code></td><td>The fit engine page</td></tr>
 <tr><td><code>src/web/nav.ts</code></td><td>Sidebar collapse, the phone menu, and the remembered machine</td></tr>
@@ -235,7 +237,7 @@ table is what a newcomer sees first.</p>
 <tbody>
 <tr><td><code>docs/ROADMAP.md</code></td><td>Decisions with their reasons, what shipped, what is pending, open questions</td></tr>
 <tr><td><code>docs/LIMITATIONS.md</code></td><td>Every place the numbers are knowingly wrong, and by how much</td></tr>
-<tr><td><code>docs/HOSTING.md</code></td><td>Deployment, and why maintenance is split in two loops</td></tr>
+<tr><td><code>docs/HOSTING.md</code></td><td>Deployment, and how the data is updated</td></tr>
 <tr><td><code>CLAUDE.md</code></td><td>The contract for the agent that maintains this</td></tr>
 <tr><td><code>.claude/commands/</code></td><td>8 slash commands — the real documentation for each workflow</td></tr>
 </tbody>

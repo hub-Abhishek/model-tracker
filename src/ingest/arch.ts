@@ -208,6 +208,16 @@ export function activeParamsFrom(
   return { active, isMoe: true, warnings };
 }
 
+/** Feed-forward shape, for the architecture diagram. Absent fields stay absent. */
+function feedForwardFrom(t: Record<string, unknown>, isMoe: boolean): Pick<ModelArch, 'ffnSize' | 'moe'> {
+  const dense = num(t['intermediate_size']);
+  if (!isMoe) return dense ? { ffnSize: dense } : {};
+  const experts = num(t['num_experts']) ?? num(t['num_local_experts']) ?? num(t['n_routed_experts']);
+  const active = num(t['num_experts_per_tok']);
+  const expertSize = num(t['moe_intermediate_size']) ?? dense;
+  return experts && active && expertSize ? { moe: { experts, active, expertSize } } : {};
+}
+
 export function archFromConfig(
   cfg: Record<string, unknown>,
   totalParams: number | undefined,
@@ -266,6 +276,12 @@ export function archFromConfig(
     vocabSize: vocabSize!,
     maxContext: maxContext!,
     ...(layout ? { attention: layout } : {}),
+    ...feedForwardFrom(t, isMoe),
+    ...(typeof t['tie_word_embeddings'] === 'boolean'
+      ? { tiedEmbeddings: t['tie_word_embeddings'] }
+      : typeof cfg['tie_word_embeddings'] === 'boolean'
+        ? { tiedEmbeddings: cfg['tie_word_embeddings'] }
+        : {}),
   };
 
   return { arch, missing, warnings, ...(isMoe ? {} : {}) };

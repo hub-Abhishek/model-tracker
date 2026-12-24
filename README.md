@@ -69,17 +69,16 @@ Two consequences fall straight out of the same maths:
 
 ## Maintained by an agent
 
-The data goes stale in weeks, so the maintenance loop *is* the product. It is
-split by cost and by what each half is good at:
+Nothing refreshes on a schedule. There are two ways to update the data, both
+run when you want them:
 
-| | Nightly, free, deterministic | Weekly, paid, judgement |
+| To | Run | It does |
 |---|---|---|
-| **Runs** | `refresh-data.yml` | `agent-review.yml`, or `/refresh-ratings` locally |
-| **Does** | fetch architectures and machine-readable scores, recompute, verify, open a PR | read leaderboards with no API, pick new models to track, recalibrate speed |
+| Refresh the scores | `/refresh-ratings` | fetches the sources a script can read, then reads the leaderboards that need judgement |
+| Add a model | `/add-model <repo>` | adds the registry entry, then derives its architecture, downloads and scores |
 
-The nightly job opens a pull request rather than committing, because an
-architecture change silently alters every memory figure on the site — Qwen3's
-context moving from 32768 to 40960 changes what fits on a 16GB Mac.
+Both finish with a diff to review, because an architecture change silently
+alters every memory figure on the site.
 
 `CLAUDE.md` is the contract and `docs/ROADMAP.md` carries decisions across
 sessions. Slash commands in `.claude/commands/` are the real documentation for

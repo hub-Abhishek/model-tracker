@@ -49,6 +49,9 @@
     { "id": "apple-m4-max-128gb", "name": "Apple M4 Max (128GB)", "vendor": "apple", "kind": "unified", "memoryGB": 128, "memoryUsableFraction": 0.8, "bandwidthGBs": 546, "tflopsFp16": 34, "releaseYear": 2024 },
 
     { "id": "cpu-ddr5-6000-32gb", "name": "Desktop CPU, DDR5-6000 dual channel (32GB)", "vendor": "generic", "kind": "cpu", "memoryGB": 32, "memoryUsableFraction": 0.8, "bandwidthGBs": 96, "tflopsFp16": 2, "releaseYear": 2023 },
-    { "id": "cpu-ddr4-3200-64gb", "name": "Desktop CPU, DDR4-3200 dual channel (64GB)", "vendor": "generic", "kind": "cpu", "memoryGB": 64, "memoryUsableFraction": 0.8, "bandwidthGBs": 51, "tflopsFp16": 1.5, "releaseYear": 2020 }
+    { "id": "cpu-ddr4-3200-64gb", "name": "Desktop CPU, DDR4-3200 dual channel (64GB)", "vendor": "generic", "kind": "cpu", "memoryGB": 64, "memoryUsableFraction": 0.8, "bandwidthGBs": 51, "tflopsFp16": 1.5, "releaseYear": 2020 },
+
+    { "id": "raspberry-pi-5-8gb", "name": "Raspberry Pi 5 (8GB)", "vendor": "generic", "kind": "cpu", "memoryGB": 8, "memoryUsableFraction": 0.8, "bandwidthGBs": 17, "tflopsFp16": 0.3, "releaseYear": 2023 },
+    { "id": "raspberry-pi-5-16gb", "name": "Raspberry Pi 5 (16GB)", "vendor": "generic", "kind": "cpu", "memoryGB": 16, "memoryUsableFraction": 0.8, "bandwidthGBs": 17, "tflopsFp16": 0.3, "releaseYear": 2025 }
   ]
 }

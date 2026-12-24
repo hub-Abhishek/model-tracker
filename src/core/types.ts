@@ -86,6 +86,25 @@ export interface ModelArch {
    * which is correct for plain Llama/Qwen/Mistral and conservative elsewhere.
    */
   attention?: AttentionLayout;
+  /** `intermediate_size`: width of a dense feed-forward layer. Not used by the fit maths. */
+  ffnSize?: number;
+  /** Expert layout of a mixture-of-experts model. */
+  moe?: { experts: number; active: number; expertSize: number };
+  /**
+   * `tie_word_embeddings`: the output layer reuses the embedding table. Absent
+   * when the config does not say, because the default differs per family.
+   */
+  tiedEmbeddings?: boolean;
+}
+
+/** One quantised build that can really be downloaded, with its real size. */
+export interface Download {
+  quant: string;
+  repo: string;
+  /** Exact bytes, summed over all parts. */
+  bytes: Bytes;
+  /** Number of files the build is split into. Ollama cannot pull more than one. */
+  parts: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -301,6 +320,17 @@ export interface TrackedModel {
   license: LicenseInfo;
   /** Quant ids with a known published build, by engine family. */
   availableQuants: string[];
+  /** GGUF builds found on HuggingFace, one per quant, the maker's own first. */
+  downloads?: Download[];
+  /** A 4-bit MLX conversion, when one with exactly this model's name exists. */
+  mlxRepo?: string;
+  /** Set when the maker ships the weights already quantised (gpt-oss: mxfp4). */
+  nativeQuant?: string;
+  /** The weights need a HuggingFace account that has accepted the licence. */
+  gated?: boolean;
+  /** Hand-picked in the registry. Optional: most models have none. */
+  links?: { label: string; url: string }[];
+  videos?: { title: string; channel: string; url: string; about: string; tab: 'use' | 'build' }[];
   scores: QualityScore[];
   capabilities: {
     toolCalling: boolean;

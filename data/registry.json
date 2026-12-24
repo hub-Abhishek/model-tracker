@@ -33,14 +33,14 @@
     "and global one-for-one (pattern 2) with no key saying so; without this the",
     "ingest conservatively models no sliding window, which overstates its cache.",
     "",
-    "NOT TRACKED, and why \u2014 hybrid architectures:",
+    "NOT TRACKED, and why — hybrid architectures:",
     "  LiquidAI/LFM2-350M, LFM2-1.2B   6 of 16 layers are attention (full_attn_idxs);",
     "                                  the rest are short convolutions with a fixed",
     "                                  conv_L_cache of 3.",
     "  ibm-granite/granite-4.0-h-*     layer_types is {mamba: 28, attention: 4}; only",
     "                                  4 of 32 layers hold a KV cache.",
     "In both, most layers carry a fixed-size state independent of context, which the",
-    "memory model has no way to represent \u2014 it would report 16 and 32 cache-bearing",
+    "memory model has no way to represent — it would report 16 and 32 cache-bearing",
     "layers instead of 6 and 4. src/ingest/arch.ts refuses them rather than guessing.",
     "Adding them needs a third layer category (stateful) in AttentionLayout."
   ],
@@ -278,7 +278,51 @@
         "toolCalling": true,
         "reasoning": true,
         "vision": false
-      }
+      },
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/QwenLM/Qwen3"
+        },
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2505.09388"
+        },
+        {
+          "label": "Docs",
+          "url": "https://qwen.readthedocs.io/en/latest/"
+        }
+      ],
+      "videos": [
+        {
+          "title": "The Only LLM Visualisation You'll Need In 2026 (Qwen3 Architecture)",
+          "channel": "Inductive Bias",
+          "url": "https://www.youtube.com/watch?v=nviSz3p8EVE",
+          "about": "How the architecture works",
+          "tab": "use"
+        },
+        {
+          "title": "Running LLM on Raspberry Pi 5 | Ollama | Qwen3 | CPU | No AI HAT",
+          "channel": "Mayeenul Islam",
+          "url": "https://www.youtube.com/watch?v=qV-nF-7tWUY",
+          "about": "Run it on a Raspberry Pi",
+          "tab": "use"
+        },
+        {
+          "title": "How to Fine-Tune Qwen3 Locally with Unsloth Using LoRA — Step-by-Step Tutorial",
+          "channel": "Advaith Labs",
+          "url": "https://www.youtube.com/watch?v=NJuSw233cio",
+          "about": "Fine-tune it",
+          "tab": "build"
+        },
+        {
+          "title": "LLM from Scratch Tutorial – Code & Train Qwen 3",
+          "channel": "freeCodeCamp.org",
+          "url": "https://www.youtube.com/watch?v=Jaj_SQsF-BI",
+          "about": "Build and train it in code",
+          "tab": "build"
+        }
+      ]
     },
     {
       "id": "qwen3-14b",
@@ -668,7 +712,7 @@
         "reasoning": false,
         "vision": false
       },
-      "_note": "Deliberately not aliased as bare 'Mixtral-8x7B'. Note that this does NOT prevent a match on that string: the display name 'Mixtral 8x7B Instruct' normalises to the same key, because the matcher strips 'instruct' so that sources omitting the suffix still match. RULER's Mixtral row links to the instruct weights, so the match it produces is correct \u2014 but by the name, not by this omission."
+      "_note": "Deliberately not aliased as bare 'Mixtral-8x7B'. Note that this does NOT prevent a match on that string: the display name 'Mixtral 8x7B Instruct' normalises to the same key, because the matcher strips 'instruct' so that sources omitting the suffix still match. RULER's Mixtral row links to the instruct weights, so the match it produces is correct — but by the name, not by this omission."
     },
     {
       "id": "gemma-2-9b",

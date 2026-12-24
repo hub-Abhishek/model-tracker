@@ -45,7 +45,7 @@ This is the core design decision. Respect it.
 
 | | Deterministic script | Agent (you) |
 |---|---|---|
-| **Runs** | nightly in CI, free | on request, or weekly |
+| **Runs** | when an update is asked for, free | on request |
 | **Does** | fetch, parse, compute, diff, verify | judge, interpret, decide |
 | **Examples** | architectures from `config.json`, parameter counts, quant discovery, EvalPlus and Aider scores, the whole verify suite | which new models to track, canonical ids and aliases, what a licence means in practice, reading a leaderboard that has no API, calibrating speed against community reports |
 
@@ -121,6 +121,11 @@ site/                  the deploy root. Static pages; only the fit engine
                        is from the front page, whether anything links to it at
                        all, and the repo layout. Walks the real link graph.
   sitemap.xml          GENERATED. SITE_URL comes from Pages in CI.
+  model.css            styles for model pages; site/model.js is bundled
+scripts/visuals/       the architecture pictures. To replace one, add a file
+                       and change its line in index.ts. Rules are in there.
+src/web/commands.ts    every command and code sample on a model page, one
+                       template per tool. Never write them per model.
 scripts/shell.ts       the shared page shell. All generators use it, so the
                        navigation and head tags cannot drift apart.
 scripts/site-config.ts the site's base URL and repo URL, in one place.

@@ -1,7 +1,6 @@
 # Site redesign
 
-**Status: step 1 of the build order is built** (sidebar, menu, merged Guide).
-The model page and the home page still have their old content. This records what was decided on 2026-12-23, so the build does
+**Status: built, except the home page**, which still has its old content. This records what was decided on 2026-12-23, so the build does
 not have to work it out again.
 
 Mockups are in `docs/mockups/`, one image per page. The files in
@@ -80,31 +79,25 @@ This is needed from the first version, not only for later. Mixture-of-experts
 models need a different feed-forward picture, and models with sliding-window
 attention need a different attention picture.
 
-## Before building
+## Still open
 
-- **Parameter shares need a new field.** `src/core/types.ts` has no
-  feed-forward width (`intermediate_size`), so ingest must read it. Shares must
-  add up to the published parameter count, as they do for Qwen3 8B. If they do
-  not, show no shares.
-- **Commands and code come from templates**, one per tool, filled in per model.
-  Hand-written code for every model would go stale.
-- **Every snippet says whether we have run it.** None in the mockups has been.
-- **Download links need checked sources.** Not every recommended version is
-  published by the model's maker. Ollama's short name for Qwen3 8B gives Q4_K_M,
-  not the Q5_K_M we recommend.
-- **Download sizes should come from the real files.** We compute 5.4 for Qwen3
-  8B at Q5_K_M and label it GB; the file is 5.85 GB. Our formatter divides by
-  1024³, so the label does not match what download pages show.
-- **Raspberry Pi is not in** `data/devices.json`. Its speed shows as not known
-  until it is.
+- **No snippet has been run.** Each says so on the page. Remove the line from a
+  template in `src/web/commands.ts` once that template has been run.
 - **Fine-tuning memory is not calculated.** The page says so.
-- **Videos are picked by hand** and optional. Those in the mockup were confirmed
-  to exist, but nobody has watched them.
+- **Only Qwen3 8B has hand-picked links and videos.** Add them to other models
+  in `data/registry.json` under `links` and `videos`. Nobody has watched the
+  videos.
+- **Many downloads are not published by the model's maker.** The page names who
+  made each one.
+- **Memory is shown in units of 1024³ and downloads in units of 1000³**, both
+  labelled GB. Downloads match what Hugging Face shows; memory matches what a
+  "16GB" machine means.
 
 ## Build order
 
 1. Sidebar, menu and Guide merge. *Built 2026-12-23.*
-2. Model page: place chooser, tabs and commands from templates.
-3. Architecture visuals.
+2. Model page: place chooser, tabs and commands from templates. *Built
+   2026-12-23.*
+3. Architecture visuals. *Built 2026-12-23, four pictures.*
 4. Home page short list. The rules for it are not settled: on a 16GB M4 they
    give only two picks for general chat.

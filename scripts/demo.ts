@@ -1,6 +1,7 @@
 /** Sanity demo: what the fit engine actually says. Not part of the site. */
 import { bestQuantFor, computeFit, formatContext, usabilityBand } from '../src/core/fit.js';
-import { QUANTS, getQuant } from '../src/core/quants.js';
+import { quantsFor } from '../src/core/builds.js';
+import { getQuant } from '../src/core/quants.js';
 import { DEVICES, MODELS, getDevice, getEngine } from '../src/core/data.js';
 import { formatBytes } from '../src/core/memory.js';
 
@@ -20,7 +21,7 @@ function report(deviceId: string, engineId: string, context: number) {
 
   const rows = models
     .map((m) => {
-      const rec = bestQuantFor(m.arch, QUANTS, device, engine, context);
+      const rec = bestQuantFor(m.arch, quantsFor(m), device, engine, context);
       const fit = rec ? rec.fit : computeFit({ arch: m.arch, quant: getQuant('q4_k_m'), device, engine, context });
       return { m, quant: rec?.quant, fit };
     })

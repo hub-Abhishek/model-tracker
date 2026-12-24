@@ -178,8 +178,11 @@ export function formatContext(tokens: number): string {
  * model at F32 is strictly worse than running it at Q5: same answers, a
  * third of the tokens per second. Full-precision quants stay selectable
  * manually; they are simply never *recommended*.
+ *
+ * Between Q8 and the 16-bit formats, with room to spare: sized from real files,
+ * a small model's Q8 comes out well above its nominal 8.5.
  */
-export const RECOMMEND_MAX_BITS = 8.5;
+export const RECOMMEND_MAX_BITS = 12;
 
 /** Best to worst. Quality tier dominates bit count in recommendations. */
 const TIER_PREFERENCE: Quant['qualityTier'][] = [

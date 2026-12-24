@@ -1,6 +1,7 @@
 /** What we predict for a given device, for comparison against a real run. */
 import { MODELS, getDevice, getEngine } from '../src/core/data.js';
-import { QUANTS, getQuant } from '../src/core/quants.js';
+import { quantsFor } from '../src/core/builds.js';
+import { getQuant } from '../src/core/quants.js';
 import { bestQuantFor, computeFit, usabilityBand } from '../src/core/fit.js';
 import { formatBytes } from '../src/core/memory.js';
 
@@ -12,7 +13,7 @@ console.log(`${device.name} · ${device.bandwidthGBs} GB/s · budget ${formatByt
 console.log(`engine decodeEfficiency ${engine.decodeEfficiency}, prefillEfficiency ${engine.prefillEfficiency}\n`);
 console.log('model                     quant     needs    predicted tok/s  feel');
 const rows = MODELS.map((m) => {
-  const rec = bestQuantFor(m.arch, QUANTS, device, engine, ctx);
+  const rec = bestQuantFor(m.arch, quantsFor(m), device, engine, ctx);
   const quant = rec?.quant ?? getQuant('q4_k_m');
   const fit = rec?.fit ?? computeFit({ arch: m.arch, quant, device, engine, context: ctx });
   return { m, quant, fit };

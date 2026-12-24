@@ -150,6 +150,9 @@ of the same chip thermally throttle and are not separately modelled.
 `memoryUsableFraction` is an estimate of OS overhead, and on Apple Silicon it
 approximates a limit the user can actually change (`iogpu.wired_limit_mb`).
 
+The Raspberry Pi 5 uses its maker's 17 GB/s bandwidth figure and the same CPU
+efficiency as a desktop. Nobody has checked that efficiency on a Pi.
+
 ## 8. Multi-GPU is not modelled at all
 
 Single device only. Two 3090s are not a 48GB device: tensor parallelism adds

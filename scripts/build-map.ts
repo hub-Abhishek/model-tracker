@@ -128,6 +128,9 @@ const REPO = [
       ['scripts/guide.ts', "The Guide's sections and reading order, used by the Guide and by the sidebar"],
       ['scripts/build-learn.ts', 'Generates the Guide from content/learn/ and the dataset'],
       ['scripts/build-models.ts', 'Generates a page per model'],
+      ['scripts/visuals/', 'The pictures in the architecture diagram, one file each'],
+      ['src/web/commands.ts', 'Every command and code sample on the model pages, as templates'],
+      ['src/web/model.ts', 'Model pages: where to run it, the tabs, the diagram, copying'],
       ['scripts/build-map.ts', 'Generates this map, the 404 page, sitemap.xml and robots.txt'],
       ['src/web/app.ts', 'The fit engine page'],
       ['src/web/nav.ts', 'Sidebar collapse, the phone menu, and the remembered machine'],
@@ -140,7 +143,7 @@ const REPO = [
     items: [
       ['docs/ROADMAP.md', 'Decisions with their reasons, what shipped, what is pending, open questions'],
       ['docs/LIMITATIONS.md', 'Every place the numbers are knowingly wrong, and by how much'],
-      ['docs/HOSTING.md', 'Deployment, and why maintenance is split in two loops'],
+      ['docs/HOSTING.md', 'Deployment, and how the data is updated'],
       ['CLAUDE.md', 'The contract for the agent that maintains this'],
       ['.claude/commands/', '8 slash commands — the real documentation for each workflow'],
     ],

@@ -93,12 +93,12 @@ tracked models have no ratings, so helping someone choose means naming facts
 | | |
 |---|---|
 | Models tracked | 42 |
-| Devices | 36 |
+| Devices | 38 |
 | Ratings held | 58, across 12 models (8 with independent scores) — **30 of 42 have none** |
 | Effective-context measurements | 7; 5 vendor-reported, 2 independent |
 | Rating sources registered | 11; **3 automated**, 6 need an agent, 1 cannot be automated |
 | Pages published | 58 |
-| Tests | 137, plus `verify` over the whole fit matrix |
+| Tests | 146, plus `verify` over the whole fit matrix |
 | Speed figures | all modelled, **none measured**; below ~1-2B the model does not hold and says so |
 | Smallest model tracked | 268M (Gemma 3 270M, FunctionGemma 270M) |
 
@@ -133,6 +133,12 @@ phones: Find a model, Models, Guide. Its markup comes only from
 page, and `check:links` fails if that copy is stale. It remembers the visitor's
 machine in the browser. Without JavaScript every link is still there.
 
+**Model pages.** Each asks where you want to run the model (your computer, a
+cloud GPU, a Raspberry Pi), then splits into Use it and Build with it. Commands
+come from templates in `src/web/commands.ts`, downloads and their sizes from
+HuggingFace, and the architecture diagram from the config. Its pictures live in
+`scripts/visuals/` and can be replaced one at a time. No snippet has been run.
+
 **The Guide.** Eight hand-written explainers plus two references generated from
 the dataset, in five sections: the basics, what fits, how good is it, build your
 own, reference. `scripts/guide.ts` reads the sections and order from each
@@ -158,8 +164,8 @@ references.
 section, a generated site map, a 404. Canonical and Open Graph tags, automatic
 internal-link checking, shared page shell.
 
-**Maintenance.** `CLAUDE.md`, 9 slash commands, nightly refresh that opens a
-PR, a weekly agent workflow, Pages deploy that gates on the full test suite.
+**Maintenance.** `CLAUDE.md`, 9 slash commands, data refreshed on request with
+`/refresh-ratings` and `/add-model`, Pages deploy that gates on the full test suite.
 
 **Shipped.** Live on GitHub Pages with LICENSE, LICENSE-DATA, CONTRIBUTING, and
 public `/data/` dumps.
@@ -180,9 +186,8 @@ and independently measured rather than vendor-reported.
 
 ### 0. Site redesign *(agreed with the owner, 2026-12-23)*
 
-**Built:** the sidebar and the merged Guide. **Next:** the model page (place
-chooser, tabs, commands from templates), then architecture visuals, then the
-home page short list. Design, mockups and what must be solved first:
+**Built:** the sidebar, the merged Guide, and the model page with its
+architecture visuals, for every model. **Next:** the home page short list. Design, mockups and what must be solved first:
 `docs/SITE-REDESIGN.md`. It replaces the layout that item 1 would have reviewed.
 
 ### 1. Visual review *(owner)*
@@ -310,9 +315,8 @@ the smallest thing in our registry is 1.24B. Three pieces of work, in order:
    available, because it anchors both the general optimism and the small-model
    floor. `ollama run --verbose llama3.2:1b` prints an eval rate; predictions
    to compare against are in the session notes.
-3. **Enable the weekly agent workflow?** Costs money per run and needs
-   `ANTHROPIC_API_KEY` in repository secrets. The nightly refresh is free and
-   independent of it.
+3. **Turn off the weekly agent workflow too?** It is scheduled for Mondays and
+   fails every time, because the repository has no `ANTHROPIC_API_KEY`.
 4. **Should the learning section accept outside contributions?** It is prose,
    so it needs an editorial line if others write it.
 
@@ -322,6 +326,8 @@ the smallest thing in our registry is 1.24B. Three pieces of work, in order:
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-23 | **No scheduled refresh.** Two ways to update: refresh the scores, or add a model. Supersedes the nightly refresh of 2026-12-07 | The owner saw no point in a daily run. Little changes from day to day, and the job had never managed to open its pull request. |
+| 2026-12-23 | **Sizes come from the real files**, and only published builds are recommended | The average bits per weight was wrong where it mattered: gpt-oss 20B is a 12.1GB file, so it does not fit a 16GB M4 as the site had claimed. We also recommended levels nobody had published. |
 | 2026-12-23 | **Training a tiny model lives in the Guide**, not on model pages. Supersedes the staged path of 2026-12-22: the Guide has five named sections and no separate Start here | Content that would be the same for every model belongs in the Guide. Start here and Learn introduced the same path twice. Order still comes from frontmatter. |
 | 2026-12-23 | **Three sections in a collapsible sidebar**: Find a model, Models, Guide; see `docs/SITE-REDESIGN.md` | The top bar mixed a tool, a list, an instruction and a maintenance page, and Start here and Learn introduced the same path twice. |
 | 2026-12-23 | **The model page asks where you want to run it**, then splits into Use it and Build with it | Local, cloud and Raspberry Pi need different figures and code. Most visitors only want to run the model, so fine-tuning and training get their own tab. |

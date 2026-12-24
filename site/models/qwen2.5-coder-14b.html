@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qwen2.5-Coder 14B Instruct</title>
-<meta name="claude:search" content="Hardware requirements and performance estimates for Qwen2.5-Coder 14B Instruct, a 14.8B dense open-weight language model. Shows which GPUs and Apple Silicon machines can run it, at what quantisation, how much memory it needs including KV cache, estimated tokens per second, published benchmark scores with sources, and which tasks it meets the requirements for. Licence apache-2.0.">
+<meta name="claude:search" content="How to run Qwen2.5-Coder 14B Instruct, a 14.8B dense open-weight language model, on your own computer, a cloud GPU or a Raspberry Pi. Commands for Ollama, LM Studio and llama.cpp, which GPUs and Apple Silicon machines can hold it, how much memory it needs, estimated tokens per second, a diagram of its architecture, fine-tuning code, and published benchmark scores with sources. Licence apache-2.0.">
 <link rel="canonical" href="https://hub-abhishek.github.io/model-tracker/models/qwen2.5-coder-14b.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="model-tracker">
 <meta property="og:title" content="Qwen2.5-Coder 14B Instruct">
-<meta property="og:description" content="Will Qwen2.5-Coder 14B Instruct run on your machine? Memory needs, best quantisation and estimated speed across 10 GPUs and Macs, plus published benchmark scores.">
+<meta property="og:description" content="Will Qwen2.5-Coder 14B Instruct run on your machine? How to download and run it, the memory it needs, estimated speed, how it is built, and published scores.">
 <meta property="og:url" content="https://hub-abhishek.github.io/model-tracker/models/qwen2.5-coder-14b.html">
 <meta name="twitter:card" content="summary">
-<meta name="description" content="Will Qwen2.5-Coder 14B Instruct run on your machine? Memory needs, best quantisation and estimated speed across 10 GPUs and Macs, plus published benchmark scores.">
+<meta name="description" content="Will Qwen2.5-Coder 14B Instruct run on your machine? How to download and run it, the memory it needs, estimated speed, how it is built, and published scores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../learn.css">
 <link rel="stylesheet" href="../shell.css">
 <script>(function(c){c.add('js');try{if(localStorage.getItem('model-tracker:sidebar')==='collapsed')c.add('nav-collapsed')}catch(e){}})(document.documentElement.classList)</script>
-
+<link rel="stylesheet" href="../model.css">
 </head>
 <body>
 <!-- nav:start -->
@@ -50,142 +50,172 @@
 <div class="wrap wide">
 <main id="main" tabindex="-1">
 <article>
-<p class="eyebrow">Model</p>
+<p class="crumb"><a href="./index.html">All models</a> / Qwen2.5-Coder 14B Instruct</p>
 <h1>Qwen2.5-Coder 14B Instruct</h1>
-<p class="lede">14.8B parameters, dense. Advertises 32k context. Licensed apache-2.0.</p>
-<dl class="tiles"><div class="tile"><dt>Parameters</dt><dd>14.8B</dd><div class="sub">dense</div></div><div class="tile"><dt>Context (config)</dt><dd>32k</dd><div class="sub">max_position_embeddings</div></div><div class="tile"><dt>Context (measured)</dt><dd>not measured</dd><div class="sub">no source has tested this model</div></div><div class="tile"><dt>Q4_K_M weights</dt><dd>8.3 GB</dd><div class="sub">before any KV cache</div></div><div class="tile"><dt>Attention</dt><dd>48 global</dd><div class="sub">8 of 40 heads cached (GQA)</div></div><div class="tile"><dt>Licence</dt><dd>apache-2.0</dd><div class="sub">commercial use, no conditions</div></div></dl>
+<p class="lede">14.8B parameters. Tool use. Licence: apache-2.0, commercial use allowed. Released November 2024.</p>
+<nav class="links" aria-label="Elsewhere">
+<a href="https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct">Hugging Face</a>
+<a href="https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct-GGUF">Download files</a>
+</nav>
 
-<h2>Will it run?</h2>
-<table class="map">
-<thead><tr>
-  <th>Device</th><th>Best quant</th><th>Needs</th><th>Fit</th>
-  <th class="n">Tok/s</th><th>Feel</th><th class="n">Max context</th>
-</tr></thead>
-<tbody><tr>
-  <td>Apple M1 (8GB)</td>
-  <td><span class="muted">none fits</span></td>
-  <td>10.4 GB</td>
-  <td><span class="v v-wont-run">Will not run</span></td>
-  <td class="n">—</td>
-  <td class="muted"></td>
-  <td class="n">—</td>
-</tr>
-<tr>
-  <td>Apple M4 (16GB)</td>
-  <td>IQ4_XS</td>
-  <td>9.4 GB</td>
-  <td><span class="v v-comfortable">Comfortable</span></td>
-  <td class="n">9</td>
-  <td class="muted">sluggish</td>
-  <td class="n">17k</td>
-</tr>
-<tr>
-  <td>Apple M4 Pro (48GB)</td>
-  <td>Q5_K_M</td>
-  <td>11.8 GB</td>
-  <td><span class="v v-comfortable">Comfortable</span></td>
-  <td class="n">16</td>
-  <td class="muted">usable</td>
-  <td class="n">32k</td>
-</tr>
-<tr>
-  <td>Apple M4 Max (128GB)</td>
-  <td>Q5_K_M</td>
-  <td>11.8 GB</td>
-  <td><span class="v v-comfortable">Comfortable</span></td>
-  <td class="n">32</td>
-  <td class="muted">interactive</td>
-  <td class="n">32k</td>
-</tr>
-<tr>
-  <td>RTX 3060 12GB</td>
-  <td>IQ4_XS</td>
-  <td>9.4 GB</td>
-  <td><span class="v v-comfortable">Comfortable</span></td>
-  <td class="n">29</td>
-  <td class="muted">usable</td>
-  <td class="n">15k</td>
-</tr>
-<tr>
-  <td>RTX 4060 Ti 16GB</td>
-  <td>Q5_K_M</td>
-  <td>11.9 GB</td>
-  <td><span class="v v-comfortable">Comfortable</span></td>
-  <td class="n">18</td>
-  <td class="muted">usable</td>
-  <td class="n">21k</td>
-</tr>
-<tr>
-  <td>RTX 3090 24GB</td>
-  <td>Q5_K_M</td>
-  <td>11.9 GB</td>
-  <td><span class="v v-comfortable">Comfortable</span></td>
-  <td class="n">58</td>
-  <td class="muted">interactive</td>
-  <td class="n">32k</td>
-</tr>
-<tr>
-  <td>RTX 4090 24GB</td>
-  <td>Q5_K_M</td>
-  <td>11.9 GB</td>
-  <td><span class="v v-comfortable">Comfortable</span></td>
-  <td class="n">63</td>
-  <td class="muted">instant</td>
-  <td class="n">32k</td>
-</tr>
-<tr>
-  <td>RTX 5090 32GB</td>
-  <td>Q5_K_M</td>
-  <td>11.9 GB</td>
-  <td><span class="v v-comfortable">Comfortable</span></td>
-  <td class="n">111</td>
-  <td class="muted">instant</td>
-  <td class="n">32k</td>
-</tr>
-<tr>
-  <td>Desktop CPU, DDR5-6000 dual channel (32GB)</td>
-  <td>Q5_K_M</td>
-  <td>11.7 GB</td>
-  <td><span class="v v-comfortable">Comfortable</span></td>
-  <td class="n">4</td>
-  <td class="muted">painful</td>
-  <td class="n">32k</td>
-</tr></tbody>
-</table>
-<p class="note">At 8k context, f16 KV cache, llama.cpp. &ldquo;Best quant&rdquo;
-is the cheapest option in the highest quality tier that fits. Speed is modelled from device
-bandwidth, not measured, and runs optimistic on large GPUs. A row marked
-<span class="badge warn">unvalidated</span> is past the range the model holds for: decode is
-treated as bandwidth-bound, which stops being true for very small models, where per-token
-overhead takes over and is not modelled.</p>
-
-<h2>Memory</h2>
-<div class="two-col">
-<div>
-<h3>Weights by quantisation</h3>
-<table class="map"><thead><tr><th>Quant</th><th class="n">Size</th><th>Quality</th></tr></thead>
-<tbody><tr><td>Q8_0</td><td class="n">14.6 GB</td><td class="muted">near-lossless</td></tr><tr><td>Q6_K</td><td class="n">11.3 GB</td><td class="muted">near-lossless</td></tr><tr><td>Q5_K_M</td><td class="n">9.7 GB</td><td class="muted">near-lossless</td></tr><tr><td>Q4_K_M</td><td class="n">8.3 GB</td><td class="muted">good</td></tr><tr><td>IQ4_XS</td><td class="n">7.3 GB</td><td class="muted">good</td></tr><tr><td>Q3_K_M</td><td class="n">6.7 GB</td><td class="muted">degraded</td></tr></tbody></table>
+<section class="js-only" aria-labelledby="where-h">
+<h2 id="where-h">Where do you want to run it?</h2>
+<p class="muted-p">Your choice changes the instructions in both tabs.</p>
+<div class="places" role="group" aria-labelledby="where-h">
+<button type="button" data-place-button="computer" aria-pressed="true"><strong>My computer</strong><span id="computer-sub">Apple M4 (16GB): fits comfortably</span></button>
+<button type="button" data-place-button="cloud" aria-pressed="false"><strong>Cloud GPU</strong><span>Rent a card with 48 GB and run the full model.</span></button>
+<button type="button" data-place-button="pi" aria-pressed="false"><strong>Raspberry Pi</strong><span>It fits a 16GB Pi 5, but slowly.</span></button>
 </div>
-<div>
-<h3>KV cache by context</h3>
-<table class="map"><thead><tr><th>Context</th><th class="n">f16</th><th class="n">q8_0</th></tr></thead>
+</section>
+
+<div class="tabs js-only" role="tablist" aria-label="About this model">
+<button type="button" role="tab" id="tab-use" aria-controls="use" aria-selected="true">Use it</button>
+<button type="button" role="tab" id="tab-build" aria-controls="build" aria-selected="false">Build with it</button>
+</div>
+
+<div role="tabpanel" id="use" aria-labelledby="tab-use" class="panel">
+<section id="run">
+<div data-place="computer"><h2>Run it on your computer</h2>
+<div class="machine-field js-only"><label for="machine">Your machine</label>
+<select id="machine" data-example="apple-m4-16gb"><option value="">Example: Apple M4 (16GB)</option><optgroup label="Apple Silicon"><option value="apple-m1-8gb">Apple M1 (8GB)</option><option value="apple-m1-16gb">Apple M1 (16GB)</option><option value="apple-m1-pro-16gb">Apple M1 Pro (16GB)</option><option value="apple-m1-max-32gb">Apple M1 Max (32GB)</option><option value="apple-m2-8gb">Apple M2 (8GB)</option><option value="apple-m2-16gb">Apple M2 (16GB)</option><option value="apple-m2-max-64gb">Apple M2 Max (64GB)</option><option value="apple-m2-ultra-128gb">Apple M2 Ultra (128GB)</option><option value="apple-m3-8gb">Apple M3 (8GB)</option><option value="apple-m3-pro-18gb">Apple M3 Pro (18GB)</option><option value="apple-m3-max-48gb">Apple M3 Max (48GB)</option><option value="apple-m3-ultra-256gb">Apple M3 Ultra (256GB)</option><option value="apple-m4-16gb">Apple M4 (16GB)</option><option value="apple-m4-24gb">Apple M4 (24GB)</option><option value="apple-m4-pro-24gb">Apple M4 Pro (24GB)</option><option value="apple-m4-pro-48gb">Apple M4 Pro (48GB)</option><option value="apple-m4-max-64gb">Apple M4 Max (64GB)</option><option value="apple-m4-max-128gb">Apple M4 Max (128GB)</option></optgroup><optgroup label="NVIDIA"><option value="rtx-3060-12gb">RTX 3060 12GB</option><option value="rtx-3070-8gb">RTX 3070 8GB</option><option value="rtx-3080-10gb">RTX 3080 10GB</option><option value="rtx-3090-24gb">RTX 3090 24GB</option><option value="rtx-4060-8gb">RTX 4060 8GB</option><option value="rtx-4060-ti-16gb">RTX 4060 Ti 16GB</option><option value="rtx-4070-12gb">RTX 4070 12GB</option><option value="rtx-4080-16gb">RTX 4080 16GB</option><option value="rtx-4090-24gb">RTX 4090 24GB</option><option value="rtx-5060-ti-16gb">RTX 5060 Ti 16GB</option><option value="rtx-5070-ti-16gb">RTX 5070 Ti 16GB</option><option value="rtx-5080-16gb">RTX 5080 16GB</option><option value="rtx-5090-32gb">RTX 5090 32GB</option><option value="rtx-a6000-48gb">RTX A6000 48GB</option></optgroup><optgroup label="AMD"><option value="rx-7900-xtx-24gb">Radeon RX 7900 XTX 24GB</option><option value="ryzen-ai-max-395-128gb">Ryzen AI Max+ 395 (128GB)</option></optgroup><optgroup label="Other"><option value="cpu-ddr5-6000-32gb">Desktop CPU, DDR5-6000 dual channel (32GB)</option><option value="cpu-ddr4-3200-64gb">Desktop CPU, DDR4-3200 dual channel (64GB)</option><option value="raspberry-pi-5-8gb">Raspberry Pi 5 (8GB)</option><option value="raspberry-pi-5-16gb">Raspberry Pi 5 (16GB)</option></optgroup></select></div>
+<div id="run-computer" aria-live="polite"><h3 class="fit fit-comfortable">Apple M4 (16GB): fits comfortably</h3>
+<dl class="stats"><div class="stat"><dt>Memory needed</dt><dd>9.6 GB</dd><dd class="stat-sub">of 11.5 GB usable</dd></div><div class="stat"><dt>Speed</dt><dd>About 9</dd><dd class="stat-sub">tokens a second, estimated</dd></div><div class="stat"><dt>Download</dt><dd>8.1 GB</dd><dd class="stat-sub">version IQ4_XS</dd></div></dl>
+<p>These figures are for 8k of context. Up to about 16k fits in memory.</p>
+<div class="snippets"><div class="seg" role="group" aria-label="Tool"><button type="button" data-tool="0" aria-pressed="true">Ollama</button><button type="button" data-tool="1" aria-pressed="false">LM Studio</button><button type="button" data-tool="2" aria-pressed="false">llama.cpp</button><button type="button" data-tool="3" aria-pressed="false">Python</button></div>
+<div class="snip on" data-snip="0">
+<div class="code"><div class="code-head"><span><span class="snip-name">Ollama: </span>Terminal</span><button type="button" class="copy">Copy</button></div>
+<pre tabindex="0"><code>ollama run hf.co/bartowski/Qwen2.5-Coder-14B-Instruct-GGUF:IQ4_XS</code></pre></div>
+<p class="note">Install Ollama first. Based on the official docs. We have not run it ourselves yet.</p></div>
+<div class="snip" data-snip="1">
+<div class="code"><div class="code-head"><span><span class="snip-name">LM Studio: </span>Search for this inside LM Studio</span><button type="button" class="copy">Copy</button></div>
+<pre tabindex="0"><code>bartowski/Qwen2.5-Coder-14B-Instruct-GGUF</code></pre></div>
+<p class="note">Then choose the IQ4_XS version to download. Based on the official docs. We have not run it ourselves yet.</p></div>
+<div class="snip" data-snip="2">
+<div class="code"><div class="code-head"><span><span class="snip-name">llama.cpp: </span>Terminal</span><button type="button" class="copy">Copy</button></div>
+<pre tabindex="0"><code># Chat in the terminal
+llama cli -hf bartowski/Qwen2.5-Coder-14B-Instruct-GGUF:IQ4_XS
+
+# Or start a server that other apps can use
+llama serve -hf bartowski/Qwen2.5-Coder-14B-Instruct-GGUF:IQ4_XS</code></pre></div>
+<p class="note">Install llama.cpp first. Based on the official docs. We have not run it ourselves yet.</p></div>
+<div class="snip" data-snip="3">
+<div class="code"><div class="code-head"><span><span class="snip-name">Python: </span>Python, with MLX</span><button type="button" class="copy">Copy</button></div>
+<pre tabindex="0"><code># pip install mlx-lm
+from mlx_lm import load, generate
+
+model, tokenizer = load(&quot;mlx-community/Qwen2.5-Coder-14B-Instruct-4bit&quot;)
+
+messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Explain what a KV cache is in two sentences.&quot;}]
+prompt = tokenizer.apply_chat_template(messages, add_generation_prompt=True)
+
+print(generate(model, tokenizer, prompt=prompt, max_tokens=1024))</code></pre></div>
+<p class="note">MLX is made for Apple chips. This is a 4-bit version, so its memory and speed differ from the figures above. Based on the official docs. We have not run it ourselves yet.</p></div></div></div></div>
+<div data-place="cloud"><h2>Run it on a cloud GPU</h2>
+<dl class="stats"><div class="stat"><dt>Memory needed</dt><dd>30.3 GB</dd><dd class="stat-sub">full precision, 8k context</dd></div><div class="stat"><dt>Card to rent</dt><dd>48 GB</dd><dd class="stat-sub">such as an RTX A6000</dd></div><div class="stat"><dt>Speed</dt><dd>About 21</dd><dd class="stat-sub">tokens a second on that card, estimated</dd></div></dl>
+<p>Any provider that rents the card will do. Open a terminal on the rented machine and start the server below. Shut the machine down when you finish, or you keep paying.</p>
+<div class="snippets"><div class="seg" role="group" aria-label="Tool"><button type="button" data-tool="0" aria-pressed="true">vLLM server</button><button type="button" data-tool="1" aria-pressed="false">Python</button></div>
+<div class="snip on" data-snip="0">
+<div class="code"><div class="code-head"><span><span class="snip-name">vLLM server: </span>Terminal on the rented machine</span><button type="button" class="copy">Copy</button></div>
+<pre tabindex="0"><code>pip install vllm
+
+vllm serve Qwen/Qwen2.5-Coder-14B-Instruct --max-model-len 8192</code></pre></div>
+<p class="note">Other apps can then call it like the OpenAI API. Keep the port private or add a key. Based on the official docs. We have not run it ourselves yet.</p></div>
+<div class="snip" data-snip="1">
+<div class="code"><div class="code-head"><span><span class="snip-name">Python: </span>Python, with Transformers</span><button type="button" class="copy">Copy</button></div>
+<pre tabindex="0"><code># pip install transformers accelerate
+from transformers import pipeline
+
+chat = pipeline(&quot;text-generation&quot;, model=&quot;Qwen/Qwen2.5-Coder-14B-Instruct&quot;, dtype=&quot;auto&quot;, device_map=&quot;auto&quot;)
+
+messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Explain what a KV cache is in two sentences.&quot;}]
+print(chat(messages, max_new_tokens=1024)[0][&quot;generated_text&quot;][-1][&quot;content&quot;])</code></pre></div>
+<p class="note">Based on the official docs. We have not run it ourselves yet.</p></div></div></div>
+<div data-place="pi"><h2>Run it on a Raspberry Pi</h2>
+<dl class="stats"><div class="stat"><dt>Memory needed</dt><dd>11.7 GB</dd><dd class="stat-sub">of 12.8 GB usable on a 16GB Pi 5</dd></div><div class="stat"><dt>Speed</dt><dd>About 1</dd><dd class="stat-sub">tokens a second, estimated</dd></div><div class="stat"><dt>Download</dt><dd>10.5 GB</dd><dd class="stat-sub">version Q5_K_M</dd></div></dl>
+<p>An 8GB Pi 5 cannot hold it.</p>
+<p><a href="../index.html#device">Find a model that suits a Pi</a> by choosing it as your machine.</p>
+<div class="snippets"><div class="seg" role="group" aria-label="Tool"><button type="button" data-tool="0" aria-pressed="true">Ollama</button><button type="button" data-tool="1" aria-pressed="false">llama.cpp</button></div>
+<div class="snip on" data-snip="0">
+<div class="code"><div class="code-head"><span><span class="snip-name">Ollama: </span>Terminal</span><button type="button" class="copy">Copy</button></div>
+<pre tabindex="0"><code>ollama run hf.co/Qwen/Qwen2.5-Coder-14B-Instruct-GGUF:Q5_K_M</code></pre></div>
+<p class="note">Install Ollama first. Based on the official docs. We have not run it ourselves yet.</p></div>
+<div class="snip" data-snip="1">
+<div class="code"><div class="code-head"><span><span class="snip-name">llama.cpp: </span>Terminal</span><button type="button" class="copy">Copy</button></div>
+<pre tabindex="0"><code># Chat in the terminal
+llama cli -hf Qwen/Qwen2.5-Coder-14B-Instruct-GGUF:Q5_K_M
+
+# Or start a server that other apps can use
+llama serve -hf Qwen/Qwen2.5-Coder-14B-Instruct-GGUF:Q5_K_M</code></pre></div>
+<p class="note">Install llama.cpp first. Based on the official docs. We have not run it ourselves yet.</p></div></div></div>
+</section>
+
+<section id="how-good"><h2>How good is it?</h2>
+
+<p class="empty-state"><strong>No published scores yet.</strong> No source in our registry has tested this model. That means unrated, not poor — see the benchmark guide for why coverage of small open models is thin.</p>
+<p><a href="../learn/reading-a-benchmark-score.html">How to read a benchmark score</a></p></section>
+
+<section id="how-its-built"><h2>How it's built</h2>
+<p class="muted-p js-only">Select a part to see what it does. Drawn from the model's own config file.</p>
+<div class="arch">
+<div class="stack">
+<p>Your text, split into tokens</p><i class="arrow" aria-hidden="true"></i>
+<button type="button" class="part" data-part-button="embedding" aria-pressed="false"><strong>Embedding</strong><span>Turns each token into 5,120 numbers</span></button><i class="arrow" aria-hidden="true"></i>
+<div class="layer"><p><span>One layer</span><strong>× 48</strong></p>
+<button type="button" class="part" data-part-button="attention" aria-pressed="false"><strong>Attention</strong><span>Looks back at earlier tokens</span></button><i class="arrow" aria-hidden="true"></i>
+<button type="button" class="part" data-part-button="feedforward" aria-pressed="false"><strong>Feed-forward</strong><span>Works on each token by itself</span></button></div><i class="arrow" aria-hidden="true"></i>
+<button type="button" class="part" data-part-button="output" aria-pressed="false"><strong>Output</strong><span>Scores all 152,064 possible next tokens</span></button><i class="arrow" aria-hidden="true"></i>
+<p>The next token</p>
+</div>
+<div><div class="part-panels" aria-live="polite"><section class="part-panel" data-part="embedding">
+<h3>Embedding</h3>
+<p>A lookup table with one row for each of the 152,064 tokens the model knows. Each row holds 5,120 numbers, which is how the model represents that token from here on.</p>
+
+<p><a href="../learn/what-is-a-local-model.html">What running a model locally means</a></p>
+</section>
+<section class="part-panel" data-part="attention">
+<h3>Attention</h3>
+<p>This is how the model uses context. Each new token looks back at earlier ones to decide what matters. What it stores for this is the KV cache, which is why long chats need more memory. Here 5 query heads share each stored set, so the cache is 5 times smaller than it would be without sharing.</p>
+<div class="vis vis-heads"><div role="img" aria-label="40 query heads sharing 8 key and value heads, 5 to each" style="--cols:8"><div class="vis-group"><div><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></div><i class="kv"></i></div><div class="vis-group"><div><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></div><i class="kv"></i></div><div class="vis-group"><div><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></div><i class="kv"></i></div><div class="vis-group"><div><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></div><i class="kv"></i></div><div class="vis-group"><div><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></div><i class="kv"></i></div><div class="vis-group"><div><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></div><i class="kv"></i></div><div class="vis-group"><div><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></div><i class="kv"></i></div><div class="vis-group"><div><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i></div><i class="kv"></i></div></div>
+<p class="vis-key"><span><i class="q"></i>40 query heads</span><span><i class="kv"></i>8 stored key and value heads</span></p></div>
+<p><a href="../learn/context-costs-memory.html">Why context length costs memory</a></p>
+</section>
+<section class="part-panel" data-part="feedforward">
+<h3>Feed-forward</h3>
+<p>Each token is widened from 5,120 numbers to 13,824, processed, then narrowed again, with no reference to its neighbours.</p>
+<div class="vis vis-widen" role="img" aria-label="5,120 numbers widened to 13,824 and narrowed back">
+<div><i class="q2" style="width:37.0%"></i><span>5,120 numbers in</span></div><div><i class="q" style="width:100%"></i><span>13,824 while working</span></div><div><i class="q2" style="width:37.0%"></i><span>5,120 numbers out</span></div></div>
+<p><a href="../learn/quantisation.html">How quantisation shrinks a model</a></p>
+</section>
+<section class="part-panel" data-part="output">
+<h3>Output</h3>
+<p>Compares the final 5,120 numbers with every token in the vocabulary and gives each a score. One of the highest is picked and added to the text, and the whole process starts again.</p>
+
+<p><a href="../learn/what-is-a-local-model.html">What running a model locally means</a></p>
+</section></div>
+<h3 class="shares-h">Where the 14.8 billion parameters are</h3>
+<dl class="shares"><div data-share="feedforward"><dt>Feed-forward</dt><dd><i style="width:69.0%"></i></dd><dd>69.0%</dd></div><div data-share="attention"><dt>Attention</dt><dd><i style="width:20.4%"></i></dd><dd>20.4%</dd></div><div data-share="embedding"><dt>Embedding</dt><dd><i style="width:5.3%"></i></dd><dd>5.3%</dd></div><div data-share="output"><dt>Output</dt><dd><i style="width:5.3%"></i></dd><dd>5.3%</dd></div></dl></div>
+</div></section>
+
+<section id="versions"><h2>Versions and machines</h2>
+<div class="table-box"><table class="map"><caption>Downloads</caption>
+<thead><tr><th>Version</th><th class="n">Download</th><th>Quality</th><th>Made by</th></tr></thead>
+<tbody><tr><td><a href="https://huggingface.co/bartowski/Qwen2.5-Coder-14B-Instruct-GGUF">F16</a></td><td class="n">29.5 GB</td><td>lossless</td><td class="muted">bartowski</td></tr><tr><td><a href="https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct-GGUF">Q8_0</a></td><td class="n">15.7 GB</td><td>near-lossless</td><td class="muted">Qwen</td></tr><tr><td><a href="https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct-GGUF">Q6_K</a></td><td class="n">12.1 GB</td><td>near-lossless</td><td class="muted">Qwen</td></tr><tr><td><a href="https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct-GGUF">Q5_K_M</a></td><td class="n">10.5 GB</td><td>near-lossless</td><td class="muted">Qwen</td></tr><tr><td><a href="https://huggingface.co/bartowski/Qwen2.5-Coder-14B-Instruct-GGUF">Q5_K_S</a></td><td class="n">10.3 GB</td><td>good</td><td class="muted">bartowski</td></tr><tr><td><a href="https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct-GGUF">Q4_K_M</a></td><td class="n">9.0 GB</td><td>good</td><td class="muted">Qwen</td></tr><tr><td><a href="https://huggingface.co/bartowski/Qwen2.5-Coder-14B-Instruct-GGUF">Q4_K_S</a></td><td class="n">8.6 GB</td><td>good</td><td class="muted">bartowski</td></tr><tr><td><a href="https://huggingface.co/bartowski/Qwen2.5-Coder-14B-Instruct-GGUF">IQ4_XS</a></td><td class="n">8.1 GB</td><td>good</td><td class="muted">bartowski</td></tr><tr><td><a href="https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct-GGUF">Q3_K_M</a></td><td class="n">7.3 GB</td><td>degraded</td><td class="muted">Qwen</td></tr><tr><td><a href="https://huggingface.co/bartowski/Qwen2.5-Coder-14B-Instruct-GGUF">Q3_K_S</a></td><td class="n">6.7 GB</td><td>degraded</td><td class="muted">bartowski</td></tr></tbody></table></div>
+<p class="note">Real file sizes, read from Hugging Face. &ldquo;Made by&rdquo; is who published the file, which is often not the model's own maker.</p>
+<details><summary>How it does on all 38 machines we track</summary>
+<div class="table-box"><table class="map">
+<thead><tr><th>Machine</th><th>Version</th><th class="n">Needs</th><th class="n">Tokens a second</th></tr></thead>
+<tbody><tr><td>RTX 3060 12GB</td><td>IQ4_XS</td><td class="n">9.7 GB</td><td class="n">28</td></tr><tr><td>RTX 3070 8GB</td><td><span class="muted">none fits</span></td><td class="n">8.3 GB</td><td class="n">—</td></tr><tr><td>RTX 3080 10GB</td><td>Q3_K_S</td><td class="n">8.3 GB</td><td class="n">69</td></tr><tr><td>RTX 3090 24GB</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">58</td></tr><tr><td>RTX 4060 8GB</td><td><span class="muted">none fits</span></td><td class="n">8.3 GB</td><td class="n">—</td></tr><tr><td>RTX 4060 Ti 16GB</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">18</td></tr><tr><td>RTX 4070 12GB</td><td>IQ4_XS</td><td class="n">9.7 GB</td><td class="n">39</td></tr><tr><td>RTX 4080 16GB</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">44</td></tr><tr><td>RTX 4090 24GB</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">62</td></tr><tr><td>RTX 5060 Ti 16GB</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">28</td></tr><tr><td>RTX 5070 Ti 16GB</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">55</td></tr><tr><td>RTX 5080 16GB</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">59</td></tr><tr><td>RTX 5090 32GB</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">111</td></tr><tr><td>RTX A6000 48GB</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">48</td></tr><tr><td>Radeon RX 7900 XTX 24GB</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">59</td></tr><tr><td>Ryzen AI Max+ 395 (128GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">16</td></tr><tr><td>Apple M1 (8GB)</td><td><span class="muted">none fits</span></td><td class="n">8.3 GB</td><td class="n">—</td></tr><tr><td>Apple M1 (16GB)</td><td>IQ4_XS</td><td class="n">9.6 GB</td><td class="n">5</td></tr><tr><td>Apple M1 Pro (16GB)</td><td>IQ4_XS</td><td class="n">9.6 GB</td><td class="n">14</td></tr><tr><td>Apple M1 Max (32GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">23</td></tr><tr><td>Apple M2 (8GB)</td><td><span class="muted">none fits</span></td><td class="n">8.3 GB</td><td class="n">—</td></tr><tr><td>Apple M2 (16GB)</td><td>IQ4_XS</td><td class="n">9.6 GB</td><td class="n">7</td></tr><tr><td>Apple M2 Max (64GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">23</td></tr><tr><td>Apple M2 Ultra (128GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">46</td></tr><tr><td>Apple M3 (8GB)</td><td><span class="muted">none fits</span></td><td class="n">8.3 GB</td><td class="n">—</td></tr><tr><td>Apple M3 Pro (18GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">9</td></tr><tr><td>Apple M3 Max (48GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">23</td></tr><tr><td>Apple M3 Ultra (256GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">47</td></tr><tr><td>Apple M4 (16GB)</td><td>IQ4_XS</td><td class="n">9.6 GB</td><td class="n">9</td></tr><tr><td>Apple M4 (24GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">7</td></tr><tr><td>Apple M4 Pro (24GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">16</td></tr><tr><td>Apple M4 Pro (48GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">16</td></tr><tr><td>Apple M4 Max (64GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">24</td></tr><tr><td>Apple M4 Max (128GB)</td><td>Q5_K_M</td><td class="n">11.9 GB</td><td class="n">32</td></tr><tr><td>Desktop CPU, DDR5-6000 dual channel (32GB)</td><td>Q5_K_M</td><td class="n">11.7 GB</td><td class="n">4</td></tr><tr><td>Desktop CPU, DDR4-3200 dual channel (64GB)</td><td>Q5_K_M</td><td class="n">11.7 GB</td><td class="n">2</td></tr><tr><td>Raspberry Pi 5 (8GB)</td><td><span class="muted">none fits</span></td><td class="n">8.1 GB</td><td class="n">—</td></tr><tr><td>Raspberry Pi 5 (16GB)</td><td>Q5_K_M</td><td class="n">11.7 GB</td><td class="n">1</td></tr></tbody></table></div>
+<p class="note">At 8k context, using llama.cpp. Speeds are estimates from each machine's memory bandwidth, not measurements, and run optimistic on large cards.</p></details>
+<details><summary>Memory for longer conversations</summary><div class="table-box"><table class="map"><thead><tr><th>Context</th><th class="n">Normal (f16)</th><th class="n">Squeezed (q8_0)</th></tr></thead>
 <tbody><tr><td>2k</td>
 <td class="n">384 MB</td>
 <td class="n">192 MB</td></tr><tr><td>8k</td>
 <td class="n">1.5 GB</td>
 <td class="n">768 MB</td></tr><tr><td>32k</td>
 <td class="n">6.0 GB</td>
-<td class="n">3.0 GB</td></tr></tbody></table>
-<p class="note">Add the cache to the weights. Quantising the cache to q8_0 roughly halves it
-at little quality cost, and is usually the cheapest way to make a long context fit.</p>
-</div>
-</div>
-
-<h2>Published scores</h2>
-<p class="empty-state"><strong>No published scores yet.</strong> No source in our registry has tested this model. That means unrated, not poor — see the benchmark guide for why coverage of small open models is thin.</p>
-
-<h2>Suitable tasks</h2>
-<table class="map">
+<td class="n">3.0 GB</td></tr></tbody></table></div>
+<p class="note">This is the KV cache, which comes on top of the model itself. <a href="../learn/context-costs-memory.html">Why context length costs memory</a></p></details>
+<details><summary>Which jobs it can do</summary><table class="map">
 <thead><tr><th>Task</th><th>On an RTX 4090</th><th>Reason</th></tr></thead>
 <tbody><tr>
   <td><a href="../learn/tasks.html#coding-agent">Coding agent</a></td>
@@ -239,10 +269,8 @@ at little quality cost, and is usually the cheapest way to make a long context f
 </tr></tbody></table>
 <p class="note">Hard requirements only — tool calling, image input, context the model
 supports and the card can hold, and a latency floor. Meeting them is not a judgement
-about quality, which mostly has not been measured.</p>
-
-<h2>Details</h2>
-<table class="map"><tbody>
+about quality, which mostly has not been measured.</p></details>
+<details><summary>Technical details</summary><table class="map"><tbody>
 <tr><td>Family</td><td>qwen2.5-coder</td></tr>
 <tr><td>HuggingFace</td><td><a href="https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct">Qwen/Qwen2.5-Coder-14B-Instruct</a></td></tr>
 <tr><td>Released</td><td>2024-11-06</td></tr>
@@ -250,12 +278,62 @@ about quality, which mostly has not been measured.</p>
 <tr><td>Hidden size</td><td>5120</td></tr>
 <tr><td>Attention heads</td><td>40 (8 KV, head dim 128)</td></tr>
 <tr><td>Vocabulary</td><td>152,064</td></tr>
-<tr><td>Capabilities</td><td>tool calling</td></tr>
-<tr><td>Quantisations seen</td><td><code>f16</code> <code>iq4_xs</code> <code>q2_k</code> <code>q3_k_m</code> <code>q3_k_s</code> <code>q4_k_m</code> <code>q4_k_s</code> <code>q5_k_m</code> <code>q5_k_s</code> <code>q6_k</code> <code>q8_0</code> <code>mlx-4bit</code> <code>mlx-8bit</code></td></tr>
+<tr><td>Capabilities</td><td>tool use</td></tr>
+<tr><td>Versions seen</td><td><code>f16</code> <code>iq4_xs</code> <code>q2_k</code> <code>q3_k_m</code> <code>q3_k_s</code> <code>q4_k_m</code> <code>q4_k_s</code> <code>q5_k_m</code> <code>q5_k_s</code> <code>q6_k</code> <code>q8_0</code> <code>mlx-4bit</code> <code>mlx-8bit</code></td></tr>
 <tr><td>Licence</td><td>apache-2.0</td></tr>
 <tr><td>Also known as</td><td class="muted">Qwen2.5-Coder-14B-Instruct</td></tr>
-<tr><td>Data refreshed</td><td>2026-12-23</td></tr>
-</tbody></table>
+<tr><td>Data refreshed</td><td>2026-12-24</td></tr>
+</tbody></table></details></section>
+
+</div>
+
+<div role="tabpanel" id="build" aria-labelledby="tab-build" class="panel">
+<section id="fine-tune"><h2>Fine-tune it</h2>
+<p>Teach it your own examples. This trains a small add-on, called a LoRA, instead of changing the whole model.</p>
+<div data-place="computer" id="tune-computer" aria-live="polite"><p>We do not calculate the memory this needs yet, so Apple M4 (16GB) may not be enough.</p><div class="snippets">
+<div class="snip on" data-snip="0">
+<div class="code"><div class="code-head"><span>Terminal, with MLX</span><button type="button" class="copy">Copy</button></div>
+<pre tabindex="0"><code>pip install &quot;mlx-lm[train]&quot;
+
+# data/train.jsonl and data/valid.jsonl have one example per line:
+# {&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;...&quot;}, {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;...&quot;}]}
+
+mlx_lm.lora --model mlx-community/Qwen2.5-Coder-14B-Instruct-4bit --train --data ./data --iters 600
+
+# Try the result
+mlx_lm.generate --model mlx-community/Qwen2.5-Coder-14B-Instruct-4bit \
+  --adapter-path adapters --prompt &quot;...&quot;</code></pre></div>
+<p class="note">Based on the official docs. We have not run it ourselves yet.</p></div></div></div>
+<div data-place="cloud"><h3 class="nojs-only">On a cloud GPU</h3><p>We do not calculate the memory this needs yet. Expect more than running it takes.</p>
+<div class="snippets">
+<div class="snip on" data-snip="0">
+<div class="code"><div class="code-head"><span>Python, with TRL</span><button type="button" class="copy">Copy</button></div>
+<pre tabindex="0"><code># pip install trl peft datasets
+from datasets import load_dataset
+from peft import LoraConfig
+from trl import SFTConfig, SFTTrainer
+
+# train.jsonl has one example per line:
+# {&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;...&quot;}, {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;...&quot;}]}
+data = load_dataset(&quot;json&quot;, data_files=&quot;train.jsonl&quot;, split=&quot;train&quot;)
+
+trainer = SFTTrainer(
+    model=&quot;Qwen/Qwen2.5-Coder-14B-Instruct&quot;,
+    train_dataset=data,
+    peft_config=LoraConfig(target_modules=&quot;all-linear&quot;),
+    args=SFTConfig(output_dir=&quot;qwen2.5-coder-14b-lora&quot;, learning_rate=1e-4),
+)
+trainer.train()
+trainer.save_model()</code></pre></div>
+<p class="note">Based on the official docs. We have not run it ourselves yet.</p></div></div></div>
+<div data-place="pi"><h3 class="nojs-only">On a Raspberry Pi</h3><p>A Raspberry Pi is not the place to fine-tune a model. Do it on a cloud GPU, then copy the finished model across.</p>
+<p class="js-only"><button type="button" class="button" data-go="cloud">Show me the cloud version</button></p></div>
+</section>
+<section id="train"><h2>See how one is trained</h2>
+<p>Training a model like this from nothing takes far more than a home machine. The Guide shows how to train a tiny one that works the same way. <a href="../learn/train-your-own.html">Train a tiny model of your own</a></p></section>
+
+</div>
+<script type="application/json" id="model-data">{"id":"qwen2.5-coder-14b","name":"Qwen2.5-Coder 14B Instruct","repo":"Qwen/Qwen2.5-Coder-14B-Instruct","gated":false,"mlxRepo":"mlx-community/Qwen2.5-Coder-14B-Instruct-4bit","builds":{"f16":{"label":"F16","repo":"bartowski/Qwen2.5-Coder-14B-Instruct-GGUF","bytes":29547716544,"parts":1},"q8_0":{"label":"Q8_0","repo":"Qwen/Qwen2.5-Coder-14B-Instruct-GGUF","bytes":15701597632,"parts":1},"q6_k":{"label":"Q6_K","repo":"Qwen/Qwen2.5-Coder-14B-Instruct-GGUF","bytes":12124683712,"parts":1},"q5_k_m":{"label":"Q5_K_M","repo":"Qwen/Qwen2.5-Coder-14B-Instruct-GGUF","bytes":10508873152,"parts":1},"q5_k_s":{"label":"Q5_K_S","repo":"bartowski/Qwen2.5-Coder-14B-Instruct-GGUF","bytes":10266554592,"parts":1},"q4_k_m":{"label":"Q4_K_M","repo":"Qwen/Qwen2.5-Coder-14B-Instruct-GGUF","bytes":8988110272,"parts":1},"q4_k_s":{"label":"Q4_K_S","repo":"bartowski/Qwen2.5-Coder-14B-Instruct-GGUF","bytes":8573432032,"parts":1},"iq4_xs":{"label":"IQ4_XS","repo":"bartowski/Qwen2.5-Coder-14B-Instruct-GGUF","bytes":8119840992,"parts":1},"q3_k_m":{"label":"Q3_K_M","repo":"Qwen/Qwen2.5-Coder-14B-Instruct-GGUF","bytes":7339203968,"parts":1},"q3_k_s":{"label":"Q3_K_S","repo":"bartowski/Qwen2.5-Coder-14B-Instruct-GGUF","bytes":6659596512,"parts":1},"q2_k":{"label":"Q2_K","repo":"Qwen/Qwen2.5-Coder-14B-Instruct-GGUF","bytes":5770497408,"parts":1}},"rows":[{"id":"rtx-3060-12gb","name":"RTX 3060 12GB","vendor":"nvidia","quant":"iq4_xs","need":"9.7 GB","usable":"11.0 GB","verdict":"comfortable","tps":28,"maxContext":"14k"},{"id":"rtx-3070-8gb","name":"RTX 3070 8GB","vendor":"nvidia","quant":null,"need":"8.3 GB","usable":"7.2 GB","verdict":"no","tps":7,"maxContext":"3k","instead":{"id":"qwen2.5-coder-7b","name":"Qwen2.5-Coder 7B Instruct"}},{"id":"rtx-3080-10gb","name":"RTX 3080 10GB","vendor":"nvidia","quant":"q3_k_s","need":"8.3 GB","usable":"9.0 GB","verdict":"tight","tps":69,"maxContext":"11k"},{"id":"rtx-3090-24gb","name":"RTX 3090 24GB","vendor":"nvidia","quant":"q5_k_m","need":"11.9 GB","usable":"22.1 GB","verdict":"comfortable","tps":58,"maxContext":"32k"},{"id":"rtx-4060-8gb","name":"RTX 4060 8GB","vendor":"nvidia","quant":null,"need":"8.3 GB","usable":"7.2 GB","verdict":"no","tps":4,"maxContext":"3k","instead":{"id":"qwen2.5-coder-7b","name":"Qwen2.5-Coder 7B Instruct"}},{"id":"rtx-4060-ti-16gb","name":"RTX 4060 Ti 16GB","vendor":"nvidia","quant":"q5_k_m","need":"11.9 GB","usable":"14.7 GB","verdict":"comfortable","tps":18,"maxContext":"20k"},{"id":"rtx-4070-12gb","name":"RTX 4070 12GB","vendor":"nvidia","quant":"iq4_xs","need":"9.7 GB","usable":"11.0 GB","verdict":"comfortable","tps":39,"maxContext":"14k"},{"id":"rtx-4080-16gb","name":"RTX 4080 16GB","vendor":"nvidia","quant":"q5_k_m","need":"11.9 GB","usable":"14.7 GB","verdict":"comfortable","tps":44,"maxContext":"20k"},{"id":"rtx-4090-24gb","name":"RTX 4090 24GB","vendor":"nvidia","quant":"q5_k_m","need":"11.9 GB","usable":"22.3 GB","verdict":"comfortable","tps":62,"maxContext":"32k"},{"id":"rtx-5060-ti-16gb","name":"RTX 5060 Ti 16GB","vendor":"nvidia","quant":"q5_k_m","need":"11.9 GB","usable":"14.7 GB","verdict":"comfortable","tps":28,"maxContext":"20k"},{"id":"rtx-5070-ti-16gb","name":"RTX 5070 Ti 16GB","vendor":"nvidia","quant":"q5_k_m","need":"11.9 GB","usable":"14.7 GB","verdict":"comfortable","tps":55,"maxContext":"20k"},{"id":"rtx-5080-16gb","name":"RTX 5080 16GB","vendor":"nvidia","quant":"q5_k_m","need":"11.9 GB","usable":"14.9 GB","verdict":"comfortable","tps":59,"maxContext":"21k"},{"id":"rtx-5090-32gb","name":"RTX 5090 32GB","vendor":"nvidia","quant":"q5_k_m","need":"11.9 GB","usable":"29.8 GB","verdict":"comfortable","tps":111,"maxContext":"32k"},{"id":"rtx-a6000-48gb","name":"RTX A6000 48GB","vendor":"nvidia","quant":"q5_k_m","need":"11.9 GB","usable":"45.6 GB","verdict":"comfortable","tps":48,"maxContext":"32k"},{"id":"rx-7900-xtx-24gb","name":"Radeon RX 7900 XTX 24GB","vendor":"amd","quant":"q5_k_m","need":"11.9 GB","usable":"21.6 GB","verdict":"comfortable","tps":59,"maxContext":"32k"},{"id":"ryzen-ai-max-395-128gb","name":"Ryzen AI Max+ 395 (128GB)","vendor":"amd","quant":"q5_k_m","need":"11.9 GB","usable":"96.0 GB","verdict":"comfortable","tps":16,"maxContext":"32k"},{"id":"apple-m1-8gb","name":"Apple M1 (8GB)","vendor":"apple","quant":null,"need":"8.3 GB","usable":"5.4 GB","verdict":"no","tps":6,"maxContext":"0","instead":{"id":"qwen2.5-coder-7b","name":"Qwen2.5-Coder 7B Instruct"}},{"id":"apple-m1-16gb","name":"Apple M1 (16GB)","vendor":"apple","quant":"iq4_xs","need":"9.6 GB","usable":"11.5 GB","verdict":"comfortable","tps":5,"maxContext":"16k"},{"id":"apple-m1-pro-16gb","name":"Apple M1 Pro (16GB)","vendor":"apple","quant":"iq4_xs","need":"9.6 GB","usable":"11.5 GB","verdict":"comfortable","tps":14,"maxContext":"16k"},{"id":"apple-m1-max-32gb","name":"Apple M1 Max (32GB)","vendor":"apple","quant":"q5_k_m","need":"11.9 GB","usable":"24.0 GB","verdict":"comfortable","tps":23,"maxContext":"32k"},{"id":"apple-m2-8gb","name":"Apple M2 (8GB)","vendor":"apple","quant":null,"need":"8.3 GB","usable":"5.4 GB","verdict":"no","tps":8,"maxContext":"0","instead":{"id":"qwen2.5-coder-7b","name":"Qwen2.5-Coder 7B Instruct"}},{"id":"apple-m2-16gb","name":"Apple M2 (16GB)","vendor":"apple","quant":"iq4_xs","need":"9.6 GB","usable":"11.5 GB","verdict":"comfortable","tps":7,"maxContext":"16k"},{"id":"apple-m2-max-64gb","name":"Apple M2 Max (64GB)","vendor":"apple","quant":"q5_k_m","need":"11.9 GB","usable":"49.9 GB","verdict":"comfortable","tps":23,"maxContext":"32k"},{"id":"apple-m2-ultra-128gb","name":"Apple M2 Ultra (128GB)","vendor":"apple","quant":"q5_k_m","need":"11.9 GB","usable":"102.4 GB","verdict":"comfortable","tps":46,"maxContext":"32k"},{"id":"apple-m3-8gb","name":"Apple M3 (8GB)","vendor":"apple","quant":null,"need":"8.3 GB","usable":"5.4 GB","verdict":"no","tps":8,"maxContext":"0","instead":{"id":"qwen2.5-coder-7b","name":"Qwen2.5-Coder 7B Instruct"}},{"id":"apple-m3-pro-18gb","name":"Apple M3 Pro (18GB)","vendor":"apple","quant":"q5_k_m","need":"11.9 GB","usable":"13.1 GB","verdict":"tight","tps":9,"maxContext":"14k"},{"id":"apple-m3-max-48gb","name":"Apple M3 Max (48GB)","vendor":"apple","quant":"q5_k_m","need":"11.9 GB","usable":"37.0 GB","verdict":"comfortable","tps":23,"maxContext":"32k"},{"id":"apple-m3-ultra-256gb","name":"Apple M3 Ultra (256GB)","vendor":"apple","quant":"q5_k_m","need":"11.9 GB","usable":"209.9 GB","verdict":"comfortable","tps":47,"maxContext":"32k"},{"id":"apple-m4-16gb","name":"Apple M4 (16GB)","vendor":"apple","quant":"iq4_xs","need":"9.6 GB","usable":"11.5 GB","verdict":"comfortable","tps":9,"maxContext":"16k"},{"id":"apple-m4-24gb","name":"Apple M4 (24GB)","vendor":"apple","quant":"q5_k_m","need":"11.9 GB","usable":"17.8 GB","verdict":"comfortable","tps":7,"maxContext":"32k"},{"id":"apple-m4-pro-24gb","name":"Apple M4 Pro (24GB)","vendor":"apple","quant":"q5_k_m","need":"11.9 GB","usable":"17.8 GB","verdict":"comfortable","tps":16,"maxContext":"32k"},{"id":"apple-m4-pro-48gb","name":"Apple M4 Pro (48GB)","vendor":"apple","quant":"q5_k_m","need":"11.9 GB","usable":"37.0 GB","verdict":"comfortable","tps":16,"maxContext":"32k"},{"id":"apple-m4-max-64gb","name":"Apple M4 Max (64GB)","vendor":"apple","quant":"q5_k_m","need":"11.9 GB","usable":"49.9 GB","verdict":"comfortable","tps":24,"maxContext":"32k"},{"id":"apple-m4-max-128gb","name":"Apple M4 Max (128GB)","vendor":"apple","quant":"q5_k_m","need":"11.9 GB","usable":"102.4 GB","verdict":"comfortable","tps":32,"maxContext":"32k"},{"id":"cpu-ddr5-6000-32gb","name":"Desktop CPU, DDR5-6000 dual channel (32GB)","vendor":"generic","quant":"q5_k_m","need":"11.7 GB","usable":"25.6 GB","verdict":"comfortable","tps":4,"maxContext":"32k"},{"id":"cpu-ddr4-3200-64gb","name":"Desktop CPU, DDR4-3200 dual channel (64GB)","vendor":"generic","quant":"q5_k_m","need":"11.7 GB","usable":"51.2 GB","verdict":"comfortable","tps":2,"maxContext":"32k"},{"id":"raspberry-pi-5-8gb","name":"Raspberry Pi 5 (8GB)","vendor":"generic","quant":null,"need":"8.1 GB","usable":"6.4 GB","verdict":"no","tps":1,"maxContext":"326","instead":{"id":"qwen2.5-coder-7b","name":"Qwen2.5-Coder 7B Instruct"}},{"id":"raspberry-pi-5-16gb","name":"Raspberry Pi 5 (16GB)","vendor":"generic","quant":"q5_k_m","need":"11.7 GB","usable":"12.8 GB","verdict":"tight","tps":1,"maxContext":"13k"}]}</script>
 </article>
 </main>
 <footer>
@@ -271,6 +349,6 @@ about quality, which mostly has not been measured.</p>
 </p>
 </footer>
 </div>
-<script src="../nav.js" onerror="document.documentElement.classList.remove('js','nav-collapsed')"></script>
+<script src="../model.js" onerror="document.documentElement.classList.remove('js','nav-collapsed')"></script>
 </body>
 </html>

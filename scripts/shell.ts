@@ -6,11 +6,11 @@
  * ends up with three slightly different headers.
  */
 
+import { esc } from '../src/web/html.js';
 import { loadGuide, type GuideSection } from './guide.js';
 import { BASE_URL, PRIVATE, REPO_URL } from './site-config.js';
 
-export const esc = (s: string): string =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export { esc };
 
 export interface ShellOptions {
   title: string;
@@ -31,6 +31,8 @@ export interface ShellOptions {
   head?: string;
   /** Wider wrap for tabular pages. */
   wide?: boolean;
+  /** The page's own script, which must include nav.ts. Defaults to nav.js alone. */
+  script?: string;
   /** Which sidebar section this page belongs to. Omit for pages in none (404, site map). */
   section?: Section;
 }
@@ -207,7 +209,7 @@ ${o.body}
   ${footerLinks(up)}
 </footer>
 </div>
-<script src="${up}nav.js" ${SCRIPT_FALLBACK}></script>
+<script src="${up}${o.script ?? 'nav.js'}" ${SCRIPT_FALLBACK}></script>
 </body>
 </html>
 `;
