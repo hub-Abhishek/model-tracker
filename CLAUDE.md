@@ -98,10 +98,10 @@ data/                  the dataset. Hand-edited vs generated is strict:
   models.seed.json     FIXTURE. Hand-entered, pinned by tests, allowed to drift.
 
 content/learn/         hand-written explainers, built to static pages.
-                       Frontmatter must carry stage: orient|fit|judge|choose
-                       (or spine: true). The reading order and the stage
-                       listings are generated from it; an article with no
-                       stage fails the build rather than becoming an orphan.
+                       Frontmatter must carry stage: orient|fit|judge|build|
+                       reference, and nav: for the short sidebar label.
+                       Sections and order come from scripts/guide.ts; an
+                       article with no known stage fails the build.
 src/core/              the compute core. Pure, tested, no I/O.
   types.ts             the data model
   quants.ts            effective bits-per-weight per quant scheme
